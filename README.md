@@ -1,10 +1,10 @@
 # 写信 (Letter)
 
-写信（Letter）V1 的静态网站，发布在 https://letter.zenmind.club 。
+写信（Letter）V1.1 的静态网站，发布在 https://letter.zenmind.club 。
 
 一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。参考了 Letterfield 和 Platen — Paper & Ink。
 
-`index.html`、`app.js`、`export.js`、`vendor/` 和 `fonts/` 都放在仓库根目录，要保持在一起。没有构建步骤，Cloudflare Pages 直接发布这些静态文件；本地用 file:// 打开也能写，但导出图片时字体可能嵌不进去，部署到网站上就正常。
+`index.html`、`app.js`、`export.js`、`decor.js`、`heads.js`、`sound.js`、`vendor/` 和 `fonts/` 都放在仓库根目录，要保持在一起。没有构建步骤，Cloudflare Pages 直接发布这些静态文件；本地用 file:// 打开也能写，但导出图片时字体可能嵌不进去，部署到网站上就正常。
 
 - 视觉与排版规矩：`DESIGN.md`
 - 信件只存在浏览器的 localStorage 里（键名 `letter.v1.docs`），不上传。
@@ -15,6 +15,9 @@
 | --- | --- |
 | `index.html` | 界面和样式；`#paper-css` 那段是纸面排版样式，导出图片时会整段带走 |
 | `app.js` | 纸张、尺寸、字体、Markdown 渲染、分页、信件夹、编辑快捷键 |
+| `decor.js` | 纸面装饰：草木、百合、梅花、大海、山脉、穆夏 |
+| `heads.js` | 打字机导轨和 8 款艺术家风格字头 |
+| `sound.js` | 打字声（Web Audio 合成） |
 | `export.js` | 导出 Markdown / PNG（每页或长图）/ PDF（图像版）/ 打印（文字版 PDF） |
 | `vendor/marked.min.js` | Markdown 解析（marked v18，MIT） |
 | `fonts/` | 字体文件，和 Poster 同一套，外加 Lora、Crimson Text、Anonymous Pro |

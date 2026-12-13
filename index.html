@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V1</title>
+<title>写信 · Letter V1.1</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -127,6 +127,16 @@ body.focus .status{opacity:.35;transition:opacity .3s}body.focus .status:hover{o
 .papers button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:5px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
 .papers .sw{width:100%;aspect-ratio:3/4;border-radius:6px;border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 2px rgba(0,0,0,.06);background-repeat:repeat}
 .papers button.on{color:var(--ink)}.papers button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
+.decors{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.decors button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
+.decors .sw{width:100%;aspect-ratio:3/4;border-radius:5px;border:1px solid rgba(0,0,0,.08);background-color:#f6f0e1;background-repeat:no-repeat}
+.decors button.on{color:var(--ink)}.decors button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
+.heads{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.heads button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink)}
+.heads button svg{width:100%;height:46px}
+.heads button em{font-style:normal;font-size:10px;color:var(--faint);font-weight:500;line-height:1.3;text-align:center}
+.heads button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#segSound{flex-wrap:wrap}
 .formats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .formats button{border:1px solid var(--line2);background:#fff;border-radius:10px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:7px;font-size:11px;font-weight:600;color:var(--muted)}
 .formats button i{display:block;border:1.5px solid currentColor;border-radius:2px}
@@ -212,7 +222,7 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V1</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V1.1</small></div>
   <div class="doc"><input id="title" placeholder="未命名信件" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="preview">预览</button></div>
   <div class="menu" id="exportMenu">
@@ -265,6 +275,8 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
   <aside class="panel" id="panel">
     <div class="sub">纸张</div>
     <div class="papers" id="papers"></div>
+    <div class="sub">装饰</div>
+    <div class="decors" id="decors"></div>
     <div class="sub">尺寸</div>
     <div class="formats" id="formats"></div>
     <div class="sub">字体</div>
@@ -282,6 +294,12 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
     <div class="sub">墨色</div>
     <div class="inks" id="inks"></div>
     <label class="chk"><input type="checkbox" id="pno">在页脚显示页码</label>
+    <div class="sub" style="margin-top:28px;padding-top:18px;border-top:1px solid var(--line)">打字机字头 <b id="vHead"></b></div>
+    <div class="heads" id="heads"></div>
+    <div class="sub">打字声</div>
+    <div class="seg" id="segSound"></div>
+    <div class="sub">音量 <b id="vVol"></b></div>
+    <input type="range" id="vol" min="0" max="1" step="0.05">
     <details class="cheat"><summary>Markdown 写法小抄</summary>
       <div class="keys">
         <code># 标题</code><span>大标题</span>
@@ -310,6 +328,7 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
 <div class="status" id="status">
   <span>字数 <b id="wc">0</b></span>
   <span class="sep"></span>
+  <button id="btnSound" title="打字声（开 / 关）">声音</button>
   <button id="btnTimer" title="定时自由写作：点一下开始，再点切换">计时</button>
   <button id="btnTw" class="on" title="光标所在行始终停在屏幕中间">打字机</button>
   <button id="btnFocus" title="隐藏其它，只留纸和字（Esc 退出）">专注</button>
@@ -323,6 +342,9 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
 <style id="pageRule"></style>
 
 <script src="vendor/marked.min.js"></script>
+<script src="decor.js"></script>
+<script src="heads.js"></script>
+<script src="sound.js"></script>
 <script src="app.js"></script>
 <script src="export.js"></script>
 </body>
