@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>写信 · Letter V1</title>
+<meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
+<meta name="theme-color" content="#f3f1ed">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"LT NotoSerifSC";src:url(fonts/NotoSerifSC.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT NotoSansSC";src:url(fonts/NotoSansSC.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT LXGWWenKai";src:url(fonts/LXGWWenKai.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT ZCOOLXiaoWei";src:url(fonts/ZCOOLXiaoWei.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT ZCOOLKuaiLe";src:url(fonts/ZCOOLKuaiLe.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT LongCang";src:url(fonts/LongCang.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Yozai";src:url(fonts/Yozai.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Xiaolai";src:url(fonts/Xiaolai.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Caveat";src:url(fonts/Caveat.woff2) format("woff2");font-weight:400 700;font-display:block}
+@font-face{font-family:"LT Lora";src:url(fonts/Lora.woff) format("woff");font-weight:400 700;font-display:block}
+@font-face{font-family:"LT Lora";src:url(fonts/Lora-Italic.woff) format("woff");font-weight:400 700;font-style:italic;font-display:block}
+@font-face{font-family:"LT Crimson";src:url(fonts/CrimsonText.woff) format("woff");font-display:block}
+@font-face{font-family:"LT Crimson";src:url(fonts/CrimsonText-Bold.woff) format("woff");font-weight:700;font-display:block}
+@font-face{font-family:"LT Crimson";src:url(fonts/CrimsonText-Italic.woff) format("woff");font-style:italic;font-display:block}
+@font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro.woff) format("woff");font-display:block}
+@font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro-Bold.woff) format("woff");font-weight:700;font-display:block}
+@font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro-Italic.woff) format("woff");font-style:italic;font-display:block}
+
+:root{--bg:#f3f1ed;--panel:#fcfbf9;--ink:#1d1c1a;--muted:#77726a;--faint:#a7a196;--line:#e7e3dc;--line2:#d9d3c8;--well:#e8e4dd;--acc:#d9472b;--acc-soft:#fbe8e2;--desk:#e6e1d8;--top:56px;--drawer:280px;--insp:300px;
+  --sh:0 1px 2px rgba(30,20,10,.05),0 8px 24px rgba(30,20,10,.06)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 顶栏 */
+.top{height:var(--top);display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font:600 16px/1 "Songti SC","STSong","LT NotoSerifSC",Georgia,serif;letter-spacing:.04em;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:5px;background:var(--ink);position:relative;overflow:hidden}
+.brand i::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:var(--acc);right:-3px;top:-3px}
+.brand small{font:500 11px/1 -apple-system,sans-serif;color:var(--faint);letter-spacing:0;border:1px solid var(--line2);border-radius:999px;padding:3px 7px}
+.doc{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:10px;color:var(--muted);font-size:12px;white-space:nowrap}
+.doc input{border:1px solid transparent;background:none;border-radius:8px;padding:5px 8px;font-weight:600;font-size:14px;color:var(--ink);text-align:center;width:min(320px,40vw);transition:border-color .12s,background .12s}
+.doc input:hover{border-color:var(--line2)}.doc input:focus{outline:0;border-color:var(--ink);background:#fff}
+.doc .dot{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+.ib{width:36px;height:36px;border-radius:9px;border:1px solid transparent;background:none;display:grid;place-items:center;color:var(--muted)}
+.ib:hover{background:var(--well);color:var(--ink)}.ib.on{background:var(--ink);color:#fff}
+.btn{height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{border-color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}.btn.dark:hover{background:#000}
+.seg{display:flex;background:var(--well);border-radius:9px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;border-radius:7px;height:28px;padding:0 12px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.menu{position:relative}
+.menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:6px;min-width:240px;display:none;z-index:50}
+.menu.open .pop{display:block}
+.menu .pop button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:20px;border:0;background:none;padding:9px 10px;border-radius:8px;text-align:left;font-size:13px}
+.menu .pop button:hover{background:var(--bg)}
+.menu .pop button span{color:var(--faint);font-size:11px}
+.menu .pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;background:#fff;color:var(--ink);white-space:nowrap}
+
+/* 主区 */
+.main{height:calc(100% - var(--top));display:flex;position:relative}
+.drawer,.panel{flex:none;background:var(--panel);overflow:auto;transition:margin .2s}
+.drawer{width:var(--drawer);border-right:1px solid var(--line);margin-left:calc(-1 * var(--drawer));padding:14px}
+body.drawer-open .drawer{margin-left:0}
+.panel{width:var(--insp);border-left:1px solid var(--line);padding:16px 16px 40px;margin-right:calc(-1 * var(--insp))}
+body.panel-open .panel{margin-right:0}
+.desk{flex:1;min-width:0;overflow:auto;position:relative;background:var(--desk);padding:76px 20px 50vh}
+.desk::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.35),transparent 60%)}
+
+/* 工具条 */
+.toolbar{position:sticky;top:8px;margin:-64px auto 24px;transition:opacity .4s;z-index:5;display:flex;justify-content:center;pointer-events:none}
+.toolbar .bar{pointer-events:auto;display:flex;gap:2px;background:rgba(252,251,249,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--sh);flex-wrap:wrap;justify-content:center}
+.toolbar button{height:30px;min-width:32px;padding:0 8px;border:0;background:none;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);display:grid;place-items:center}
+.toolbar button:hover{background:var(--well);color:var(--ink)}
+.toolbar .sep{width:1px;background:var(--line);margin:5px 3px}
+body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
+body.preview .toolbar .bar{display:none}
+body.preview .toolbar::after{content:"预览：这就是导出的样子。回到「写作」继续修改。";pointer-events:none;background:rgba(29,28,26,.78);color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;margin-top:6px}
+
+/* 纸 */
+#sheetBox{margin:0 auto;position:relative}
+#sheetWrap{transform-origin:0 0;position:absolute;left:0;top:0}
+#writePaper{position:relative;box-shadow:0 1px 1px rgba(40,30,20,.08),0 10px 30px rgba(40,30,20,.12)}
+#ed{display:block;width:100%;border:0;outline:0;resize:none;background:transparent;padding:0;margin:0;overflow:hidden;font:inherit;color:inherit;line-height:inherit;letter-spacing:inherit;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;caret-color:var(--acc)}
+#ed::placeholder{color:currentColor;opacity:.35}
+#ed::selection{background:rgba(217,71,43,.18)}
+#pages{display:flex;flex-direction:column;gap:30px;align-items:center}
+#pages .pwrap{position:relative}
+#pages .lt-page{box-shadow:0 1px 1px rgba(40,30,20,.08),0 10px 30px rgba(40,30,20,.12)}
+#pages .plabel{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;color:var(--muted)}
+body.preview #writePaper{display:none}
+body:not(.preview) #pages{display:none}
+
+/* 状态栏 */
+.status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(252,251,249,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;box-shadow:var(--sh);z-index:15;font-size:12px;color:var(--muted);white-space:nowrap}
+.status b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.status button{border:0;background:none;border-radius:999px;height:28px;padding:0 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.status button:hover{background:var(--well);color:var(--ink)}
+.status button.on{background:var(--ink);color:#fff}
+.status .sep{width:1px;height:16px;background:var(--line2);margin:0 4px}
+body.focus .top{opacity:.08;transition:opacity .3s}body.focus .top:hover{opacity:1}
+body.focus .toolbar,body.focus .drawer,body.focus .panel{display:none}
+body.focus .status{opacity:.35;transition:opacity .3s}body.focus .status:hover{opacity:1}
+
+/* 信件夹 */
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dh h2{font-size:15px;margin:0}
+.dacts{display:flex;gap:6px;margin-bottom:14px}.dacts .btn{flex:1;justify-content:center}
+.docs{display:flex;flex-direction:column;gap:6px}
+.docs .it{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 30px 10px 12px;cursor:pointer;transition:border-color .12s}
+.docs .it:hover{border-color:var(--line2)}.docs .it.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.docs .it b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.docs .it p{margin:3px 0 0;font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.docs .it time{display:block;font-size:11px;color:var(--faint);margin-top:4px}
+.docs .it .x{position:absolute;right:6px;top:6px;width:22px;height:22px;border:0;border-radius:6px;background:none;color:var(--faint);font-size:15px;line-height:1;opacity:0}
+.docs .it:hover .x{opacity:1}.docs .it .x:hover{background:var(--well);color:var(--acc)}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:14px 0 0}
+
+/* 设置面板 */
+.sub{font-size:12px;font-weight:700;margin:22px 0 9px;display:flex;justify-content:space-between;align-items:baseline}
+.sub:first-child{margin-top:0}.sub b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.papers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.papers button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:5px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
+.papers .sw{width:100%;aspect-ratio:3/4;border-radius:6px;border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 2px rgba(0,0,0,.06);background-repeat:repeat}
+.papers button.on{color:var(--ink)}.papers button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
+.formats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.formats button{border:1px solid var(--line2);background:#fff;border-radius:10px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:7px;font-size:11px;font-weight:600;color:var(--muted)}
+.formats button i{display:block;border:1.5px solid currentColor;border-radius:2px}
+.formats button.on{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.fonts{display:flex;flex-direction:column;gap:4px}
+.fonts .grp{font-size:11px;color:var(--faint);margin:8px 0 2px;font-weight:600}.fonts .grp:first-child{margin-top:0}
+.fonts button{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;text-align:left}
+.fonts button span{font-size:18px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.fonts button em{font-style:normal;font-size:11px;color:var(--faint);white-space:nowrap}
+.fonts button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.inks{display:flex;gap:8px;flex-wrap:wrap}
+.inks button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);padding:0;font-size:10px;font-weight:700;color:var(--muted);background:#fff}
+.inks button.on{box-shadow:0 0 0 2px var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-top:16px;cursor:pointer}.chk input{accent-color:var(--ink);width:16px;height:16px}
+details.cheat{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+details.cheat summary{cursor:pointer;font-size:12px;font-weight:700;list-style:none}
+details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[open] summary::before{content:"▾ "}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:12px;color:var(--muted);align-items:center;margin-top:10px}
+.keys code{font:11px ui-monospace,Menlo,monospace;background:var(--well);border-radius:5px;padding:2px 6px;color:var(--ink);white-space:nowrap}
+
+/* 其它 */
+#measure{position:absolute;left:-30000px;top:0;visibility:hidden;pointer-events:none}
+#printRoot{display:none}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;z-index:80;max-width:min(90vw,560px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#busy{position:fixed;inset:0;background:rgba(243,241,237,.6);backdrop-filter:blur(2px);display:none;place-items:center;z-index:90;font-weight:600}
+#busy.show{display:grid}
+#busy div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;box-shadow:var(--sh)}
+
+@media (max-width:860px){
+  .drawer,.panel{position:absolute;top:0;bottom:0;z-index:12;box-shadow:var(--sh)}
+  .drawer{left:0}.panel{right:0}
+  .brand span,.brand small,.doc .dot,#saveState{display:none}
+  .desk{padding-left:10px;padding-right:10px}
+  .btn .tx{display:none}
+  .toolbar .bar{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;justify-content:flex-start}
+  .toolbar .bar::-webkit-scrollbar{display:none}
+  .toolbar button{flex:none}
+  .doc input{width:100%}
+  .status{bottom:max(10px,env(safe-area-inset-bottom))}
+}
+
+/* ========== 纸张与排版：页面与导出共用（导出时会整段复制进图片） ========== */
+</style>
+<style id="paper-css">
+.lt-page{position:relative;overflow:hidden;color:var(--ink-c);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls,0);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;box-sizing:border-box}
+.lt-page *{box-sizing:border-box}
+.lt-content{position:relative;overflow:visible}
+.lt-content>:first-child{margin-top:0 !important}
+.lt-content p{margin:0 0 var(--lh)}
+.lt-content h1,.lt-content h2,.lt-content h3,.lt-content h4{margin:0;font-weight:700;letter-spacing:.02em}
+.lt-content h1{font-size:1.6em;line-height:calc(var(--lh) * 2);margin-bottom:0}
+.lt-content h2{font-size:1.28em;line-height:calc(var(--lh) * 1);margin:var(--lh) 0 var(--lh)}
+.lt-content h3,.lt-content h4{font-size:1.08em;line-height:var(--lh);margin:0}
+.lt-content strong{font-weight:700}
+.lt-content em{font-style:italic}
+.lt-content del{text-decoration-thickness:1px;opacity:.7}
+.lt-content a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.lt-content mark{background:var(--hl);color:inherit;padding:0 .1em}
+.lt-content ul,.lt-content ol{margin:0 0 var(--lh);padding-left:1.6em}
+.lt-content li{margin:0}
+.lt-content li>p{margin:0}
+.lt-content li::marker{color:var(--muted-c)}
+.lt-content blockquote{margin:0 0 var(--lh);padding:0 0 0 1em;border-left:2px solid var(--muted-c);color:var(--muted-c)}
+.lt-content blockquote>:last-child{margin-bottom:0}
+.lt-content hr{border:0;height:var(--lh);margin:0 0 var(--lh);background:linear-gradient(var(--muted-c),var(--muted-c)) center/22% 1px no-repeat}
+.lt-content code{font-family:"LT Anonymous",ui-monospace,Menlo,monospace;font-size:.92em;background:var(--hl);border-radius:3px;padding:0 .25em}
+.lt-content pre{margin:0 0 var(--lh);white-space:pre-wrap;font-size:.92em;line-height:var(--lh)}
+.lt-content pre code{background:none;padding:0;font-size:1em}
+.lt-content table{border-collapse:collapse;margin:0 0 var(--lh);font-size:.95em}
+.lt-content th,.lt-content td{border-bottom:1px solid var(--rule-c);padding:0 .6em;line-height:var(--lh)}
+.lt-content .lt-r{text-align:right !important;text-indent:0 !important}
+.lt-content .lt-c{text-align:center !important;text-indent:0 !important}
+.lt-justify .lt-content p,.lt-justify .lt-content li{text-align:justify}
+.lt-justify .lt-content p.lt-cut{text-align-last:justify}
+.lt-indent .lt-content>p{text-indent:2em;margin-bottom:0}
+.lt-indent .lt-content>p.lt-pe{margin-bottom:var(--lh)}
+.lt-indent .lt-content>p.lt-first,.lt-indent .lt-content>p.lt-cont{text-indent:0}
+.lt-pno{position:absolute;left:0;right:0;text-align:center;font-size:12px;line-height:1;color:var(--muted-c);letter-spacing:.1em}
+</style>
+</head>
+<body class="panel-open">
+<header class="top">
+  <button class="ib" id="btnDrawer" title="信件夹"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <div class="brand"><i></i><span>写信</span><small>Letter V1</small></div>
+  <div class="doc"><input id="title" placeholder="未命名信件" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
+  <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="preview">预览</button></div>
+  <div class="menu" id="exportMenu">
+    <button class="btn dark" id="btnExport"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="tx">导出</span></button>
+    <div class="pop">
+      <button data-ex="md">Markdown 文本<span>.md</span></button>
+      <hr>
+      <button data-ex="png">PNG 图片<span>每页一张</span></button>
+      <button data-ex="png-long">PNG 长图<span>多页拼成一张</span></button>
+      <hr>
+      <button data-ex="pdf">PDF<span>所见即所得</span></button>
+      <button data-ex="print">打印 / 存为文字版 PDF<span><kbd>Ctrl</kbd> <kbd>P</kbd></span></button>
+    </div>
+  </div>
+  <button class="ib on" id="btnPanel" title="纸与笔"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+
+<div class="main">
+  <aside class="drawer" id="drawer">
+    <div class="dh"><h2>信件夹</h2><span id="docCount" style="font-size:12px;color:var(--faint)"></span></div>
+    <div class="dacts"><button class="btn dark" id="btnNew">＋ 新信</button><button class="btn" id="btnImport">导入 .md</button></div>
+    <div class="docs" id="docs"></div>
+    <p class="note">信件只保存在这台设备的浏览器里，不会上传。换浏览器或清除网站数据前，记得先导出 Markdown 备份。</p>
+  </aside>
+
+  <section class="desk" id="desk">
+    <div class="toolbar"><div class="bar" id="tools">
+      <button data-t="h1" title="大标题"><b>H1</b></button>
+      <button data-t="h2" title="小标题">H2</button>
+      <span class="sep"></span>
+      <button data-t="bold" title="加粗 Ctrl+B"><b>B</b></button>
+      <button data-t="italic" title="斜体 Ctrl+I"><i style="font-family:Georgia,serif">I</i></button>
+      <button data-t="strike" title="删除线"><s>S</s></button>
+      <button data-t="mark" title="高亮 ==文字=="><span style="background:#f6e27a;padding:0 3px;border-radius:2px">高</span></button>
+      <span class="sep"></span>
+      <button data-t="quote" title="引用">❝</button>
+      <button data-t="list" title="列表">•≡</button>
+      <button data-t="hr" title="分隔线">—</button>
+      <span class="sep"></span>
+      <button data-t="center" title="居中：-> 文字 <-">居中</button>
+      <button data-t="right" title="靠右（署名、日期）：-> 文字">靠右</button>
+      <button data-t="date" title="插入今天日期">日期</button>
+    </div></div>
+    <div id="sheetBox"><div id="sheetWrap">
+      <div class="lt-page" id="writePaper"><textarea id="ed" spellcheck="false" placeholder="见字如面……"></textarea></div>
+      <div id="pages"></div>
+    </div></div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div class="sub">纸张</div>
+    <div class="papers" id="papers"></div>
+    <div class="sub">尺寸</div>
+    <div class="formats" id="formats"></div>
+    <div class="sub">字体</div>
+    <div class="fonts" id="fonts"></div>
+    <div class="sub">字号 <b id="vSize"></b></div>
+    <input type="range" id="size" min="12" max="32" step="1">
+    <div class="sub">行距 <b id="vLh"></b></div>
+    <input type="range" id="lh" min="1.4" max="2.6" step="0.05">
+    <div class="sub">边距</div>
+    <div class="seg" id="segMargin"><button data-v="s">窄</button><button data-v="m">适中</button><button data-v="l">宽</button></div>
+    <div class="sub">对齐</div>
+    <div class="seg" id="segAlign"><button data-v="left">左对齐</button><button data-v="justify">两端对齐</button></div>
+    <div class="sub">段落</div>
+    <div class="seg" id="segPara"><button data-v="gap" title="空一行才算新段落（标准 Markdown）">空行分段</button><button data-v="indent" title="中文书信：每次回车就是新段落，首行缩进两字">缩进分段</button></div>
+    <div class="sub">墨色</div>
+    <div class="inks" id="inks"></div>
+    <label class="chk"><input type="checkbox" id="pno">在页脚显示页码</label>
+    <details class="cheat"><summary>Markdown 写法小抄</summary>
+      <div class="keys">
+        <code># 标题</code><span>大标题</span>
+        <code>## 小标题</code><span>小标题</span>
+        <code>**加粗**</code><span>加粗</span>
+        <code>*斜体*</code><span>斜体</span>
+        <code>~~删除~~</code><span>删除线</span>
+        <code>==高亮==</code><span>荧光笔</span>
+        <code>&gt; 一段话</code><span>引用</span>
+        <code>- 一项</code><span>列表（1. 为编号）</span>
+        <code>---</code><span>分隔线</span>
+        <code>-&gt; 文字 &lt;-</code><span>居中</span>
+        <code>-&gt; 文字</code><span>靠右（署名、日期）</span>
+      </div>
+      <div class="keys" style="margin-top:14px">
+        <kbd>Ctrl B / I</kbd><span>加粗 / 斜体</span>
+        <kbd>Ctrl E</kbd><span>写作 ⇄ 预览</span>
+        <kbd>Ctrl P</kbd><span>打印</span>
+        <kbd>Esc</kbd><span>退出专注模式</span>
+      </div>
+      <p class="note" style="margin-top:10px">Mac 上用 <kbd>⌘</kbd> 代替 <kbd>Ctrl</kbd>。</p>
+    </details>
+  </aside>
+</div>
+
+<div class="status" id="status">
+  <span>字数 <b id="wc">0</b></span>
+  <span class="sep"></span>
+  <button id="btnTimer" title="定时自由写作：点一下开始，再点切换">计时</button>
+  <button id="btnTw" class="on" title="光标所在行始终停在屏幕中间">打字机</button>
+  <button id="btnFocus" title="隐藏其它，只留纸和字（Esc 退出）">专注</button>
+</div>
+
+<div id="measure"></div>
+<div id="printRoot"></div>
+<div id="toast"></div>
+<div id="busy"><div id="busyText">正在导出…</div></div>
+<input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+<style id="pageRule"></style>
+
+<script src="vendor/marked.min.js"></script>
+<script src="app.js"></script>
+<script src="export.js"></script>
+</body>
+</html>

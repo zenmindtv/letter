@@ -1,0 +1,25 @@
+# 写信 (Letter)
+
+写信（Letter）V1 的静态网站，发布在 https://letter.zenmind.club 。
+
+一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。参考了 Letterfield 和 Platen — Paper & Ink。
+
+`index.html`、`app.js`、`export.js`、`vendor/` 和 `fonts/` 都放在仓库根目录，要保持在一起。没有构建步骤，Cloudflare Pages 直接发布这些静态文件；本地用 file:// 打开也能写，但导出图片时字体可能嵌不进去，部署到网站上就正常。
+
+- 视觉与排版规矩：`DESIGN.md`
+- 信件只存在浏览器的 localStorage 里（键名 `letter.v1.docs`），不上传。
+
+## 文件
+
+| 文件 | 作用 |
+| --- | --- |
+| `index.html` | 界面和样式；`#paper-css` 那段是纸面排版样式，导出图片时会整段带走 |
+| `app.js` | 纸张、尺寸、字体、Markdown 渲染、分页、信件夹、编辑快捷键 |
+| `export.js` | 导出 Markdown / PNG（每页或长图）/ PDF（图像版）/ 打印（文字版 PDF） |
+| `vendor/marked.min.js` | Markdown 解析（marked v18，MIT） |
+| `fonts/` | 字体文件，和 Poster 同一套，外加 Lora、Crimson Text、Anonymous Pro |
+| `_headers` | Cloudflare Pages 缓存设置（字体长期缓存） |
+
+## 字体授权
+
+思源宋体 / 思源黑体、霞鹜文楷、站酷小薇 / 站酷快乐、龙藏体、Caveat、Lora、Crimson Text、Anonymous Pro 均为 SIL Open Font License；悠哉字体、小赖字体同为 OFL 授权的开源字体。授权文本见 `fonts/OFL-*.txt`。
