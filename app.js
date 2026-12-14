@@ -1088,18 +1088,19 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
   if (!mdLib) console.warn('marked 没有载入，Markdown 将按纯文本显示');
   // 升级：没改过的示例信换成新示例和新默认设置；声音默认换成老式打字机
   docs.forEach(d => {
-    if (!d.s || !d.s.v) { if (d.md === OLD_SAMPLE || !d.md.trim()) { d.md = d.md.trim() ? SAMPLE : d.md; d.s = Object.assign({}, DEFAULTS); } }
+    if (!d.s || !d.s.v) { if (d.md === OLD_SAMPLE || !d.md.trim()) { d.md = ''; d.s = Object.assign({}, DEFAULTS); } }
+    if (d.md === SAMPLE) d.md = '';   // 没动过的示例信也换成白纸
     d.s = normalizeS(d.s);
   });
   if (!ui.v2) { ui.sound = 'vintage'; ui.vol = .7; ui.v2 = true; }
   buildPanel();
-  if (!docs.length) { const d = newDoc(SAMPLE); docs.push(d); }
+  if (!docs.length) { const d = newDoc(''); docs.push(d); }
   saveDocs();
   const id = store.get(KEY_CUR, null);
   const d = docs.find(x => x.id === id) || docs.slice().sort((a, b) => b.updated - a.updated)[0];
   setUI();
   openDoc(d);
-  requestAnimationFrame(() => { fitStage(); });
+  requestAnimationFrame(() => { fitStage(); if (innerWidth > 860) { wy.focus({ preventScroll: true }); typewriter(); } });
 })();
 
 /* 给 export.js 用 */

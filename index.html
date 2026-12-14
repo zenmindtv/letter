@@ -85,7 +85,7 @@ body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
 #sheetWrap{transform-origin:0 0;position:absolute;left:0;top:0}
 #writePaper{position:relative;box-shadow:0 1px 1px rgba(40,30,20,.08),0 10px 30px rgba(40,30,20,.12)}
 #wy{outline:0;caret-color:var(--acc);min-height:200px;white-space:pre-wrap;overflow-wrap:break-word}
-#wy:empty::before,#wy>p:only-child:has(br:only-child)::before{content:attr(data-ph);opacity:.35;position:absolute;pointer-events:none}
+#wy:empty::before,#wy>p:only-child:has(br:only-child)::before{content:"开始你的书写……";opacity:.32;position:absolute;pointer-events:none;letter-spacing:.08em}
 #wy ::selection{background:rgba(217,71,43,.2)}
 #pbreaks{position:absolute;left:0;top:0;right:0;height:0;pointer-events:none}
 .pbreak{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(120,100,70,.45)}
@@ -359,12 +359,12 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="vendor/marked.min.js?v=1.2"></script>
-<script src="textures.js?v=1.2"></script>
-<script src="decor.js?v=1.2"></script>
-<script src="heads.js?v=1.2"></script>
-<script src="sound.js?v=1.2"></script>
-<script src="app.js?v=1.2"></script>
-<script src="export.js?v=1.2"></script>
+<script src="vendor/marked.min.js?v=1.2.1"></script>
+<script src="textures.js?v=1.2.1"></script>
+<script src="decor.js?v=1.2.1"></script>
+<script src="heads.js?v=1.2.1"></script>
+<script src="sound.js?v=1.2.1"></script>
+<script src="app.js?v=1.2.1"></script>
+<script src="export.js?v=1.2.1"></script>
 </body>
 </html>
