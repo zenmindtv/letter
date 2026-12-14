@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V1.1</title>
+<title>写信 · Letter V1.2</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -78,22 +78,23 @@ body.panel-open .panel{margin-right:0}
 .toolbar button:hover{background:var(--well);color:var(--ink)}
 .toolbar .sep{width:1px;background:var(--line);margin:5px 3px}
 body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
-body.preview .toolbar .bar{display:none}
-body.preview .toolbar::after{content:"预览：这就是导出的样子。回到「写作」继续修改。";pointer-events:none;background:rgba(29,28,26,.78);color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;margin-top:6px}
+
 
 /* 纸 */
 #sheetBox{margin:0 auto;position:relative}
 #sheetWrap{transform-origin:0 0;position:absolute;left:0;top:0}
 #writePaper{position:relative;box-shadow:0 1px 1px rgba(40,30,20,.08),0 10px 30px rgba(40,30,20,.12)}
-#ed{display:block;width:100%;border:0;outline:0;resize:none;background:transparent;padding:0;margin:0;overflow:hidden;font:inherit;color:inherit;line-height:inherit;letter-spacing:inherit;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;caret-color:var(--acc)}
-#ed::placeholder{color:currentColor;opacity:.35}
-#ed::selection{background:rgba(217,71,43,.18)}
-#pages{display:flex;flex-direction:column;gap:30px;align-items:center}
-#pages .pwrap{position:relative}
-#pages .lt-page{box-shadow:0 1px 1px rgba(40,30,20,.08),0 10px 30px rgba(40,30,20,.12)}
-#pages .plabel{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;color:var(--muted)}
-body.preview #writePaper{display:none}
-body:not(.preview) #pages{display:none}
+#wy{outline:0;caret-color:var(--acc);min-height:200px;white-space:pre-wrap;overflow-wrap:break-word}
+#wy:empty::before,#wy>p:only-child:has(br:only-child)::before{content:attr(data-ph);opacity:.35;position:absolute;pointer-events:none}
+#wy ::selection{background:rgba(217,71,43,.2)}
+#pbreaks{position:absolute;left:0;top:0;right:0;height:0;pointer-events:none}
+.pbreak{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(120,100,70,.45)}
+.pbreak span{position:absolute;right:8px;top:-10px;background:rgba(255,255,255,.85);border:1px solid rgba(120,100,70,.3);border-radius:999px;font:600 10px/1 -apple-system,"PingFang SC",sans-serif;color:#7a6a52;padding:4px 8px;letter-spacing:.05em}
+#mdBox{display:none;max-width:860px;margin:0 auto;background:#fffdf9;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+body.mdmode #mdBox{display:block}
+body.mdmode #sheetBox,body.mdmode .toolbar{display:none}
+.mdbar{z-index:3;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted);position:sticky;top:0}
+#ed{display:block;width:100%;min-height:500px;border:0;outline:0;resize:none;background:transparent;padding:22px 26px;font:14px/1.85 ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;color:var(--ink);white-space:pre-wrap;overflow:hidden}
 
 /* 状态栏 */
 .status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(252,251,249,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;box-shadow:var(--sh);z-index:15;font-size:12px;color:var(--muted);white-space:nowrap}
@@ -123,11 +124,11 @@ body.focus .status{opacity:.35;transition:opacity .3s}body.focus .status:hover{o
 /* 设置面板 */
 .sub{font-size:12px;font-weight:700;margin:22px 0 9px;display:flex;justify-content:space-between;align-items:baseline}
 .sub:first-child{margin-top:0}.sub b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.papers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.papers{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .papers button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:5px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
 .papers .sw{width:100%;aspect-ratio:3/4;border-radius:6px;border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 2px rgba(0,0,0,.06);background-repeat:repeat}
 .papers button.on{color:var(--ink)}.papers button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
-.decors{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.decors{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .decors button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
 .decors .sw{width:100%;aspect-ratio:3/4;border-radius:5px;border:1px solid rgba(0,0,0,.08);background-color:#f6f0e1;background-repeat:no-repeat}
 .decors button.on{color:var(--ink)}.decors button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
@@ -148,9 +149,17 @@ body.focus .status{opacity:.35;transition:opacity .3s}body.focus .status:hover{o
 .fonts button em{font-style:normal;font-size:11px;color:var(--faint);white-space:nowrap}
 .fonts button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 input[type=range]{width:100%;accent-color:var(--ink)}
-.inks{display:flex;gap:8px;flex-wrap:wrap}
-.inks button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);padding:0;font-size:10px;font-weight:700;color:var(--muted);background:#fff}
-.inks button.on{box-shadow:0 0 0 2px var(--ink)}
+.colors{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.colors button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);padding:0}
+.colors button.on{box-shadow:0 0 0 2px var(--ink)}
+.colors .pick{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border:1px dashed var(--line2);border-radius:999px;padding:2px 8px 2px 3px}
+.colors .pick input{width:22px;height:22px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.colors .pick input::-webkit-color-swatch-wrapper{padding:0}.colors .pick input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%}
+.materials{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.materials button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
+.materials .sw{width:100%;height:46px;border-radius:6px;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 0 12px rgba(0,0,0,.06)}
+.materials button.on{color:var(--ink)}.materials button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
+#rules button{padding:0 6px}
 .chk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-top:16px;cursor:pointer}.chk input{accent-color:var(--ink);width:16px;height:16px}
 details.cheat{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 details.cheat summary{cursor:pointer;font-size:12px;font-weight:700;list-style:none}
@@ -215,16 +224,16 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
 .lt-justify .lt-content p.lt-cut{text-align-last:justify}
 .lt-indent .lt-content>p{text-indent:2em;margin-bottom:0}
 .lt-indent .lt-content>p.lt-pe{margin-bottom:var(--lh)}
-.lt-indent .lt-content>p.lt-first,.lt-indent .lt-content>p.lt-cont{text-indent:0}
+.lt-indent .lt-content>p.lt-first,.lt-indent .lt-content>p.lt-cont,.lt-indent #wy>p:first-child,.lt-indent #wy>h1:first-child+p,.lt-indent #wy>h2:first-child+p{text-indent:0}
 .lt-pno{position:absolute;left:0;right:0;text-align:center;font-size:12px;line-height:1;color:var(--muted-c);letter-spacing:.1em}
 </style>
 </head>
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V1.1</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V1.2</small></div>
   <div class="doc"><input id="title" placeholder="未命名信件" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
-  <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="preview">预览</button></div>
+  <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="md">Markdown</button></div>
   <div class="menu" id="exportMenu">
     <button class="btn dark" id="btnExport"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="tx">导出</span></button>
     <div class="pop">
@@ -266,15 +275,24 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
       <button data-t="right" title="靠右（署名、日期）：-> 文字">靠右</button>
       <button data-t="date" title="插入今天日期">日期</button>
     </div></div>
+    <div id="mdBox">
+      <div class="mdbar"><span>Markdown 原文 · 在这里改也会同步到信里</span><button class="btn dark" id="btnCopyMd">复制全部 Markdown</button></div>
+      <textarea id="ed" spellcheck="false" placeholder="# 标题&#10;&#10;正文……"></textarea>
+    </div>
     <div id="sheetBox"><div id="sheetWrap">
-      <div class="lt-page" id="writePaper"><textarea id="ed" spellcheck="false" placeholder="见字如面……"></textarea></div>
-      <div id="pages"></div>
+      <div class="lt-page" id="writePaper"><div class="lt-content" id="wy" contenteditable="true" spellcheck="false" data-ph="见字如面……"></div><div id="pbreaks"></div></div>
     </div></div>
   </section>
 
   <aside class="panel" id="panel">
     <div class="sub">纸张</div>
     <div class="papers" id="papers"></div>
+    <div class="sub">纸色</div>
+    <div class="colors" id="paperColors"></div>
+    <div class="sub">材质</div>
+    <div class="materials" id="materials"></div>
+    <div class="sub">线格</div>
+    <div class="seg" id="rules"></div>
     <div class="sub">装饰</div>
     <div class="decors" id="decors"></div>
     <div class="sub">尺寸</div>
@@ -282,7 +300,7 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
     <div class="sub">字体</div>
     <div class="fonts" id="fonts"></div>
     <div class="sub">字号 <b id="vSize"></b></div>
-    <input type="range" id="size" min="12" max="32" step="1">
+    <input type="range" id="size" min="10" max="32" step="1">
     <div class="sub">行距 <b id="vLh"></b></div>
     <input type="range" id="lh" min="1.4" max="2.6" step="0.05">
     <div class="sub">边距</div>
@@ -292,7 +310,7 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
     <div class="sub">段落</div>
     <div class="seg" id="segPara"><button data-v="gap" title="空一行才算新段落（标准 Markdown）">空行分段</button><button data-v="indent" title="中文书信：每次回车就是新段落，首行缩进两字">缩进分段</button></div>
     <div class="sub">墨色</div>
-    <div class="inks" id="inks"></div>
+    <div class="colors" id="inks"></div>
     <label class="chk"><input type="checkbox" id="pno">在页脚显示页码</label>
     <div class="sub" style="margin-top:28px;padding-top:18px;border-top:1px solid var(--line)">打字机字头 <b id="vHead"></b></div>
     <div class="heads" id="heads"></div>
@@ -300,7 +318,7 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
     <div class="seg" id="segSound"></div>
     <div class="sub">音量 <b id="vVol"></b></div>
     <input type="range" id="vol" min="0" max="1" step="0.05">
-    <details class="cheat"><summary>Markdown 写法小抄</summary>
+    <details class="cheat"><summary>快捷写法（直接打出来就会变样）</summary>
       <div class="keys">
         <code># 标题</code><span>大标题</span>
         <code>## 小标题</code><span>小标题</span>
@@ -316,7 +334,7 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
       </div>
       <div class="keys" style="margin-top:14px">
         <kbd>Ctrl B / I</kbd><span>加粗 / 斜体</span>
-        <kbd>Ctrl E</kbd><span>写作 ⇄ 预览</span>
+        <kbd>Ctrl E</kbd><span>写作 ⇄ Markdown</span>
         <kbd>Ctrl P</kbd><span>打印</span>
         <kbd>Esc</kbd><span>退出专注模式</span>
       </div>
@@ -342,6 +360,7 @@ details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[op
 <style id="pageRule"></style>
 
 <script src="vendor/marked.min.js"></script>
+<script src="textures.js"></script>
 <script src="decor.js"></script>
 <script src="heads.js"></script>
 <script src="sound.js"></script>

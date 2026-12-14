@@ -1,0 +1,129 @@
+/* 写信 · Letter —— 纸张材质（程序生成的可平铺纹理，叠在任意底色上） */
+'use strict';
+(function () {
+  function rng(seed) { let s = (seed * 9973 + 12345) % 2147483647; if (s <= 0) s += 2147483646; const f = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 12; i++) f(); return f; }
+  /** 可平铺的值噪声，返回 [-1,1] */
+  function valueNoise(size, cell, R) {
+    const n = Math.max(1, Math.round(size / cell)), g = new Float32Array(n * n);
+    for (let i = 0; i < g.length; i++) g[i] = R() * 2 - 1;
+    const out = new Float32Array(size * size), sc = n / size;
+    for (let y = 0; y < size; y++) {
+      const fy = y * sc, y0 = Math.floor(fy), ty = fy - y0, sy = ty * ty * (3 - 2 * ty), ya = (y0 % n) * n, yb = ((y0 + 1) % n) * n;
+      for (let x = 0; x < size; x++) {
+        const fx = x * sc, x0 = Math.floor(fx), tx = fx - x0, sx = tx * tx * (3 - 2 * tx), xa = x0 % n, xb = (x0 + 1) % n;
+        const a = g[ya + xa] + (g[ya + xb] - g[ya + xa]) * sx, b = g[yb + xa] + (g[yb + xb] - g[yb + xa]) * sx;
+        out[y * size + x] = a + (b - a) * sy;
+      }
+    }
+    return out;
+  }
+  function fbm(size, cells, R, weights) {
+    const out = new Float32Array(size * size);
+    cells.forEach((c, i) => { const v = valueNoise(size, c, R), w = weights ? weights[i] : 1 / (i + 1); for (let k = 0; k < out.length; k++) out[k] += v[k] * w; });
+    return out;
+  }
+  /** 把 [-1,1] 的场写成「亮处白、暗处深色」的半透明像素 */
+  function paint(ctx, size, field, kLight, kDark, dark = [40, 30, 20]) {
+    const img = ctx.createImageData(size, size), d = img.data;
+    for (let i = 0; i < field.length; i++) {
+      const v = field[i], p = i * 4;
+      if (v >= 0) { d[p] = d[p + 1] = d[p + 2] = 255; d[p + 3] = Math.min(255, v * kLight * 255); }
+      else { d[p] = dark[0]; d[p + 1] = dark[1]; d[p + 2] = dark[2]; d[p + 3] = Math.min(255, -v * kDark * 255); }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function grain(size, R, amt = 1) { const f = new Float32Array(size * size); for (let i = 0; i < f.length; i++) f[i] = (R() * 2 - 1) * amt; return f; }
+  const add = (a, b, k = 1) => { for (let i = 0; i < a.length; i++) a[i] += b[i] * k; return a; };
+  /** 在平铺边界上重复画，保证无缝 */
+  function wrapDraw(ctx, size, fn) { for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) { ctx.save(); ctx.translate(ox, oy); fn(); ctx.restore(); } }
+  function fibers(ctx, size, R, n, len, alpha, colors, curl = 1, width = .6) {
+    ctx.lineCap = 'round';
+    const list = [];
+    for (let i = 0; i < n; i++) list.push([R() * size, R() * size, R() * Math.PI * 2, len[0] + R() * (len[1] - len[0]), colors[Math.floor(R() * colors.length)], alpha * (.4 + R() * .6), (R() - .5) * curl]);
+    wrapDraw(ctx, size, () => {
+      for (const [x, y, a, l, c, al, cu] of list) {
+        ctx.strokeStyle = c; ctx.globalAlpha = al; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        const mx = x + Math.cos(a) * l / 2 + Math.cos(a + 1.57) * l * cu * .3, my = y + Math.sin(a) * l / 2 + Math.sin(a + 1.57) * l * cu * .3;
+        ctx.quadraticCurveTo(mx, my, x + Math.cos(a + cu * .5) * l, y + Math.sin(a + cu * .5) * l); ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1;
+  }
+  function specks(ctx, size, R, n, rmax, alpha, colors) {
+    const list = []; for (let i = 0; i < n; i++) list.push([R() * size, R() * size, .4 + R() * rmax, colors[Math.floor(R() * colors.length)], alpha * (.4 + R() * .6)]);
+    wrapDraw(ctx, size, () => { for (const [x, y, r, c, a] of list) { ctx.fillStyle = c; ctx.globalAlpha = a; ctx.beginPath(); ctx.ellipse(x, y, r, r * (.5 + R() * .5), R() * 3, 0, 7); ctx.fill(); } });
+    ctx.globalAlpha = 1;
+  }
+  function softSpots(ctx, size, R, n, rmin, rmax, color, amax) {
+    const list = []; for (let i = 0; i < n; i++) list.push([R() * size, R() * size, rmin + R() * (rmax - rmin), amax * (.3 + R() * .7)]);
+    wrapDraw(ctx, size, () => {
+      for (const [x, y, r, a] of list) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(${color},${a})`); g.addColorStop(.6, `rgba(${color},${a * .45})`); g.addColorStop(1, `rgba(${color},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      }
+    });
+  }
+
+  const MATERIALS = {
+    smooth: { n: '素纸', size: 180, make(ctx, s, R) { paint(ctx, s, grain(s, R), .07, .09); } },
+    cotton: { n: '棉浆纸', size: 256, make(ctx, s, R) {
+      const f = add(fbm(s, [32, 16, 8], R, [.022, .016, .012]), grain(s, R), .045); paint(ctx, s, f, 1.1, 1.1);
+      fibers(ctx, s, R, 360, [4, 14], .07, ['#ffffff', '#5a4a36'], 1.4, .5);
+    } },
+    watercolor: { n: '水彩纸', size: 256, vign: 1.1, make(ctx, s, R) {
+      const h = add(fbm(s, [22, 11, 5], R, [1, .6, .35]), grain(s, R), .12), f = new Float32Array(s * s);
+      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+        const a = h[((y + s - 1) % s) * s + (x + s - 1) % s], b = h[((y + 1) % s) * s + (x + 1) % s];
+        f[y * s + x] = (a - b) * .55 + h[y * s + x] * .05;
+      }
+      paint(ctx, s, f, .45, .5);
+    } },
+    xuan: { n: '宣纸', size: 320, make(ctx, s, R) {
+      const f = add(fbm(s, [160, 80, 40], R, [.05, .035, .02]), grain(s, R), .035); paint(ctx, s, f, 1.4, 1.2, [60, 50, 40]);
+      fibers(ctx, s, R, 160, [24, 80], .09, ['#4a3e30', '#ffffff'], 2.2, .45);
+      specks(ctx, s, R, 18, 1, .18, ['#3d3326']);
+    } },
+    kraft: { n: '牛皮纸', size: 256, vign: 1.3, make(ctx, s, R) {
+      const f = add(fbm(s, [48, 24, 12], R, [.08, .05, .04]), grain(s, R), .09); paint(ctx, s, f, .9, 1.2, [70, 45, 20]);
+      fibers(ctx, s, R, 1400, [3, 12], .12, ['#4a3017', '#f3e2c4', '#2e1d0c'], 1.6, .55);
+      specks(ctx, s, R, 160, 1.1, .35, ['#2a190a', '#5a3a1a']);
+    } },
+    parchment: { n: '羊皮纸', size: 512, vign: 2.2, make(ctx, s, R) {
+      const f = add(fbm(s, [256, 128, 64, 32], R, [.12, .09, .05, .03]), grain(s, R), .05); paint(ctx, s, f, .7, 1.3, [90, 60, 25]);
+      softSpots(ctx, s, R, 14, 30, 90, '120,80,30', .06);
+      fibers(ctx, s, R, 120, [10, 40], .05, ['#6b4a22'], 1.2, .5);
+    } },
+    linen: { n: '亚麻布纹', size: 256, make(ctx, s, R) {
+      const row = Array.from({ length: s }, () => R() * 2 - 1), col = Array.from({ length: s }, () => R() * 2 - 1);
+      const sm = (a, i) => (a[(i + s - 1) % s] + a[i] * 2 + a[(i + 1) % s]) / 4;
+      const rr = row.map((_, i) => sm(row, i)), cc = col.map((_, i) => sm(col, i));
+      const g = grain(s, R), f = new Float32Array(s * s);
+      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) f[y * s + x] = ((x + y) % 2 ? rr[y] : cc[x]) * .9 + g[y * s + x] * .25;
+      paint(ctx, s, f, .1, .13);
+    } },
+    recycled: { n: '再生纸', size: 256, make(ctx, s, R) {
+      const f = add(fbm(s, [64, 32], R, [.05, .03]), grain(s, R), .07); paint(ctx, s, f, 1, 1.2);
+      specks(ctx, s, R, 240, 1.4, .35, ['#5b5b5b', '#3f5f8c', '#8a5a3a', '#a03c3c', '#2f2f2f']);
+      fibers(ctx, s, R, 200, [4, 10], .12, ['#7a7a7a', '#ffffff'], 1.5, .5);
+    } },
+    aged: { n: '做旧', size: 512, vign: 2.6, make(ctx, s, R) {
+      const f = add(fbm(s, [256, 128, 64], R, [.08, .06, .03]), grain(s, R), .06); paint(ctx, s, f, .6, 1.2, [100, 65, 25]);
+      softSpots(ctx, s, R, 30, 2, 9, '130,80,30', .22);
+      softSpots(ctx, s, R, 6, 40, 110, '140,95,40', .07);
+      wrapDraw(ctx, s, () => { ctx.strokeStyle = 'rgba(120,75,30,.09)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s * .7, s * .3, 58, .3, 5.6); ctx.stroke(); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(s * .7, s * .3, 54, 0, 6); ctx.stroke(); });
+    } },
+  };
+  const cache = {};
+  function textureURL(id) {
+    const M = MATERIALS[id] || MATERIALS.smooth;
+    if (!cache[id]) {
+      const c = document.createElement('canvas'); c.width = c.height = M.size;
+      M.make(c.getContext('2d'), M.size, rng(id.length * 131 + 7));
+      cache[id] = c.toDataURL('image/png');
+    }
+    return cache[id];
+  }
+  window.LetterTextures = { MATERIALS, textureURL };
+})();

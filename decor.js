@@ -8,7 +8,7 @@
     const A = p(a), B = p(b);
     return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
   }
-  const svgURL = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${r1(w)}' height='${r1(h)}' viewBox='0 0 ${r1(w)} ${r1(h)}'>${body}</svg>`)}")`;
+  const svgURL = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${r1(w)}' height='${r1(h)}' viewBox='0 0 ${r1(w)} ${r1(h)}'><g opacity='.72'>${body}</g></svg>`)}")`;
 
   /* ---------- 小零件 ---------- */
   function leaf(x, y, ang, len, wid) {
@@ -47,7 +47,7 @@
     branch: {
       n: '草木', draw(W, H, m, dark) {
         const col = dark ? '#b9c7a5' : '#5c6b45';
-        const w = Math.min(W * .4, 260), h = Math.min(W * .36, 230);
+        const w = Math.min(W * .3, 200), h = Math.min(W * .27, 175);
         const R = rng(11), out = { stems: [], leaves: [] };
         growBranch(w + 6, -6, Math.PI * .78, h * .78, 3, R, out, { leafStep: 15, leafLen: 15 });
         const top = `<g fill='none' stroke='${col}' stroke-linecap='round' opacity='.55'>${out.stems.join('')}</g><path d='${out.leaves.join('')}' fill='${col}' fill-opacity='.16' stroke='${col}' stroke-opacity='.5' stroke-width='.7'/>`;
@@ -62,7 +62,7 @@
     lily: {
       n: '百合', draw(W, H, m, dark) {
         const col = dark ? '#d8cfbd' : '#5a5348';
-        const s = Math.min(W * .22, 150), w = s, h = s * 1.25;
+        const s = Math.min(W * .16, 110), w = s, h = s * 1.25;
         const cx = w * .52, cy = h * .34;
         let d = '';
         const petals = [[-2.2, 1], [-1.45, 1.08], [-.7, 1], [-2.75, .8], [-.15, .82], [1.9, .62]];
@@ -88,7 +88,7 @@
     plum: {
       n: '梅花', draw(W, H, m, dark) {
         const ink = dark ? '#cfc4b2' : '#3c302a', pet = dark ? '#e7a3ad' : '#c4495d';
-        const w = Math.min(W * .44, 280), h = Math.min(W * .48, 310);
+        const w = Math.min(W * .32, 210), h = Math.min(W * .36, 235);
         const R = rng(23);
         let stems = '', flowers = '';
         const seg = (x, y, ang, len, depth) => {
@@ -108,10 +108,72 @@
       },
     },
 
+    bamboo: {
+      n: '竹影', draw(W, H, m, dark) {
+        const ink = dark ? '#c9d2bf' : '#34402e';
+        const w = Math.min(W * .26, 170), h = Math.min(W * .4, 260);
+        const R = rng(41);
+        let d = '';
+        const stalk = (x0, lean, wid, segs) => {
+          let y = h + 4, x = x0;
+          for (let i = 0; i < segs; i++) {
+            const sl = h / segs * (.85 + R() * .3), x2 = x + lean * sl, y2 = y - sl;
+            d += `<path d='M${r1(x)} ${r1(y - 2)}L${r1(x2)} ${r1(y2 + 2)}' stroke='${ink}' stroke-width='${wid}' stroke-opacity='.42' stroke-linecap='butt'/>`;
+            d += `<path d='M${r1(x2 - wid * .7)} ${r1(y2 + 1)}q${r1(wid * .7)} -2 ${r1(wid * 1.4)} 0' stroke='${ink}' stroke-width='1.3' fill='none' stroke-opacity='.7'/>`;
+            if (R() > .45 && i > 0) { // 一簇竹叶
+              const side = R() > .5 ? 1 : -1;
+              for (let k = 0; k < 3 + Math.floor(R() * 2); k++) {
+                const a = (side > 0 ? -.35 : Math.PI + .35) + (R() - .5) * .9 + (k - 1) * .28 * side;
+                d += `<path d='${leaf(x2, y2, a, 24 + R() * 14, 4.6)}' fill='${ink}' fill-opacity='.55' stroke='none'/>`;
+              }
+            }
+            x = x2; y = y2;
+          }
+        };
+        stalk(w * .35, .06, 5, 5); stalk(w * .6, -.04, 3.6, 4);
+        return { layers: [{ img: svgURL(w, h, d), w, h, pos: 'left bottom' }] };
+      },
+    },
+
+    ginkgo: {
+      n: '银杏', draw(W, H, m, dark) {
+        const col = dark ? '#e6c46a' : '#c9962e', st = dark ? '#d9c08a' : '#8a6a2a';
+        const w = Math.min(W * .3, 200), h = Math.min(W * .3, 200);
+        const R = rng(57);
+        const fan = (x, y, sz, ang) => {
+          const a = ang, c = Math.cos(a), sn = Math.sin(a);
+          const P = (u, v) => `${r1(x + (u * c - v * sn) * sz)} ${r1(y + (u * sn + v * c) * sz)}`;
+          let p = `<path d='M${P(0, 0)}L${P(0, -.55)}' stroke='${st}' stroke-width='.8' fill='none'/>`;
+          p += `<path d='M${P(0, 0)}C${P(-.25, .2)} ${P(-.7, .45)} ${P(-.62, .95)}Q${P(-.3, 1.1)} ${P(-.04, .95)}L${P(0, .78)}L${P(.04, .95)}Q${P(.3, 1.1)} ${P(.62, .95)}C${P(.7, .45)} ${P(.25, .2)} ${P(0, 0)}Z' fill='${col}' fill-opacity='.38' stroke='${st}' stroke-width='.6'/>`;
+          for (let k = -3; k <= 3; k++) p += `<path d='M${P(0, .05)}L${P(k * .15, .95)}' stroke='${st}' stroke-width='.3' opacity='.5'/>`;
+          return p;
+        };
+        let d = '';
+        const spots = [[.72, .2, 34, .5], [.45, .32, 26, -.4], [.84, .55, 24, 1.1], [.58, .72, 18, 2.4], [.28, .12, 20, .9], [.9, .86, 15, -.8]];
+        for (const [fx, fy, sz, a] of spots) d += fan(w * fx, h * fy, sz * (.85 + R() * .3), a + (R() - .5) * .3);
+        return { layers: [{ img: svgURL(w, h, d), w, h, pos: `right ${Math.round(m * .3)}px top ${Math.round(m * .3)}px` }] };
+      },
+    },
+
+    cloud: {
+      n: '祥云', draw(W, H, m, dark) {
+        const col = dark ? '#e0b48a' : '#b0533c';
+        const cloud = (sc, flip) => {
+          const g = (x, y, r) => `M${r1(x + r)} ${r1(y)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(-r * .5)} ${r1(r * .87)}a${r1(r * .55)} ${r1(r * .55)} 0 1 1 ${r1(-r * .2)} ${r1(-r * .9)}`;
+          let d = `<path d='${g(30, 30, 16)}${g(58, 22, 12)}${g(80, 34, 9)}' />`;
+          d += `<path d='M12 44C30 50 60 50 92 40C104 36 112 40 118 46M20 48C40 56 70 56 96 48' />`;
+          d += `<path d='M26 46c-6 4-8 10-4 14c4 3 9 0 8-4' />`;
+          return `<g transform='translate(${flip ? 130 * sc : 0} 0) scale(${flip ? -sc : sc} ${sc})' fill='none' stroke='${col}' stroke-width='${r1(1.4 / sc)}' stroke-linecap='round' opacity='.75'>${d}</g>`;
+        };
+        const sc = Math.min(W / 560, 1.2), w = 130 * sc, h = 66 * sc;
+        return { layers: [{ img: svgURL(w, h, cloud(sc, false)), w, h, pos: `left ${Math.round(m * .25)}px top ${Math.round(m * .2)}px` }, { img: svgURL(w, h, cloud(sc, true)), w, h, pos: `right ${Math.round(m * .25)}px bottom ${Math.round(m * .15)}px` }] };
+      },
+    },
+
     sea: {
       n: '大海', draw(W, H, m, dark) {
         const col = dark ? '#9fbdd1' : '#2f6185';
-        const h = Math.round(H * .17), w = W;
+        const h = Math.round(H * .11), w = W;
         const R = rng(3);
         let d = '';
         for (let k = 0; k < 6; k++) {
@@ -140,7 +202,7 @@
     mountain: {
       n: '山脉', draw(W, H, m, dark) {
         const col = dark ? '#b4bfcb' : '#45525f';
-        const h = Math.round(H * .2), w = W;
+        const h = Math.round(H * .12), w = W;
         const R = rng(17);
         const ridge = (base, amp, rough) => {
           let pts = [[0, base], [w, base]];
@@ -231,7 +293,7 @@
     const key = [id, W, H, m, dark, bg].join('|');
     if (!cache[key]) {
       const r = D.draw(W, H, m, dark, bg);
-      r.layers.forEach(l => { if (l.color) l.img = `linear-gradient(${fade(l.color, .62)},${fade(l.color, .62)})`; });
+      r.layers.forEach(l => { if (l.color) l.img = `linear-gradient(${fade(l.color, .42)},${fade(l.color, .42)})`; });
       // 边线要避开顶部和底部已经画好的部分
       cache[key] = r;
     }
