@@ -102,7 +102,8 @@
   /* ---------- 立体化：给每款字头加厚度、高光、投影；导轨加圆柱明暗和两端的旋钮 ---------- */
   const K = .62; // 导轨大小
   const KH = K * 1.3 * 1.15; // 机头比导轨大
-  const GAP = 16;        // 机头离字面的空隙（px），打字杆伸过去打字
+  const GAP = 22;        // 机头离字面的空隙（px），打字杆伸过去打字
+  const IME_DROP = 62;   // 打拼音时，整条导轨往下让开，避开输入法候选框
   function pin3d(c) {
     const [c1, c2] = c && c.length ? c : ['#5d5a52', '#e4e0d4'];
     return `<defs><linearGradient id='pn' x1='0' x2='1'><stop offset='0' stop-color='${c1}'/><stop offset='.4' stop-color='${c2}'/><stop offset='.55' stop-color='#fff'/><stop offset='1' stop-color='${c1}'/></linearGradient><linearGradient id='sl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${c2}'/><stop offset='1' stop-color='${c1}'/></linearGradient></defs>`
@@ -144,16 +145,19 @@ ${pin}`;
   const bar = el.querySelector('.rail-bar'), barG = bar.querySelector('g'), head = el.querySelector('.rail-head'), arm = el.querySelector('.arm'), armIn = el.querySelector('.arm-in');
   const css = document.createElement('style');
   css.textContent = `
-#rail{position:fixed;left:0;top:0;height:${GAP + 60 * KH}px;pointer-events:none;z-index:4;display:none}
+#rail{position:fixed;left:0;top:0;height:${GAP + 60 * KH + IME_DROP}px;pointer-events:none;z-index:4;display:none}
 #rail.show{display:block}
 #rail .rail-bar{position:absolute;left:0;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K) * 10) / 10}px;overflow:hidden}
 #rail .knob{position:absolute;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K + 10 * K) * 10) / 10}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
-#rail .arm{position:absolute;top:-4px;width:12px;height:${GAP + 8}px;overflow:hidden;transition:left .09s cubic-bezier(.3,.7,.3,1)}
+#rail .arm{position:absolute;top:-4px;width:12px;height:${GAP + 8}px;overflow:hidden}
 #rail .arm-in{display:block;transform:translateY(${Math.round((GAP - 2) * .72)}px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 #rail .arm.hit .arm-in{animation:lt-arm .13s cubic-bezier(.2,.8,.3,1)}
 @keyframes lt-arm{0%{transform:translateY(${Math.round((GAP - 2) * .72)}px)}38%{transform:translateY(0)}100%{transform:translateY(${Math.round((GAP - 2) * .72)}px)}}
 #rail .knob.l{left:-${8 * K}px}#rail .knob.r{right:-${8 * K}px}
-#rail .rail-head{position:absolute;top:${Math.round((GAP - 14 * KH) * 10) / 10}px;transition:left .09s cubic-bezier(.3,.7,.3,1);overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
+#rail .rail-bar,#rail .knob,#rail .arm,#rail .rail-head{transition:transform .22s cubic-bezier(.3,.7,.3,1),left .09s cubic-bezier(.3,.7,.3,1)}
+#rail.ime .rail-bar,#rail.ime .knob,#rail.ime .rail-head{transform:translateY(${IME_DROP}px)}
+#rail.ime .arm{transform:translateY(${IME_DROP}px);opacity:0}
+#rail .rail-head{position:absolute;top:${Math.round((GAP - 14 * KH) * 10) / 10}px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
 #rail .rail-head.strike{animation:lt-strike .12s ease-out}
 #rail .spin{transition:transform .18s ease-out}
 @keyframes lt-strike{0%{transform:translateY(0)}35%{transform:translateY(-2.5px)}100%{transform:translateY(0)}}
@@ -195,5 +199,6 @@ body.mdmode #rail{display:none!important}
     if (!H.rail) return `<svg viewBox='0 0 100 50' width='100' height='50'><path d='M20 30H80' stroke='#bbb' stroke-width='2' stroke-dasharray='4 4'/></svg>`;
     return `<svg viewBox='-10 -4 120 58' width='120' height='58'><svg x='-10' y='0' width='120' height='60' overflow='hidden'>${rail3d(H, 'p' + id)}</svg>${head3d(H, 'h' + id)}</svg>`;
   }
-  window.LetterHeads = { HEADS, setStyle, place, strike, preview, el };
+  function ime(on) { el.classList.toggle('ime', !!on); }
+  window.LetterHeads = { HEADS, setStyle, place, strike, preview, el, ime };
 })();

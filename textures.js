@@ -106,6 +106,43 @@
       softSpots(ctx, s, R, 6, 40, 110, '140,95,40', .07);
       wrapDraw(ctx, s, () => { ctx.strokeStyle = 'rgba(120,75,30,.09)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s * .7, s * .3, 58, .3, 5.6); ctx.stroke(); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(s * .7, s * .3, 54, 0, 6); ctx.stroke(); });
     } },
+    laid: { n: '直纹纸', size: 240, make(ctx, s, R) {
+      // 迎光可见的直纹：密的横向帘纹 + 每 24px 一道竖向链纹
+      const f = new Float32Array(s * s), g = grain(s, R);
+      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+        const laidLine = (y % 3 === 0) ? .55 : (y % 3 === 1 ? -.2 : -.35);
+        const chain = (x % 24 < 1) ? -.45 : 0;
+        f[y * s + x] = laidLine * .45 + chain + g[y * s + x] * .35;
+      }
+      paint(ctx, s, f, .05, .06);
+    } },
+    deckle: { n: '毛边手工纸', size: 256, vign: 1.4, mask: true, make(ctx, s, R) {
+      const f = add(fbm(s, [64, 32, 16], R, [.02, .015, .01]), grain(s, R), .06); paint(ctx, s, f, 1.1, 1.1);
+      fibers(ctx, s, R, 520, [5, 18], .09, ['#ffffff', '#6a5a44'], 1.6, .55);
+      specks(ctx, s, R, 40, .9, .2, ['#7a6a52']);
+    } },
+    folded: { n: '折痕', size: 220, folds: true, make(ctx, s, R) {
+      const f = add(fbm(s, [55, 27], R, [.018, .012]), grain(s, R), .05); paint(ctx, s, f, 1, 1);
+    } },
+    gold: { n: '洒金', size: 300, make(ctx, s, R) {
+      const f = add(fbm(s, [75, 37], R, [.02, .015]), grain(s, R), .05); paint(ctx, s, f, .9, 1.1);
+      const flakes = []; for (let i = 0; i < 70; i++) flakes.push([R() * s, R() * s, 1 + R() * (R() < .15 ? 5 : 2.2), R() * 6, R()]);
+      wrapDraw(ctx, s, () => {
+        for (const [x, y, r, a, k] of flakes) {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+          ctx.fillStyle = k < .3 ? 'rgba(246,216,120,.95)' : k < .75 ? 'rgba(214,170,64,.9)' : 'rgba(180,135,40,.85)';
+          ctx.beginPath(); const n = 5 + Math.floor(k * 3);
+          for (let j = 0; j < n; j++) { const aa = j / n * Math.PI * 2, rr = r * (.55 + ((j * 7919 + i0(x)) % 10) / 22); j ? ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr * .8) : ctx.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr * .8); }
+          ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+      });
+      function i0(v) { return Math.floor(v * 13) % 97; }
+    } },
+    washi: { n: '和纸', size: 360, make(ctx, s, R) {
+      const f = add(fbm(s, [180, 90, 45], R, [.04, .03, .02]), grain(s, R), .035); paint(ctx, s, f, 1.3, 1.1, [70, 60, 45]);
+      fibers(ctx, s, R, 110, [40, 130], .16, ['#ffffff', '#ffffff', '#8a7a60'], 3, .7);
+      fibers(ctx, s, R, 260, [10, 40], .1, ['#5d5140', '#ffffff'], 2.4, .45);
+    } },
   };
   const cache = {};
   function textureURL(id) {

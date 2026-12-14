@@ -303,5 +303,44 @@
     }
     return cache[key];
   }
-  window.LetterDecor = { DECORS, decorFor, mix };
+  /* ---------- 纸张自带的版式（航空信纸、明信片、笔记本） ---------- */
+  const rawSVG = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${r1(w)}' height='${r1(h)}' viewBox='0 0 ${r1(w)} ${r1(h)}'>${body}</svg>`)}")`;
+  function ornament(kind, W, H, m, dark) {
+    if (kind === 'airmail') {
+      const b = Math.max(8, Math.round(m * .2)), t = b * 3.2, red = '#c8353a', blue = '#23498f';
+      const hz = `<rect width='${r1(t * 2)}' height='${b}' fill='#fbf8f1'/><path d='M0 ${b}L${r1(t * .35)} 0H${r1(t * .85)}L${r1(t * .5)} ${b}Z' fill='${red}'/><path d='M${r1(t)} ${b}L${r1(t * 1.35)} 0H${r1(t * 1.85)}L${r1(t * 1.5)} ${b}Z' fill='${blue}'/>`;
+      const vt = `<rect width='${b}' height='${r1(t * 2)}' fill='#fbf8f1'/><path d='M0 0L${b} ${r1(t * .35)}V${r1(t * .85)}L0 ${r1(t * .5)}Z' fill='${red}'/><path d='M0 ${r1(t)}L${b} ${r1(t * 1.35)}V${r1(t * 1.85)}L0 ${r1(t * 1.5)}Z' fill='${blue}'/>`;
+      const H1 = rawSVG(t * 2, b, hz), V1 = rawSVG(b, t * 2, vt);
+      const bw = 96, bh = 30;
+      const badge = rawSVG(bw, bh, `<rect x='1' y='1' width='${bw - 2}' height='${bh - 2}' rx='4' fill='none' stroke='${blue}' stroke-width='1.4'/><text x='${bw / 2}' y='13' text-anchor='middle' font-family='Georgia,serif' font-size='10' font-weight='700' letter-spacing='1.5' fill='${blue}'>PAR AVION</text><text x='${bw / 2}' y='24' text-anchor='middle' font-family='sans-serif' font-size='8.5' letter-spacing='3' fill='${red}'>航 空 信</text>`);
+      return { layers: [
+        { img: badge, w: bw, h: bh, pos: `left ${Math.round(b + m * .45)}px top ${Math.round(b + m * .22)}px` },
+        { img: H1, w: t * 2, h: b, pos: 'left top', rep: 'repeat-x' },
+        { img: H1, w: t * 2, h: b, pos: 'left bottom', rep: 'repeat-x' },
+        { img: V1, w: b, h: t * 2, pos: 'left top', rep: 'repeat-y' },
+        { img: V1, w: b, h: t * 2, pos: 'right top', rep: 'repeat-y' },
+      ], padT: Math.round(b * .6) };
+    }
+    if (kind === 'postcard') {
+      const ink = dark ? '#d9d2c2' : '#6b5e4a', half = W / 2;
+      const sw = Math.round(Math.min(W * .13, 110)), sh = Math.round(sw * 1.2);
+      const body = `<path d='M${r1(half)} ${r1(m * .9)}V${r1(H - m * .9)}' stroke='${ink}' stroke-width='1' opacity='.55'/>`
+        + `<rect x='${r1(W - m * .8 - sw)}' y='${r1(m * .8)}' width='${sw}' height='${sh}' fill='none' stroke='${ink}' stroke-width='1' stroke-dasharray='3 3' opacity='.6'/>`
+        + `<text x='${r1(W - m * .8 - sw / 2)}' y='${r1(m * .8 + sh / 2 + 4)}' text-anchor='middle' font-family='sans-serif' font-size='11' letter-spacing='2' fill='${ink}' opacity='.55'>贴邮票处</text>`
+        + `<text x='${r1(half + m * .5)}' y='${r1(m * .8 + 14)}' font-family='Georgia,serif' font-size='16' letter-spacing='4' fill='${ink}' opacity='.65'>POST CARD</text>`
+        + `<text x='${r1(half + m * .5)}' y='${r1(m * .8 + 34)}' font-family='sans-serif' font-size='11' letter-spacing='6' fill='${ink}' opacity='.5'>明 信 片</text>`
+        + Array.from({ length: 4 }, (_, i) => { const y = H * .5 + i * Math.max(30, H * .085); return `<path d='M${r1(half + m * .5)} ${r1(y)}H${r1(W - m * .8)}' stroke='${ink}' stroke-width='1' opacity='.45'/>`; }).join('')
+        + `<g transform='translate(${r1(W - m * .8 - sw - 70)} ${r1(m * .8 + 8)})' fill='none' stroke='${ink}' opacity='.35'><circle cx='30' cy='30' r='26' stroke-width='1.2'/><circle cx='30' cy='30' r='20' stroke-width='.8'/><path d='M60 20q12-6 24 0t24 0M60 30q12-6 24 0t24 0M60 40q12-6 24 0t24 0' stroke-width='1'/></g>`;
+      return { layers: [{ img: rawSVG(W, H, body), w: W, h: H, pos: 'left top' }], padR: Math.round(half - m + m * .45) };
+    }
+    if (kind === 'notebook') {
+      const step = 26, hw = Math.round(m * .75), cx = Math.round(m * .38);
+      const hole = rawSVG(hw, step, `<circle cx='${cx}' cy='${step / 2}' r='5.2' fill='${dark ? '#0c0c0e' : '#5f5a52'}' fill-opacity='.75'/><circle cx='${cx}' cy='${step / 2 + .8}' r='4.4' fill='${dark ? '#000' : '#3d3933'}' fill-opacity='.55'/><path d='M${cx - 4} ${step / 2 - 2.5}a5 5 0 0 1 8 0' stroke='#fff' stroke-opacity='.35' fill='none'/>`);
+      const ml = Math.round(m * 1.25);
+      const margin = `linear-gradient(to right,transparent ${ml - 10}px,rgba(205,70,70,.55) ${ml - 10}px,rgba(205,70,70,.55) ${ml - 9}px,transparent ${ml - 9}px)`;
+      return { layers: [{ img: hole, w: hw, h: step, pos: '0 6px', rep: 'repeat-y' }, { img: margin, w: '100%', h: '100%', pos: '0 0', rep: 'no-repeat' }], padL: Math.round(ml + 2 - m) };
+    }
+    return { layers: [] };
+  }
+  window.LetterDecor = { DECORS, decorFor, mix, ornament };
 })();

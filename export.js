@@ -136,7 +136,12 @@
     const F = L.FORMATS[L.cur.s.format];
     const { canvases } = await buildCanvases(exportScale(F) + .5);
     const pages = [];
-    for (const c of canvases) pages.push({ jpg: new Uint8Array(await (await toBlob(c, 'image/jpeg', .92)).arrayBuffer()), pw: c.width, ph: c.height, w: F.w * .75, h: F.h * .75 });
+    for (const c0 of canvases) {
+      // JPEG 没有透明：毛边纸被咬掉的边缘垫成白色
+      const c = document.createElement('canvas'); c.width = c0.width; c.height = c0.height;
+      const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(c0, 0, 0);
+      pages.push({ jpg: new Uint8Array(await (await toBlob(c, 'image/jpeg', .92)).arrayBuffer()), pw: c.width, ph: c.height, w: F.w * .75, h: F.h * .75 });
+    }
     download(new Blob([makePdf(pages)], { type: 'application/pdf' }), fileBase() + '.pdf');
     L.toast(`已导出 PDF（${pages.length} 页）`);
   }

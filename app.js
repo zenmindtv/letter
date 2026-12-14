@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.1';
+const VERSION = 'V2.2';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -39,9 +39,21 @@ const PRESETS = [
   { id: 'parch',    n: '羊皮纸',  c: '#ead9b5', mat: 'parchment',  rule: 'none' },
   { id: 'aged',     n: '做旧信纸', c: '#eadcbf', mat: 'aged',       rule: 'lines' },
   { id: 'night',    n: '夜色',   c: '#1c1e22', mat: 'smooth',     rule: 'lines' },
+  { id: 'airmail',  n: '航空信纸', c: '#f3f0e7', mat: 'laid',       rule: 'none', orn: 'airmail' },
+  { id: 'gaozhi',   n: '方格稿纸', c: '#f8f4ea', mat: 'smooth',     rule: 'gaozhi' },
+  { id: 'postcard', n: '明信片',  c: '#f1e8d6', mat: 'cotton',     rule: 'none', orn: 'postcard', landscape: true },
+  { id: 'notebook', n: '笔记本',  c: '#fbfaf6', mat: 'smooth',     rule: 'lines', orn: 'notebook' },
+  { id: 'onion',    n: '葱皮打字纸', c: '#eeebe2', mat: 'laid',     rule: 'none' },
+  { id: 'laid',     n: '直纹信纸', c: '#f5f0e4', mat: 'laid',       rule: 'none' },
+  { id: 'deckle',   n: '毛边手工纸', c: '#f2ecdf', mat: 'deckle',   rule: 'none' },
+  { id: 'folded',   n: '折痕信',  c: '#f6f1e6', mat: 'folded',     rule: 'lines' },
+  { id: 'goldred',  n: '洒金红笺', c: '#a8322a', mat: 'gold',       rule: 'none' },
+  { id: 'washi',    n: '和纸',   c: '#f0ebe0', mat: 'washi',      rule: 'none' },
+  { id: 'mpink',    n: '灰粉',   c: '#e8d7d1', mat: 'cotton',     rule: 'none' },
+  { id: 'mblue',    n: '雾蓝',   c: '#d6dee4', mat: 'cotton',     rule: 'none' },
 ];
-const PAPER_COLORS = ['#fbfaf6', '#f6f2ea', '#eeebe5', '#f6f0e1', '#ead9b5', '#d6bd96', '#e0e9de', '#e7ece3', '#e6ebf0', '#e4e2f0', '#f4e3dc', '#2b3a4a', '#1c1e22'];
-const RULES = [['none', '无'], ['lines', '横线'], ['red', '红线'], ['grid', '方格'], ['dots', '点阵']];
+const PAPER_COLORS = ['#fbfaf6', '#f6f2ea', '#eeebe5', '#f6f0e1', '#ead9b5', '#d6bd96', '#e0e9de', '#e7ece3', '#e6ebf0', '#e4e2f0', '#f4e3dc', '#e8d7d1', '#d6dee4', '#e3dccf', '#d9dfd3', '#a8322a', '#2b3a4a', '#1c1e22'];
+const RULES = [['none', '无'], ['lines', '横线'], ['red', '红线'], ['grid', '方格'], ['dots', '点阵'], ['gaozhi', '稿纸']];
 const INKS = [
   { n: '海军蓝', c: '#2b4c8c' }, { n: '墨黑', c: '#1d1b18' }, { n: '褐', c: '#4b3324' }, { n: '绛红', c: '#7b2430' },
   { n: '松绿', c: '#23453a' }, { n: '黛紫', c: '#3d2f55' }, { n: '月白', c: '#f1ece0' },
@@ -51,8 +63,8 @@ const isDark = hex => lum(hex) < .18;
 function paperOf(s) {
   const dark = isDark(s.paperColor);
   const ink = s.ink;
-  const rule = s.rule === 'red' ? 'rgba(196,66,44,.4)' : s.rule === 'grid' ? hexA(ink, .13) : s.rule === 'dots' ? hexA(ink, .28) : hexA(ink, dark ? .16 : .2);
-  return { bg: s.paperColor, mat: s.material, pat: s.rule === 'red' ? 'lines' : s.rule, rule, dark };
+  const rule = s.rule === 'gaozhi' ? 'rgba(196,72,50,.45)' : s.rule === 'red' ? 'rgba(196,66,44,.4)' : s.rule === 'grid' ? hexA(ink, .13) : s.rule === 'dots' ? hexA(ink, .28) : hexA(ink, dark ? .16 : .2);
+  return { bg: s.paperColor, mat: s.material, pat: s.rule === 'red' ? 'lines' : s.rule, rule, dark, orn: s.orn || '' };
 }
 
 /* ---------- 字体（与 Poster 一致，外加 3 款英文） ---------- */
@@ -79,7 +91,7 @@ const FONTS = [
 ];
 const fontById = id => FONTS.find(f => f.id === id) || FONTS[0];
 
-const DEFAULTS = { paper: 'plain', paperColor: '#fbfaf6', material: 'smooth', rule: 'none', format: 'a4', font: 'xiaolai', size: 16, lh: 1.5, margin: 'm', align: 'left', para: 'gap', ink: '#2b4c8c', pno: true, decor: 'mountain', v: 2 };
+const DEFAULTS = { paper: 'plain', paperColor: '#fbfaf6', material: 'smooth', rule: 'none', format: 'a4', font: 'xiaolai', size: 16, lh: 1.5, margin: 'm', align: 'left', para: 'gap', ink: '#2b4c8c', pno: true, decor: 'mountain', orn: '', v: 2 };
 /** 旧版设置升级：V1 的纸张 id / 墨色 id 换成颜色 + 材质 */
 const OLD_PAPER = { plain: 'plain', cream: 'cream', red: 'red', grid: 'grid', dots: 'dots', kraft: 'kraft', rose: 'rose', sage: 'sage', night: 'night' };
 const OLD_INK = { black: '#1d1b18', blue: '#1e2c4c', brown: '#4b3324', red: '#7b2430', green: '#23453a', white: '#f1ece0' };
@@ -208,11 +220,21 @@ function layout(s) {
   const lh = Math.round(fs * s.lh * 100) / 100;
   const pnoSpace = s.pno ? Math.round(m * .5) : 0;
   const decor = window.LetterDecor ? LetterDecor.decorFor(s.decor || 'none', F.w, F.h, m, P.dark, P.bg) : { layers: [] };
+  const orn = P.orn && window.LetterDecor ? LetterDecor.ornament(P.orn, F.w, F.h, m, P.dark) : { layers: [] };
   const rb = Math.round(decor.reserveBottom || 0);
-  const lines = Math.max(1, Math.floor((F.h - 2 * m - (rb ? rb + pnoSpace : pnoSpace)) / lh));
+  const pT = m + (orn.padT || 0), pL = m + (orn.padL || 0);
+  let pR = m + (orn.padR || 0);
+  let ls = f.ls, gz = 0;
+  if (s.rule === 'gaozhi') {
+    // 稿纸：每个字占一个正方形格子
+    ls = Math.round((lh - fs) * 100) / 100 + 'px';
+    const cw0 = F.w - pL - pR, cells = Math.max(1, Math.floor(cw0 / lh));
+    pR += cw0 - cells * lh; gz = (lh - fs) / 2;
+  }
+  const lines = Math.max(1, Math.floor((F.h - pT - m - (rb ? rb + pnoSpace : pnoSpace)) / lh));
   const H = lines * lh;
   const ink = /^#[0-9a-f]{6}$/i.test(s.ink) ? s.ink : '#2b4c8c';
-  return { F, f, P, m, fs, lh, H, ink, cw: F.w - 2 * m, decor, rb };
+  return { F, f, P, m, fs, lh, H, ink, cw: F.w - pL - pR, decor, orn, rb, pT, pR, pL, ls, gz };
 }
 function hexA(hex, a) {
   const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
@@ -232,11 +254,32 @@ function paperStyle(s, L, fixedHeight) {
   } else if (P.pat === 'grid') {
     layers.push(`linear-gradient(to bottom,${P.rule} 1px,transparent 1px)`, `linear-gradient(to right,${P.rule} 1px,transparent 1px)`);
     sizes.push(`${lh}px ${lh}px`, `${lh}px ${lh}px`); pos.push('0 0', '0 0'); origin.push('content-box', 'content-box'); clip.push('content-box', 'content-box');
+  } else if (P.pat === 'gaozhi') {
+    const ox = -L.gz;
+    layers.push(`linear-gradient(to bottom,${P.rule} 1px,transparent 1px)`, `linear-gradient(to right,${P.rule} 1px,transparent 1px)`);
+    sizes.push(`${lh}px ${lh}px`, `${lh}px ${lh}px`); pos.push(`${ox}px 0`, `${ox}px 0`); origin.push('content-box', 'content-box'); clip.push('content-box', 'content-box');
   } else if (P.pat === 'dots') {
     layers.push(`radial-gradient(circle at 1px 1px,${P.rule} 1px,transparent 1.4px)`);
     sizes.push(`${lh}px ${lh}px`); pos.push('0 0'); origin.push('content-box'); clip.push('content-box');
   }
   const rep = layers.map(() => 'repeat');
+  // 折痕：信纸折成三折再打开
+  if (M.folds) {
+    const fh = F.h, sh = dark ? 'rgba(0,0,0,.35)' : 'rgba(80,60,30,.10)', hi = dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.75)';
+    for (const fy of [fh / 3, fh * 2 / 3]) {
+      layers.unshift(`linear-gradient(to bottom,transparent ${r2(fy - 14)}px,${sh} ${r2(fy - .5)}px,${hi} ${r2(fy + .5)}px,${dark ? 'rgba(0,0,0,.12)' : 'rgba(80,60,30,.04)'} ${r2(fy + 6)}px,transparent ${r2(fy + 16)}px)`);
+      sizes.unshift(`100% ${fh}px`); pos.unshift('0 0'); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift('no-repeat');
+    }
+    layers.unshift(`linear-gradient(to bottom,transparent 0,transparent ${r2(fh / 3)}px,${dark ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.18)'} ${r2(fh / 3)}px,${dark ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.18)'} ${r2(fh * 2 / 3)}px,transparent ${r2(fh * 2 / 3)}px)`);
+    sizes.unshift(`100% ${fh}px`); pos.unshift('0 0'); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift('no-repeat');
+  }
+  // 纸张自带的版式（航空信纸边框、明信片、笔记本孔）
+  const ol = (L.orn && L.orn.layers) || [];
+  for (let i = ol.length - 1; i >= 0; i--) {
+    const d = ol[i];
+    layers.unshift(d.img); sizes.unshift(`${typeof d.w === 'number' ? d.w + 'px' : d.w} ${typeof d.h === 'number' ? d.h + 'px' : d.h}`);
+    pos.unshift(d.pos); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift(d.rep || 'no-repeat');
+  }
   // 装饰放在最上层
   const dl = (L.decor && L.decor.layers) || [];
   for (let i = dl.length - 1; i >= 0; i--) {
@@ -249,7 +292,7 @@ function paperStyle(s, L, fixedHeight) {
   layers.push(`radial-gradient(ellipse at 50% 45%,transparent 60%,${vign} 100%)`); sizes.push('100% 100%'); pos.push('0 0'); origin.push('border-box'); clip.push('border-box'); rep.push('no-repeat');
   return [
     `width:${F.w}px`, fixedHeight ? `height:${F.h}px` : `min-height:${F.h}px`,
-    fixedHeight || !L.rb ? `padding:${m}px` : `padding:${m}px ${m}px ${m + L.rb}px`,
+    `padding:${L.pT}px ${L.pR}px ${fixedHeight || !L.rb ? m : m + L.rb}px ${L.pL}px`,
     `background-color:${P.bg}`,
     `background-image:${layers.join(',')}`,
     `background-size:${sizes.join(',')}`,
@@ -259,11 +302,34 @@ function paperStyle(s, L, fixedHeight) {
     `background-repeat:${rep.join(',')}`,
     `--ink-c:${ink}`, `--muted-c:${hexA(ink.length === 7 ? ink : '#1d1b18', .62)}`, `--rule-c:${P.rule}`,
     `--hl:${dark ? 'rgba(230,190,80,.28)' : 'rgba(240,200,60,.38)'}`,
-    `--ff:${f.stack}`, `--fs:${fs}px`, `--lh:${lh}px`, `--ls:${f.ls}`,
-  ].join(';');
+    `--ff:${f.stack}`, `--fs:${fs}px`, `--lh:${lh}px`, `--ls:${L.ls}`,
+  ].concat(M.mask ? deckleMask(L) : []).join(';');
 }
 function pageClasses(s) {
-  return 'lt-page' + (s.align === 'justify' ? ' lt-justify' : '') + (s.para === 'indent' ? ' lt-indent' : '');
+  return 'lt-page' + (s.align === 'justify' && s.rule !== 'gaozhi' ? ' lt-justify' : '') + (s.para === 'indent' ? ' lt-indent' : '') + (s.material === 'deckle' ? ' lt-deckle' : '');
+}
+const r2 = v => Math.round(v * 10) / 10;
+/** 毛边手工纸：四边不规则的撕边（用遮罩把纸边咬掉一点） */
+const deckleCache = {};
+function deckleMask(L) {
+  const e = Math.max(6, Math.round(L.m * .12)), k = e;
+  if (!deckleCache[k]) {
+    let seed = 13; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const edge = (len, n) => { const pts = []; for (let i = 0; i <= n; i++) pts.push([len * i / n, e * (.15 + R() * .7)]); pts[n][1] = pts[0][1]; return pts; };
+    const T = 180, pv = edge(T, 36), ph = edge(T, 36);
+    const svg = (w, h, d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path d='${d}' fill='#000'/></svg>`)}")`;
+    const left = svg(e, T, 'M' + pv.map(([y, x]) => `${r2(x)} ${r2(y)}`).join('L') + `L${e} ${T}L${e} 0Z`);
+    const right = svg(e, T, 'M' + pv.map(([y, x]) => `${r2(e - x)} ${r2(y)}`).join('L') + `L0 ${T}L0 0Z`);
+    const top = svg(T, e, 'M' + ph.map(([x, y]) => `${r2(x)} ${r2(y)}`).join('L') + `L${T} ${e}L0 ${e}Z`);
+    const bottom = svg(T, e, 'M' + ph.map(([x, y]) => `${r2(x)} ${r2(e - y)}`).join('L') + `L${T} 0L0 0Z`);
+    const imgs = [left, right, top, bottom, 'linear-gradient(#000,#000)'].join(',');
+    const sizes = [`${e}px ${T}px`, `${e}px ${T}px`, `${T}px ${e}px`, `${T}px ${e}px`, `calc(100% - ${2 * e}px) calc(100% - ${2 * e}px)`].join(',');
+    const posn = [`0 ${e}px`, `100% ${e}px`, `${e}px 0`, `${e}px 100%`, 'center'].join(',');
+    const repn = ['repeat-y', 'repeat-y', 'repeat-x', 'repeat-x', 'no-repeat'].join(',');
+    const clipY = `-webkit-mask-image:${imgs}`;
+    deckleCache[k] = [clipY, `mask-image:${imgs}`, `-webkit-mask-size:${sizes}`, `mask-size:${sizes}`, `-webkit-mask-position:${posn}`, `mask-position:${posn}`, `-webkit-mask-repeat:${repn}`, `mask-repeat:${repn}`];
+  }
+  return deckleCache[k];
 }
 
 /* ---------- Markdown ---------- */
@@ -464,6 +530,7 @@ function fitStage() {
   box.style.width = F.w * scale + 'px';
   box.style.height = wrap.offsetHeight * scale + 'px';
   if (window.LetterHeads) requestAnimationFrame(updateRail);
+  if (typeof placeNav === 'function') requestAnimationFrame(placeNav);
 }
 let fontsReady = Promise.resolve();
 function loadFont(id) {
@@ -630,6 +697,16 @@ function buildOutline() {
     items.push(`<button data-i="${idx}" class="${cls}"><i>${mark}</i><span>${esc(t.slice(0, 40))}</span></button>`);
   });
   box.innerHTML = items.length ? items.join('') : '<div class="empty">写下第一行字，大纲就会出现在这里。</div>';
+  // 纸边细线：每段一条，标题更长更粗
+  const strip = []; 
+  [...wy.children].forEach((el, idx) => {
+    const ps = pageStarts.find(p => p.el === el); if (ps) strip.push('<b></b>');
+    const t = outlineText(el); if (!t && el.tagName !== 'HR') return;
+    const tg = el.tagName, w = tg === 'H1' ? 26 : tg === 'H2' ? 21 : tg === 'H3' ? 17 : tg === 'HR' ? 8 : Math.max(7, Math.min(15, 5 + t.length / 12));
+    strip.push(`<i data-i="${idx}" class="${/^H[1-3]$/.test(tg) ? tg.toLowerCase() : ''}" style="width:${Math.round(w)}px"></i>`);
+  });
+  $('#olStrip').innerHTML = strip.join('');
+  placeNav();
   $('#olCount').textContent = n ? n + ' 段' : '';
   markOutline();
 }
@@ -637,7 +714,25 @@ function markOutline() {
   const sel = getSelection(); const t = sel.rangeCount && wy.contains(sel.anchorNode) ? topOf(sel.anchorNode) : null;
   const idx = t ? [...wy.children].indexOf(t) : -1;
   $$('#outline button').forEach(b => b.classList.toggle('on', +b.dataset.i === idx));
+  $$('#olStrip i').forEach(b => b.classList.toggle('on', +b.dataset.i === idx));
 }
+/** 细线导航贴在纸的左边，跟着窗口位置走 */
+function placeNav() {
+  const nav = $('#olnav'); if (!nav) return;
+  const n = $$('#olStrip i').length;
+  if (mode !== 'write' || n < 2) { nav.classList.remove('show'); return; }
+  const pr = $('#writePaper').getBoundingClientRect(), dr = $('#desk').getBoundingClientRect();
+  const maxH = dr.height - 160;
+  const gap = Math.max(2, Math.min(7, Math.floor((maxH - 20) / n) - 3));
+  nav.style.setProperty('--olgap', gap + 'px');
+  nav.style.left = Math.max(dr.left + 4, pr.left - 40) + 'px';
+  nav.style.top = (dr.top + 70) + 'px';
+  nav.style.maxHeight = maxH + 'px';
+  nav.classList.add('show');
+}
+$('#olStrip').addEventListener('click', e => {
+  const b = e.target.closest('i[data-i]'); if (b) { const ob = $(`#outline button[data-i="${b.dataset.i}"]`); ob && ob.click(); }
+});
 $('#outline').addEventListener('click', e => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
   const el = wy.children[+b.dataset.i]; if (!el) return;
@@ -727,8 +822,8 @@ function inlineShortcuts() {
   return false;
 }
 let composing = false;
-wy.addEventListener('compositionstart', () => { composing = true; });
-wy.addEventListener('compositionend', () => { composing = false; inlineShortcuts(); syncFromEditor(); typewriter(); });
+wy.addEventListener('compositionstart', () => { composing = true; LetterHeads.ime(true); });
+wy.addEventListener('compositionend', () => { composing = false; LetterHeads.ime(false); setTimeout(() => LetterHeads.strike(), 230); inlineShortcuts(); syncFromEditor(); typewriter(); });
 wy.addEventListener('input', e => {
   document.body.classList.add('typing');
   if (!composing && !e.isComposing) { if (!blockShortcuts()) inlineShortcuts(); }
@@ -1057,7 +1152,9 @@ function buildPanel() {
   $('#papers').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b) return;
     const p = PRESETS.find(x => x.id === b.dataset.v);
-    Object.assign(cur.s, { paper: p.id, paperColor: p.c, material: p.mat, rule: p.rule });
+    Object.assign(cur.s, { paper: p.id, paperColor: p.c, material: p.mat, rule: p.rule, orn: p.orn || '' });
+    if (p.landscape) { const F = FORMATS[cur.s.format]; if (F && F.h > F.w) cur.s.format = 'a5l'; }
+    if (p.rule === 'gaozhi') cur.s.align = 'left';
     fixInk(); touch(); applySettings('paper');
   });
   $('#materials').addEventListener('click', e => {
@@ -1332,7 +1429,7 @@ document.addEventListener('keydown', e => {
     exportMenu.classList.remove('open');
   }
 });
-addEventListener('resize', () => { fitStage(); updateRail(); scheduleMarkers(); });
+addEventListener('resize', () => { fitStage(); updateRail(); scheduleMarkers(); placeNav(); });
 addEventListener('mousemove', () => document.body.classList.remove('typing'), { passive: true });
 addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(true); clearTimeout(saveT); saveDocs(); });
 
