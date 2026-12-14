@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.6';
+const VERSION = 'V2.7';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1519,7 +1519,6 @@ function setUI() {
   document.body.classList.toggle('drawer-open', ui.drawer);
   $('#btnPanel').classList.toggle('on', ui.panel);
   $('#btnDrawer').classList.toggle('on', ui.drawer);
-  $('#btnTw').classList.toggle('on', ui.tw);
   if (ui.sound !== 'off') ui.lastSound = ui.sound;
   LetterSound.setKind(ui.sound); LetterSound.setVolume(ui.vol);
   LetterHeads.setStyle(ui.head);
@@ -1536,7 +1535,6 @@ function setUI() {
 $('#btnPanel').addEventListener('click', () => { ui.panel = !ui.panel; if (ui.panel && innerWidth <= 860) ui.drawer = false; setUI(); });
 $('#btnDrawer').addEventListener('click', () => { ui.drawer = !ui.drawer; if (ui.drawer && innerWidth <= 860) ui.panel = false; setUI(); });
 $('#btnSound').addEventListener('click', () => { ui.sound = ui.sound === 'off' ? (ui.lastSound || 'vintage') : 'off'; setUI(); LetterSound.play('key'); });
-$('#btnTw').addEventListener('click', () => { ui.tw = !ui.tw; setUI(); if (ui.tw) { wy.focus(); typewriter(); } });
 $('#btnFocus').addEventListener('click', () => { document.body.classList.toggle('focus'); $('#btnFocus').classList.toggle('on'); if (mode !== 'write') setMode('write'); wy.focus(); });
 /* ---------- 禅定模式：全屏暗室，只亮当前这一段，伴一点雨声 ---------- */
 let zen = false, zenHudT = 0, zenAmb = ui.zenAmb || (ui.zenRain === false ? 'off' : 'rain');
@@ -1640,6 +1638,7 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
     ui.v6 = true;
   }
   if (ui.head === 'classic') ui.head = 'stone';
+  ui.tw = true; // V2.7：打字机滚动常开，不再有开关
   if (!ui.v5) { docs.forEach(d => { if (d.s && d.s.para === 'indent') d.s.para = 'gap'; }); ui.v5 = true; }
   buildPanel();
   setHL(ui.hl || 'yellow');
