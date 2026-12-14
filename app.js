@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.8';
+const VERSION = 'V2.9';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -268,7 +268,8 @@ function paperStyle(s, L, fixedHeight) {
   const rep = layers.map(() => 'repeat');
   // 折痕：信纸折成三折再打开
   if (M.folds) {
-    const fh = F.h, sh = dark ? 'rgba(0,0,0,.35)' : 'rgba(80,60,30,.10)', hi = dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.75)';
+    const fk = typeof M.folds === 'number' ? M.folds : 1;
+    const fh = F.h, sh = dark ? `rgba(0,0,0,${.35 * fk})` : `rgba(80,60,30,${.1 * fk})`, hi = dark ? `rgba(255,255,255,${.06 * fk})` : `rgba(255,255,255,${.75 * fk})`;
     for (const fy of [fh / 3, fh * 2 / 3]) {
       layers.unshift(`linear-gradient(to bottom,transparent ${r2(fy - 14)}px,${sh} ${r2(fy - .5)}px,${hi} ${r2(fy + .5)}px,${dark ? 'rgba(0,0,0,.12)' : 'rgba(80,60,30,.04)'} ${r2(fy + 6)}px,transparent ${r2(fy + 16)}px)`);
       sizes.unshift(`100% ${fh}px`); pos.unshift('0 0'); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift('no-repeat');
@@ -306,29 +307,39 @@ function paperStyle(s, L, fixedHeight) {
     `--ink-c:${ink}`, `--muted-c:${hexA(ink.length === 7 ? ink : '#1d1b18', .62)}`, `--rule-c:${P.rule}`,
     `--hl:${dark ? 'rgba(230,190,80,.28)' : 'rgba(240,200,60,.38)'}`,
     `--ff:${f.stack}`, `--fs:${fs}px`, `--lh:${lh}px`, `--ls:${L.ls}`,
-  ].concat(M.mask ? deckleMask(L) : []).join(';');
+  ].concat(M.mask ? deckleMask(L, M.mask === 'torn') : []).join(';');
 }
 function pageClasses(s) {
-  return 'lt-page' + (s.align === 'justify' && s.rule !== 'gaozhi' ? ' lt-justify' : '') + (s.para === 'indent' ? ' lt-indent' : '') + (s.material === 'deckle' ? ' lt-deckle' : '');
+  return 'lt-page' + (s.align === 'justify' && s.rule !== 'gaozhi' ? ' lt-justify' : '') + (s.para === 'indent' ? ' lt-indent' : '') + (((LetterTextures.MATERIALS[s.material] || {}).mask) ? ' lt-deckle' + (LetterTextures.MATERIALS[s.material].mask === 'torn' ? ' lt-torn' : '') : '');
 }
 const r2 = v => Math.round(v * 10) / 10;
 /** 毛边手工纸：四边不规则的撕边（用遮罩把纸边咬掉一点） */
 const deckleCache = {};
-function deckleMask(L) {
-  const e = Math.max(6, Math.round(L.m * .12)), k = e;
+function deckleMask(L, torn) {
+  // torn：牛皮纸、羊皮纸的手撕边，咬得更深、起伏更大
+  const e = torn ? Math.max(10, Math.round(L.m * .2)) : Math.max(6, Math.round(L.m * .12)), k = e + (torn ? 't' : '');
   if (!deckleCache[k]) {
-    let seed = 13; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const edge = (len, n) => { const pts = []; for (let i = 0; i <= n; i++) pts.push([len * i / n, e * (.15 + R() * .7)]); pts[n][1] = pts[0][1]; return pts; };
-    const T = 180, pv = edge(T, 36), ph = edge(T, 36);
+    let seed = torn ? 71 : 13; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const edge = (len, n) => {
+      const pts = []; let w = .5;
+      for (let i = 0; i <= n; i++) {
+        if (torn) { w = Math.min(1, Math.max(0, w + (R() - .5) * .55)); pts.push([len * i / n, e * (.06 + w * .62 + R() * .3)]); }
+        else pts.push([len * i / n, e * (.15 + R() * .7)]);
+      }
+      pts[n][1] = pts[0][1]; return pts;
+    };
+    const T = torn ? 260 : 180, pv = edge(T, torn ? 64 : 36), ph = edge(T, torn ? 64 : 36);
     const svg = (w, h, d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path d='${d}' fill='#000'/></svg>`)}")`;
     const left = svg(e, T, 'M' + pv.map(([y, x]) => `${r2(x)} ${r2(y)}`).join('L') + `L${e} ${T}L${e} 0Z`);
     const right = svg(e, T, 'M' + pv.map(([y, x]) => `${r2(e - x)} ${r2(y)}`).join('L') + `L0 ${T}L0 0Z`);
     const top = svg(T, e, 'M' + ph.map(([x, y]) => `${r2(x)} ${r2(y)}`).join('L') + `L${T} ${e}L0 ${e}Z`);
     const bottom = svg(T, e, 'M' + ph.map(([x, y]) => `${r2(x)} ${r2(e - y)}`).join('L') + `L${T} 0L0 0Z`);
-    const imgs = [left, right, top, bottom, 'linear-gradient(#000,#000)'].join(',');
-    const sizes = [`${e}px ${T}px`, `${e}px ${T}px`, `${T}px ${e}px`, `${T}px ${e}px`, `calc(100% - ${2 * e}px) calc(100% - ${2 * e}px)`].join(',');
-    const posn = [`0 ${e}px`, `100% ${e}px`, `${e}px 0`, `${e}px 100%`, 'center'].join(',');
-    const repn = ['repeat-y', 'repeat-y', 'repeat-x', 'repeat-x', 'no-repeat'].join(',');
+    // 四个角：补一块圆角，不留缺口
+    const cr = r2(e * .62), corner = at => `radial-gradient(circle at ${at},#000 ${cr}px,transparent ${r2(cr + .6)}px)`;
+    const imgs = [left, right, top, bottom, 'linear-gradient(#000,#000)', corner('100% 100%'), corner('0 100%'), corner('100% 0'), corner('0 0')].join(',');
+    const sizes = [`${e}px ${T}px`, `${e}px ${T}px`, `${T}px ${e}px`, `${T}px ${e}px`, `calc(100% - ${2 * e - 3}px) calc(100% - ${2 * e - 3}px)`, `${e}px ${e}px`, `${e}px ${e}px`, `${e}px ${e}px`, `${e}px ${e}px`].join(',');
+    const posn = [`0 ${e}px`, `100% ${e}px`, `${e}px 0`, `${e}px 100%`, 'center', '0 0', '100% 0', '0 100%', '100% 100%'].join(',');
+    const repn = ['repeat-y', 'repeat-y', 'repeat-x', 'repeat-x', 'no-repeat', 'no-repeat', 'no-repeat', 'no-repeat', 'no-repeat'].join(',');
     const clipY = `-webkit-mask-image:${imgs}`;
     deckleCache[k] = [clipY, `mask-image:${imgs}`, `-webkit-mask-size:${sizes}`, `mask-size:${sizes}`, `-webkit-mask-position:${posn}`, `mask-position:${posn}`, `-webkit-mask-repeat:${repn}`, `mask-repeat:${repn}`];
   }

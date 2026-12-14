@@ -75,16 +75,16 @@
     xuan: { n: '宣纸', size: 320, make(ctx, s, R) {
       const f = add(fbm(s, [160, 80, 40], R, [.05, .035, .02]), grain(s, R), .035); paint(ctx, s, f, 1.4, 1.2, [60, 50, 40]);
       fibers(ctx, s, R, 160, [24, 80], .09, ['#4a3e30', '#ffffff'], 2.2, .45);
-      specks(ctx, s, R, 18, 1, .18, ['#3d3326']);
+      specks(ctx, s, R, 12, .8, .1, ['#6d6152']);
     } },
-    kraft: { n: '牛皮纸', size: 256, vign: 1.3, make(ctx, s, R) {
-      const f = add(fbm(s, [48, 24, 12], R, [.08, .05, .04]), grain(s, R), .09); paint(ctx, s, f, .9, 1.2, [70, 45, 20]);
-      fibers(ctx, s, R, 1400, [3, 12], .12, ['#4a3017', '#f3e2c4', '#2e1d0c'], 1.6, .55);
-      specks(ctx, s, R, 160, 1.1, .35, ['#2a190a', '#5a3a1a']);
+    kraft: { n: '牛皮纸', size: 256, vign: 1.05, mask: 'torn', make(ctx, s, R) {
+      const f = add(fbm(s, [48, 24, 12], R, [.06, .04, .03]), grain(s, R), .08); paint(ctx, s, f, .9, 1, [80, 52, 24]);
+      fibers(ctx, s, R, 1100, [3, 12], .1, ['#6a4622', '#f3e2c4', '#8a5e30'], 1.6, .55);
+      specks(ctx, s, R, 40, .8, .14, ['#6a4622']);
     } },
-    parchment: { n: '羊皮纸', size: 512, vign: 2.2, make(ctx, s, R) {
-      const f = add(fbm(s, [256, 128, 64, 32], R, [.12, .09, .05, .03]), grain(s, R), .05); paint(ctx, s, f, .7, 1.3, [90, 60, 25]);
-      softSpots(ctx, s, R, 14, 30, 90, '120,80,30', .06);
+    parchment: { n: '羊皮纸', size: 512, vign: 1.5, mask: 'torn', make(ctx, s, R) {
+      const f = add(fbm(s, [256, 128, 64, 32], R, [.09, .06, .035, .02]), grain(s, R), .045); paint(ctx, s, f, .7, 1, [110, 75, 35]);
+      softSpots(ctx, s, R, 6, 50, 120, '140,100,50', .04);
       fibers(ctx, s, R, 120, [10, 40], .05, ['#6b4a22'], 1.2, .5);
     } },
     linen: { n: '亚麻布纹', size: 256, make(ctx, s, R) {
@@ -97,14 +97,13 @@
     } },
     recycled: { n: '再生纸', size: 256, make(ctx, s, R) {
       const f = add(fbm(s, [64, 32], R, [.05, .03]), grain(s, R), .07); paint(ctx, s, f, 1, 1.2);
-      specks(ctx, s, R, 240, 1.4, .35, ['#5b5b5b', '#3f5f8c', '#8a5a3a', '#a03c3c', '#2f2f2f']);
+      specks(ctx, s, R, 110, 1, .2, ['#8a8a8a', '#5f7fa8', '#a07a5a', '#b86a6a']);
       fibers(ctx, s, R, 200, [4, 10], .12, ['#7a7a7a', '#ffffff'], 1.5, .5);
     } },
-    aged: { n: '做旧', size: 512, vign: 2.6, make(ctx, s, R) {
-      const f = add(fbm(s, [256, 128, 64], R, [.08, .06, .03]), grain(s, R), .06); paint(ctx, s, f, .6, 1.2, [100, 65, 25]);
-      softSpots(ctx, s, R, 30, 2, 9, '130,80,30', .22);
-      softSpots(ctx, s, R, 6, 40, 110, '140,95,40', .07);
-      wrapDraw(ctx, s, () => { ctx.strokeStyle = 'rgba(120,75,30,.09)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s * .7, s * .3, 58, .3, 5.6); ctx.stroke(); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(s * .7, s * .3, 54, 0, 6); ctx.stroke(); });
+    aged: { n: '做旧', size: 512, vign: 1.7, folds: .38, make(ctx, s, R) {
+      // 只有一点点旧：淡淡的黄、很柔的明暗，不要斑点和花纹；折痕在 paperStyle 里画
+      const f = add(fbm(s, [256, 128, 64], R, [.06, .04, .02]), grain(s, R), .05); paint(ctx, s, f, .6, .8, [110, 75, 35]);
+      softSpots(ctx, s, R, 5, 60, 140, '150,105,50', .035);
     } },
     laid: { n: '直纹纸', size: 240, make(ctx, s, R) {
       // 迎光可见的直纹：密的横向帘纹 + 每 24px 一道竖向链纹
@@ -119,7 +118,7 @@
     deckle: { n: '毛边手工纸', size: 256, vign: 1.4, mask: true, make(ctx, s, R) {
       const f = add(fbm(s, [64, 32, 16], R, [.02, .015, .01]), grain(s, R), .06); paint(ctx, s, f, 1.1, 1.1);
       fibers(ctx, s, R, 520, [5, 18], .09, ['#ffffff', '#6a5a44'], 1.6, .55);
-      specks(ctx, s, R, 40, .9, .2, ['#7a6a52']);
+      specks(ctx, s, R, 25, .8, .1, ['#8a7a62']);
     } },
     gold: { n: '洒金', size: 300, make(ctx, s, R) {
       const f = add(fbm(s, [75, 37], R, [.02, .015]), grain(s, R), .05); paint(ctx, s, f, .9, 1.1);
