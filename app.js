@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.4.1';
+const VERSION = 'V2.5';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -187,8 +187,9 @@ function toast(msg, ms = 2600) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms);
 }
 function busy(on, text) { $('#busy').classList.toggle('show', !!on); if (text) $('#busyText').textContent = text; }
+const PH_LINE = /!\[([^\]\n]*)\]\(img:[^)\n]*\)/g;
 function plainTitle(md) {
-  for (const line of md.split('\n')) {
+  for (const line of md.replace(PH_LINE, '').split('\n')) {
     const t = line.replace(/^\s*(#{1,6}|>|->|[-*+]|\d+\.)\s*/, '').replace(/\s*<-\s*$/, '').replace(/[*_~=`]/g, '').trim();
     if (t && !/^-{3,}$/.test(t)) return t.slice(0, 30);
   }
@@ -196,7 +197,7 @@ function plainTitle(md) {
 }
 function docTitle(d) { return d.title || plainTitle(d.md) || '未命名信件'; }
 function countWords(md) {
-  const t = md.replace(/```[\s\S]*?```/g, m => m.replace(/`/g, ''))
+  const t = md.replace(PH_LINE, '$1').replace(/```[\s\S]*?```/g, m => m.replace(/`/g, ''))
     .replace(/^\s*(#{1,6}|>|->|[-*+]\s|\d+\.\s)/gm, '').replace(/<-\s*$/gm, '')
     .replace(/[*_~=`#>]/g, '').replace(/^-{3,}$/gm, '');
   const cjk = (t.match(/[㐀-鿿豈-﫿　-〿＀-￯]/g) || []).length;
@@ -352,6 +353,8 @@ function preprocess(md) {
   for (const line of md.replace(/\r\n?/g, '\n').split('\n')) {
     if (/^\s*(```|~~~)/.test(line)) { flush(); fence = !fence; out.push(line); continue; }
     if (fence) { out.push(line); continue; }
+    const ph = line.match(/^\s*!\[([^\]\n]*)\]\(img:([\w-]+)(?:\s+"([^"]*)")?\)\s*$/);
+    if (ph) { flush(); out.push('', `<figure class="lt-photo" data-id="${esc(ph[2])}" data-o="${esc(ph[3] || '')}" data-cap="${esc(ph[1])}"></figure>`, ''); continue; }
     const m = line.match(/^\s*->\s?(.*?)\s*$/);
     if (m) {
       let txt = m[1], k = 'r';
@@ -383,6 +386,8 @@ function renderBlocks(md, s) {
   const src = document.createElement('div');
   src.innerHTML = mdLib ? mdLib.parse(preprocess(md), { breaks: true, gfm: true }) : '<p>' + esc(md).replace(/\n/g, '<br>') + '</p>';
   sanitize(src);
+  const figs = src.querySelectorAll('figure.lt-photo');
+  if (figs.length && window.LetterPhotos) { const L = layout(s); figs.forEach(f => LetterPhotos.fill(f, L)); }
   let blocks = [...src.childNodes].filter(n => n.nodeType === 1);
   const firstP = blocks.find(b => b.tagName === 'P' && !b.className.includes('lt-r') && !b.className.includes('lt-c'));
   if (firstP && blocks.indexOf(firstP) <= 1) firstP.classList.add('lt-first');
@@ -515,6 +520,7 @@ function applyWritePaper() {
   wp.className = pageClasses(s);
   wp.setAttribute('style', paperStyle(s, L, false));
   wy.style.minHeight = (L.F.h - 2 * L.m - L.rb) + 'px';
+  phRefill(L);
   fitStage();
   scheduleMarkers();
 }
@@ -547,8 +553,10 @@ function renderEditor() {
   const frag = document.createDocumentFragment();
   blocks.forEach((b, i) => {
     b.classList.remove('lt-pe', 'lt-first'); if (!b.className) b.removeAttribute('class');
+    if (b.tagName === 'FIGURE') b.contentEditable = 'false';
     frag.appendChild(b);
   });
+  phSelect(null);
   wy.innerHTML = '';
   wy.appendChild(frag);
   if (!wy.firstElementChild) wy.innerHTML = '<p><br></p>';
@@ -594,6 +602,7 @@ function blockMd(el) {
   const t = el.tagName;
   if (/^H[1-6]$/.test(t)) return { type: 'o', text: '#'.repeat(Math.min(3, +t[1])) + ' ' + inlineMd(el).replace(/\n/g, ' ').trim() };
   if (t === 'HR') return { type: 'o', text: '---' };
+  if (t === 'FIGURE' && el.dataset.id) return { type: 'o', text: `![${(el.dataset.cap || '').replace(/[\]\n]/g, ' ').trim()}](img:${el.dataset.id} "${el.dataset.o || ''}")` };
   if (t === 'BLOCKQUOTE') {
     const inner = [...el.children].length ? [...el.childNodes].map(c => c.nodeType === 1 ? (blockMd(c) || { text: '' }).text : escMd(c.data || '')).filter(x => x.trim()).join('\n>\n') : inlineMd(el);
     return { type: 'o', text: inner.split('\n').map(l => l.startsWith('>') ? l : '> ' + l).join('\n') };
@@ -676,7 +685,7 @@ function drawMarkers() {
 }
 /* ---------- 大纲：左侧列出这封信的标题和段落，点一下跳过去 ---------- */
 let pageStarts = [];
-function outlineText(el) { return el.textContent.replace(ZW, '').replace(/\s+/g, ' ').trim(); }
+function outlineText(el) { if (el.tagName === 'FIGURE') return '照片' + (el.dataset.cap ? '：' + el.dataset.cap : ''); return el.textContent.replace(ZW, '').replace(/\s+/g, ' ').trim(); }
 function buildOutline() {
   const box = $('#outline'); if (!box) return;
   if (mode !== 'write') return;
@@ -689,6 +698,7 @@ function buildOutline() {
     let cls = '', mark = '¶';
     if (/^H[1-3]$/.test(el.tagName)) { cls = el.tagName.toLowerCase(); mark = el.tagName; }
     else if (el.tagName === 'BLOCKQUOTE') mark = '❝';
+    else if (el.tagName === 'FIGURE') mark = '▣';
     else if (el.tagName === 'UL' || el.tagName === 'OL') mark = '•';
     else if (el.tagName === 'HR') { items.push(`<button data-i="${idx}"><i>—</i><span>分隔线</span></button>`); return; }
     else if (el.classList.contains('lt-r')) mark = '→';
@@ -931,6 +941,8 @@ wy.addEventListener('keydown', e => {
 });
 wy.addEventListener('paste', e => {
   e.preventDefault();
+  const pf = [...((e.clipboardData && e.clipboardData.files) || [])].filter(f => /^image\//.test(f.type));
+  if (pf.length) { const sel = getSelection(); phRange = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null; phAddFiles(pf); return; }
   const text = (e.clipboardData || window.clipboardData).getData('text/plain');
   if (!text) return;
   if (/\n/.test(text) || /^(#|>|- |\d+\. |->)/.test(text)) {
@@ -1037,6 +1049,7 @@ const TOOLS = {
     document.execCommand('createLink', false, url.trim());
   },
   hr: () => { document.execCommand('insertHorizontalRule'); },
+  photo: () => { const sel = getSelection(); phRange = sel.rangeCount && wy.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null; phReplace = false; $('#phFile').click(); },
   center: () => toggleAlign('lt-c'), right: () => toggleAlign('lt-r'),
   date: () => {
     const d = new Date(), en = /^(lora|crimson|typewriter|caveat|garamond|playfair|elite)$/.test(cur.s.font);
@@ -1063,6 +1076,175 @@ $('#tools').addEventListener('click', e => {
   TOOLS[b.dataset.t](); normalizeEditor(); syncFromEditor(); typewriter();
 });
 
+
+/* ====================================================================
+   照片：插入、选中、拖手柄旋转和缩放、边框面板
+   ==================================================================== */
+const PH = window.LetterPhotos;
+let phSel = null, phRange = null, phReplace = false;
+const phOpts = fig => PH.parse(fig.dataset.o);
+function phHandles(fig) { const ph = fig.querySelector('.ph'); if (ph && !ph.querySelector('.phh')) ph.insertAdjacentHTML('beforeend', '<b class="phh ro" title="拖动旋转"></b><b class="phh rz" title="拖动改大小"></b>'); }
+function phRender(fig, L) {
+  PH.fill(fig, L || layout(cur.s)); fig.contentEditable = 'false';
+  if (fig === phSel) { fig.classList.add('sel'); phHandles(fig); }
+}
+function phRefill(L) { wy.querySelectorAll('figure.lt-photo').forEach(f => phRender(f, L)); }
+function phSelect(fig) {
+  if (phSel && phSel !== fig) { phSel.classList.remove('sel'); phSel.querySelectorAll('.phh').forEach(h => h.remove()); }
+  phSel = fig || null;
+  if (!phSel) { $('#phPop').classList.remove('show'); return; }
+  phSel.classList.add('sel'); phHandles(phSel); phSync();
+  $('#phPop').classList.add('show'); phPlace();
+}
+function phSync() {
+  if (!phSel) return;
+  const o = phOpts(phSel);
+  $$('#ppFrames button').forEach(b => b.classList.toggle('on', b.dataset.f === o.f));
+  $('#ppW').value = o.w; $('#ppWv').textContent = Math.round(o.w) + '%';
+  $('#ppR').value = o.r; $('#ppRv').textContent = Math.round(o.r) + '°';
+  $$('#ppA button').forEach(b => b.classList.toggle('on', b.dataset.a === o.a));
+  if (document.activeElement !== $('#ppCap')) $('#ppCap').value = phSel.dataset.cap || '';
+}
+function phPlace() {
+  if (!phSel) return;
+  const pop = $('#phPop'), ph = phSel.querySelector('.ph'); if (!ph) return;
+  const r = ph.getBoundingClientRect(), pw = 268, phh = pop.offsetHeight || 400;
+  let left = r.right + 30;
+  if (left + pw > innerWidth - 10) left = r.left - pw - 30;
+  if (left < 10) left = innerWidth - pw - 10;
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(Math.min(Math.max(66, r.top), innerHeight - phh - 12)) + 'px';
+}
+function phChange(fn) {
+  if (!phSel) return;
+  const o = phOpts(phSel); fn(o); phSel.dataset.o = PH.attrs(o);
+  phRender(phSel); phSync(); syncFromEditor(); phPlace();
+}
+const normDeg = a => { a = ((a % 360) + 540) % 360 - 180; return a === -180 ? 180 : a; };
+function phDelete() {
+  if (!phSel) return;
+  const fig = phSel; phSelect(null);
+  const nb = fig.nextElementSibling || fig.previousElementSibling;
+  fig.remove();
+  if (!wy.firstElementChild) wy.innerHTML = '<p><br></p>';
+  wy.focus({ preventScroll: true });
+  const tgt = nb && nb.tagName !== 'FIGURE' ? nb : wy.firstElementChild;
+  if (tgt && tgt.tagName !== 'FIGURE') setCaret(tgt, 0);
+  syncFromEditor(true); typewriter();
+}
+async function phAddFiles(files) {
+  files = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|avif|bmp)$/i.test(f.name));
+  if (!files.length) return;
+  if (mode !== 'write') setMode('write');
+  busy(true, files.length > 1 ? `正在放进 ${files.length} 张照片…` : '正在放进照片…');
+  const out = [];
+  for (const f of files) { try { out.push(await PH.fromFile(f)); } catch { toast('有一张照片读不出来（可能是 HEIC 格式），换成 JPG 再试'); } }
+  busy(false);
+  if (!out.length) return;
+  if (phReplace && phSel) { phReplace = false; phSel.dataset.id = out[0].id; phChange(o => { o.ar = out[0].ar; }); return; }
+  phReplace = false;
+  // 放在光标所在的那一段后面；光标在空行上就直接换成照片
+  let blk = null;
+  if (phRange && wy.contains(phRange.startContainer)) {
+    const c = phRange.startContainer;
+    blk = c === wy ? (wy.childNodes[phRange.startOffset - 1] || null) : topOf(c);
+  }
+  let last = null;
+  for (const p of out) {
+    const fig = document.createElement('figure');
+    fig.className = 'lt-photo'; fig.dataset.id = p.id; fig.dataset.cap = '';
+    fig.dataset.o = PH.attrs(Object.assign({}, PH.DEF, { f: PH.FRAMES[ui.phf] ? ui.phf : PH.DEF.f, ar: p.ar }));
+    if (blk && blk.nodeType === 1 && blk.tagName === 'P' && !blk.textContent.replace(ZW, '').trim()) blk.replaceWith(fig);
+    else if (blk && blk.parentNode === wy) blk.after(fig);
+    else wy.appendChild(fig);
+    phRender(fig); blk = last = fig;
+  }
+  let np = last.nextElementSibling;
+  if (!np || np.tagName !== 'P') { np = document.createElement('p'); np.innerHTML = '<br>'; last.after(np); }
+  wy.focus({ preventScroll: true }); setCaret(np, 0);
+  phRange = null;
+  syncFromEditor(true); typewriter();
+  phSelect(last);
+  last.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  setTimeout(phPlace, 420);
+}
+$('#ppFrames').innerHTML = Object.entries(PH.FRAMES).map(([k, f]) => `<button data-f="${k}">${f.n}</button>`).join('');
+$('#ppFrames').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (!b) return; ui.phf = b.dataset.f; store.set(KEY_UI, ui); phChange(o => { o.f = b.dataset.f; }); });
+$('#ppW').addEventListener('input', e => phChange(o => { o.w = +e.target.value; }));
+$('#ppR').addEventListener('input', e => { let v = +e.target.value; if (Math.abs(v) < 3) v = 0; phChange(o => { o.r = v; }); });
+$('#ppR').addEventListener('dblclick', () => phChange(o => { o.r = 0; }));
+$('#ppA').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) phChange(o => { o.a = b.dataset.a; }); });
+$('#ppCap').addEventListener('input', e => { if (!phSel) return; phSel.dataset.cap = e.target.value.replace(/[\]\n]/g, ' '); phRender(phSel); syncFromEditor(); });
+$('#phPop').addEventListener('click', e => {
+  const b = e.target.closest('button[data-pa]'); if (!b) return;
+  const a = b.dataset.pa;
+  if (a === 'close') phSelect(null);
+  else if (a === 'del') phDelete();
+  else if (a === 'replace') { phReplace = true; $('#phFile').click(); }
+  else if (a === 'r0') phChange(o => { o.r = 0; });
+  else if (a === 'r90' || a === 'r-90') phChange(o => { o.r = normDeg(Math.round(o.r / 90) * 90 + (a === 'r90' ? 90 : -90)); });
+});
+$('#phFile').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) phAddFiles(fs); else phReplace = false; });
+
+// 点照片选中；拖上方圆点旋转，拖右下角圆点改大小
+function phDrag(e, fig, kind) {
+  e.preventDefault(); e.stopPropagation();
+  const o0 = phOpts(fig), r = fig.querySelector('.ph').getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const d0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1, L = layout(cur.s);
+  document.body.style.cursor = kind === 'rz' ? 'nwse-resize' : 'grabbing';
+  const move = ev => {
+    const o = Object.assign({}, o0);
+    if (kind === 'rz') o.w = Math.max(15, Math.min(100, Math.round(o0.w * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0)));
+    else {
+      let a = normDeg(Math.round(Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90));
+      for (const t of [-180, -90, 0, 90, 180]) if (Math.abs(a - t) < 4) a = t;
+      o.r = a;
+    }
+    fig.dataset.o = PH.attrs(o); phRender(fig, L); phSync();
+  };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); document.body.style.cursor = ''; syncFromEditor(); phPlace(); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+}
+wy.addEventListener('pointerdown', e => {
+  const fig = e.target.closest('figure.lt-photo');
+  if (!fig) { if (phSel) phSelect(null); return; }
+  const h = e.target.closest('.phh');
+  if (h) { phSelect(fig); phDrag(e, fig, h.classList.contains('rz') ? 'rz' : 'ro'); return; }
+  e.preventDefault(); phSelect(fig);
+});
+document.addEventListener('pointerdown', e => { if (phSel && !e.target.closest('#phPop') && !e.target.closest('#wy')) phSelect(null); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (phSel) {
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); phDelete(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); phSelect(null); return; }
+    if (!e.metaKey && !e.ctrlKey) phSelect(null);
+    return;
+  }
+  // 照片下面那一段的行首按退格：先选中照片，不要一下删掉
+  if (e.key === 'Backspace' && mode === 'write' && wy.contains(e.target)) {
+    const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return;
+    const top = topOf(sel.anchorNode); if (!top || !top.previousElementSibling || top.previousElementSibling.tagName !== 'FIGURE') return;
+    const r = document.createRange(); r.setStart(top, 0); r.setEnd(sel.anchorNode, sel.anchorOffset);
+    if (!r.toString().replace(ZW, '')) { e.preventDefault(); e.stopPropagation(); phSelect(top.previousElementSibling); }
+  }
+}, true);
+// 拖进照片
+const deskEl = $('#desk');
+deskEl.addEventListener('dragover', e => { if (mode !== 'write' || ![...(e.dataTransfer.types || [])].includes('Files')) return; e.preventDefault(); $('#writePaper').classList.add('phdrop'); });
+deskEl.addEventListener('dragleave', e => { if (!deskEl.contains(e.relatedTarget)) $('#writePaper').classList.remove('phdrop'); });
+deskEl.addEventListener('drop', e => {
+  $('#writePaper').classList.remove('phdrop');
+  if (mode !== 'write' || !e.dataTransfer.files.length) return;
+  e.preventDefault();
+  const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+  phRange = r && wy.contains(r.startContainer) ? r : null;
+  phAddFiles(e.dataTransfer.files);
+});
+deskEl.addEventListener('scroll', () => { if (phSel) phPlace(); }, { passive: true });
+addEventListener('resize', () => { if (phSel) phPlace(); });
+
 /* ---------- Markdown 模式 ---------- */
 ed.addEventListener('input', () => {
   cur.md = ed.value; touch();
@@ -1085,6 +1267,7 @@ $('#btnCopyMd').addEventListener('click', async () => {
 });
 function setMode(m) {
   if (m === mode) return;
+  phSelect(null);
   if (mode === 'write') syncFromEditor(true);
   mode = m;
   document.body.classList.toggle('mdmode', m === 'md');
@@ -1196,7 +1379,7 @@ function renderDocs() {
   const list = docs.slice().sort((a, b) => b.updated - a.updated);
   $('#docCount').textContent = list.length + ' 封';
   $('#docs').innerHTML = list.map(d => {
-    const snip = d.md.replace(/^\s*#.*$/m, '').replace(/[#>*_~=`\\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const snip = d.md.replace(PH_LINE, ' ').replace(/^\s*#.*$/m, '').replace(/[#>*_~=`\\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
     return `<div class="it${d.id === cur.id ? ' on' : ''}" data-id="${d.id}"><b>${esc(docTitle(d))}</b><p>${esc(snip) || '（空白）'}</p><time>${fmtDate(d.updated)}</time><button class="x" data-del="${d.id}" title="删除">×</button></div>`;
   }).join('');
 }
@@ -1232,8 +1415,9 @@ $('#btnNew').addEventListener('click', () => {
 $('#btnImport').addEventListener('click', () => $('#fileIn').click());
 $('#fileIn').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const text = await f.text();
-  const d = newDoc(text.replace(/\r\n?/g, '\n'), cur.s); d.title = f.name.replace(/\.(md|markdown|txt)$/i, '');
+  let text = (await f.text()).replace(/\r\n?/g, '\n');
+  if (/!\[[^\]\n]*\]\(data:image\//.test(text)) { busy(true, '正在收进照片…'); text = await LetterPhotos.absorb(text); busy(false); }
+  const d = newDoc(text, cur.s); d.title = f.name.replace(/\.(md|markdown|txt)$/i, '');
   docs.push(d); saveDocs(); openDoc(d); toast(`已导入「${d.title}」`);
 });
 $('#title').addEventListener('input', e => { cur.title = e.target.value.trim(); touch(); });
@@ -1463,6 +1647,7 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
   const d = docs.find(x => x.id === id) || docs.slice().sort((a, b) => b.updated - a.updated)[0];
   setUI();
   openDoc(d);
+  PH.ready.then(() => { PH.gc(docs.map(x => x.md).join('\n')); if (mode === 'write') { phRefill(); scheduleMarkers(); } });
   requestAnimationFrame(() => { fitStage(); if (innerWidth > 860) { wy.focus({ preventScroll: true }); typewriter(); } });
 })();
 

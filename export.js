@@ -105,7 +105,7 @@
   /* ---------- 各种导出 ---------- */
   function exportMd() {
     const doc = L.cur;
-    let md = doc.md;
+    let md = window.LetterPhotos ? LetterPhotos.embed(doc.md) : doc.md;
     if (doc.title && !md.trimStart().startsWith('#')) md = `# ${doc.title}\n\n` + md;
     download(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fileBase() + '.md');
     L.toast('已导出 Markdown');

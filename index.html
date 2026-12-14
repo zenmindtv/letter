@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V2.4.1</title>
+<title>写信 · Letter V2.5</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -263,6 +263,32 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 }
 
 /* ========== 纸张与排版：页面与导出共用（导出时会整段复制进图片） ========== */
+/* 照片：编辑区里的选中、拖手柄和设置面板 */
+#wy figure.lt-photo{cursor:pointer;user-select:none;-webkit-user-select:none}
+#wy figure.lt-photo.sel .ph{outline:1.5px dashed var(--acc);outline-offset:7px}
+#wy .phh{position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;border:1.5px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:3;touch-action:none}
+#wy .phh.rz{right:-15px;bottom:-15px;cursor:nwse-resize}
+#wy .phh.ro{left:50%;top:-38px;margin-left:-7.5px;cursor:grab}
+#wy .phh.ro::after{content:'';position:absolute;left:5.5px;top:13px;height:22px;border-left:1.5px dashed var(--acc)}
+#writePaper.phdrop{box-shadow:0 0 0 3px var(--acc),0 18px 40px rgba(0,0,0,.12)}
+.phpop{position:fixed;z-index:26;width:268px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(30,20,10,.16);padding:12px 14px 14px;display:none;font-size:12px}
+.phpop.show{display:block}
+.phpop .pp-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin-bottom:8px}
+.phpop .pp-h button{border:0;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer}
+.phpop .pp-l{color:var(--muted);margin:10px 0 6px}
+.phpop .pp-f{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.phpop .pp-f button{border:1.5px solid var(--line2);background:#fff;border-radius:9px;height:30px;font-size:11.5px;padding:0;cursor:pointer;color:var(--ink);white-space:nowrap}
+.phpop .pp-f button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.phpop .pp-r{display:flex;align-items:center;gap:8px;margin-top:9px}
+.phpop .pp-r>span{width:30px;color:var(--muted);flex:none}
+.phpop .pp-r input[type=range]{flex:1;accent-color:var(--acc)}
+.phpop .pp-r em{font-style:normal;width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.phpop .pp-r .seg{flex:1}
+.phpop .pp-r input[type=text]{flex:1;min-width:0;border:1px solid var(--line2);border-radius:8px;height:30px;padding:0 9px;font:inherit;background:#fff}
+.phpop .pp-b{display:flex;gap:6px;margin-top:9px}
+.phpop .pp-b button{flex:1;border:1px solid var(--line2);background:#fff;border-radius:8px;height:28px;font-size:12px;cursor:pointer;color:var(--ink)}
+.phpop .pp-b button.danger{color:var(--acc);border-color:#f0c4b8}
+.phpop .pp-tip{color:var(--faint);margin-top:9px;line-height:1.45}
 </style>
 <style id="paper-css">
 .lt-page{position:relative;overflow:hidden;color:var(--ink-c);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls,0);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;box-sizing:border-box}
@@ -304,12 +330,31 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 .lt-indent .lt-content>p.lt-pe{margin-bottom:var(--lh)}
 .lt-indent .lt-content>p.lt-first,.lt-indent .lt-content>p.lt-cont,.lt-indent #wy>p:first-child,.lt-indent #wy>h1:first-child+p,.lt-indent #wy>h2:first-child+p{text-indent:0}
 .lt-pno{position:absolute;left:0;right:0;text-align:center;font-size:12px;line-height:1;color:var(--muted-c);letter-spacing:.1em}
+.lt-content figure.lt-photo{display:block;box-sizing:border-box;line-height:0;text-indent:0}
+.lt-photo .ph{display:inline-block;position:relative;vertical-align:top;text-align:left;line-height:normal;text-indent:0;transform-origin:50% 50%}
+.lt-photo .phb{position:relative;display:block}
+.lt-photo img,.lt-photo .ph-miss{display:block;max-width:none;object-fit:cover}
+.lt-photo .ph-miss{display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.15);color:var(--muted-c);font-size:12px}
+.ph-white .phb,.ph-tape .phb,.ph-torn .phb{background:#fff}
+.ph-polaroid .phb{background:#fbfaf5}
+.ph-white,.ph-polaroid,.ph-tape,.ph-torn{filter:drop-shadow(0 2px 5px rgba(0,0,0,.22))}
+.ph-shadow{filter:drop-shadow(0 7px 12px rgba(0,0,0,.34))}
+.ph-round img,.ph-round .ph-miss{border-radius:12px}
+.ph-round .phb{border-radius:12px;outline:1px solid var(--muted-c);outline-offset:4px}
+.ph-film .phb{background-color:#1c1b19}
+.ph-film img{filter:sepia(.28) contrast(1.06) saturate(.85)}
+.ph-film{filter:drop-shadow(0 2px 5px rgba(0,0,0,.25))}
+.ph-torn img{filter:saturate(.92)}
+.lt-photo .ph-cap{text-align:center;font-size:.85em;color:var(--muted-c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-photo .ph-cap.in{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#3a3530;font-family:var(--ff);padding:0 .6em}
+.lt-photo .ph-tp{position:absolute;left:50%;transform:translateX(-50%) rotate(-3deg);background:rgba(238,228,196,.8);box-shadow:0 1px 2px rgba(0,0,0,.12);clip-path:polygon(0 0,100% 0,97% 20%,100% 40%,97% 60%,100% 80%,97% 100%,0 100%,3% 80%,0 60%,3% 40%,0 20%)}
+.lt-photo .ph-fold{position:absolute;right:0;bottom:0;background:linear-gradient(135deg,#f8f5ee 0,#e6e0d0 40%,#cfc8b6 49%,rgba(0,0,0,0) 50%)}
 </style>
 </head>
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹 · 字与墨 · 大纲"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V2.4.1</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V2.5</small></div>
   <div class="doc"><input id="title" placeholder="未命名信件" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="md">Markdown</button></div>
   <div class="menu" id="exportMenu">
@@ -374,6 +419,7 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
       <button data-t="list" title="无序列表（- 加空格）"><svg class="ti" viewBox="0 0 20 20"><circle cx="4" cy="5" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="15" r="1.2" fill="currentColor" stroke="none"/><path d="M8 5h9M8 10h9M8 15h9"/></svg></button>
       <button data-t="olist" title="有序列表（1. 加空格）"><svg class="ti" viewBox="0 0 20 20"><path d="M3 3.5h1.5V8M3 8h3M2.8 12.2c.4-.8 2.4-.8 2.5.4.1 1-2.6 2-2.6 3.4h2.8"/><path d="M9 5h8M9 10h8M9 15h8"/></svg></button>
       <button data-t="codeblock" title="代码框（```）"><svg class="ti" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M8 8l-2 2 2 2M12 8l2 2-2 2"/></svg></button>
+      <button data-t="photo" title="插入照片（也可以直接拖进来或粘贴）"><svg class="ti" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="7.2" cy="8.3" r="1.5"/><path d="M3 14.5l4.5-4 3.5 3 2.5-2 3.5 3"/></svg></button>
       <button data-t="hr" title="分隔线（--- 后回车）"><svg class="ti" viewBox="0 0 20 20"><path d="M3 10h14"/><path d="M6 6h8M6 14h8" opacity=".35"/></svg></button>
       <span class="sep"></span>
       <button data-t="center" title="居中（-> 文字 <-）"><svg class="ti" viewBox="0 0 20 20"><path d="M3 5h14M6 9h8M3 13h14M7 17h6"/></svg></button>
@@ -456,15 +502,29 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 <div id="toast"></div>
 <div id="zenHud"><span id="zenHint">禅定 · 只写眼前这一段　Esc 出定</span><div class="zr"><span id="zenWc"></span><span class="zamb" id="zenAmb"><button data-a="rain">雨声</button><button data-a="waves">海浪</button><button data-a="fire">篝火</button><button data-a="off">静</button></span><button id="zenOut">出定</button></div></div>
 <div id="busy"><div id="busyText">正在导出…</div></div>
+<input type="file" id="phFile" accept="image/*" multiple hidden>
+<div class="phpop" id="phPop">
+  <div class="pp-h"><span>照片</span><button data-pa="close" title="完成">×</button></div>
+  <div class="pp-l">边框</div>
+  <div class="pp-f" id="ppFrames"></div>
+  <div class="pp-r"><span>大小</span><input type="range" id="ppW" min="15" max="100" step="1"><em id="ppWv"></em></div>
+  <div class="pp-r"><span>旋转</span><input type="range" id="ppR" min="-180" max="180" step="1"><em id="ppRv"></em></div>
+  <div class="pp-b"><button data-pa="r-90">↺ 90°</button><button data-pa="r0">摆正</button><button data-pa="r90">↻ 90°</button></div>
+  <div class="pp-r"><span>位置</span><div class="seg" id="ppA"><button data-a="l">靠左</button><button data-a="c">居中</button><button data-a="r">靠右</button></div></div>
+  <div class="pp-r"><span>说明</span><input type="text" id="ppCap" maxlength="60" placeholder="一句照片说明（可空）"></div>
+  <div class="pp-b"><button data-pa="replace">换一张</button><button data-pa="del" class="danger">删除</button></div>
+  <div class="pp-tip">拖照片上方的圆点旋转，拖右下角的圆点改大小；按 Delete 删除。</div>
+</div>
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="vendor/marked.min.js?v=2.4.1"></script>
-<script src="textures.js?v=2.4.1"></script>
-<script src="decor.js?v=2.4.1"></script>
-<script src="heads.js?v=2.4.1"></script>
-<script src="sound.js?v=2.4.1"></script>
-<script src="app.js?v=2.4.1"></script>
-<script src="export.js?v=2.4.1"></script>
+<script src="vendor/marked.min.js?v=2.5"></script>
+<script src="textures.js?v=2.5"></script>
+<script src="decor.js?v=2.5"></script>
+<script src="heads.js?v=2.5"></script>
+<script src="sound.js?v=2.5"></script>
+<script src="photos.js?v=2.5"></script>
+<script src="app.js?v=2.5"></script>
+<script src="export.js?v=2.5"></script>
 </body>
 </html>
