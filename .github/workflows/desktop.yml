@@ -1,0 +1,60 @@
+# 用 Pake（https://pake.run）把 letter.zenmind.club 打包成 Windows 桌面应用（.msi）
+# 触发：在 GitHub 的 Actions 页面手动点 Run workflow，或改动本文件 / 图标后推送
+name: Desktop app (Pake)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/desktop.yml'
+      - 'icon.png'
+      - 'icon.ico'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Pake CLI
+        run: npm install -g pake-cli
+
+      - name: Build Letter.msi
+        shell: pwsh
+        run: |
+          pake https://letter.zenmind.club --name Letter --icon ./icon.ico --width 1440 --height 900
+          Get-ChildItem -Recurse -Filter *.msi | Select-Object FullName, Length
+
+      - name: Collect installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Get-ChildItem -Recurse -Filter *.msi | Where-Object { $_.FullName -notmatch '\\out\\' } | Select-Object -First 1 | Copy-Item -Destination out/Letter-Setup.msi
+          Get-ChildItem out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Letter-Windows
+          path: out/Letter-Setup.msi
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-${{ github.run_number }}
+          name: 写信 Letter 桌面版（Windows）#${{ github.run_number }}
+          body: |
+            用 Pake 把 https://letter.zenmind.club 打包成的 Windows 桌面应用。
+            下载 Letter-Setup.msi 双击安装。首次安装时如果 Windows 提示「已保护你的电脑」，点「更多信息 → 仍要运行」。
+            应用打开的是线上网站，网站更新后应用里自动是新版，需要联网。
+          files: out/Letter-Setup.msi
+          make_latest: true
