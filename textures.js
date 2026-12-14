@@ -121,9 +121,6 @@
       fibers(ctx, s, R, 520, [5, 18], .09, ['#ffffff', '#6a5a44'], 1.6, .55);
       specks(ctx, s, R, 40, .9, .2, ['#7a6a52']);
     } },
-    folded: { n: '折痕', size: 220, folds: true, make(ctx, s, R) {
-      const f = add(fbm(s, [55, 27], R, [.018, .012]), grain(s, R), .05); paint(ctx, s, f, 1, 1);
-    } },
     gold: { n: '洒金', size: 300, make(ctx, s, R) {
       const f = add(fbm(s, [75, 37], R, [.02, .015]), grain(s, R), .05); paint(ctx, s, f, .9, 1.1);
       const flakes = []; for (let i = 0; i < 70; i++) flakes.push([R() * s, R() * s, 1 + R() * (R() < .15 ? 5 : 2.2), R() * 6, R()]);

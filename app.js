@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.7';
+const VERSION = 'V2.8';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -46,7 +46,6 @@ const PRESETS = [
   { id: 'onion',    n: '葱皮打字纸', c: '#eeebe2', mat: 'laid',     rule: 'none' },
   { id: 'laid',     n: '直纹信纸', c: '#f5f0e4', mat: 'laid',       rule: 'none' },
   { id: 'deckle',   n: '毛边手工纸', c: '#f2ecdf', mat: 'deckle',   rule: 'none' },
-  { id: 'folded',   n: '折痕信',  c: '#f6f1e6', mat: 'folded',     rule: 'lines' },
   { id: 'goldred',  n: '洒金红笺', c: '#a8322a', mat: 'gold',       rule: 'none' },
   { id: 'washi',    n: '和纸',   c: '#f0ebe0', mat: 'washi',      rule: 'none' },
   { id: 'mpink',    n: '灰粉',   c: '#e8d7d1', mat: 'cotton',     rule: 'none' },
@@ -103,7 +102,8 @@ function normalizeS(s) {
     s.ink = OLD_INK[s.ink] || (isDark(pr.c) ? '#f1ece0' : '#2b4c8c');
     s.v = 2;
   }
-  if (s.material === 'watercolor') s.material = 'cotton';
+  if (s.material === 'watercolor' || s.material === 'folded') s.material = s.material === 'folded' ? 'smooth' : 'cotton';
+  if (s.paper === 'folded') s.paper = '';
   if (s.font === 'xiaowei') s.font = 'goround';   // V2.6：站酷小薇、庆科黄油换成昭源甜圆、霞鹜漫黑
   if (s.font === 'qingke') s.font = 'marker';
   if (s.paper === 'water' || s.paper === 'sky') s.paper = '';
