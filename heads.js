@@ -59,7 +59,8 @@
   };
 
   /* ---------- 立体化：给每款字头加厚度、高光、投影；导轨加圆柱明暗和两端的旋钮 ---------- */
-  const K = .62; // 整体大小
+  const K = .62; // 导轨大小
+  const KH = K * 1.3; // 机头比导轨大 30%
   function pin3d(c) {
     const [c1, c2] = c && c.length ? c : ['#5d5a52', '#e4e0d4'];
     return `<defs><linearGradient id='pn' x1='0' x2='1'><stop offset='0' stop-color='${c1}'/><stop offset='.4' stop-color='${c2}'/><stop offset='.55' stop-color='#fff'/><stop offset='1' stop-color='${c1}'/></linearGradient><linearGradient id='sl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${c2}'/><stop offset='1' stop-color='${c1}'/></linearGradient></defs>`
@@ -96,7 +97,7 @@ ${pin}`;
 
   const el = document.createElement('div');
   el.id = 'rail';
-  el.innerHTML = `<svg class='rail-bar' height='${60 * K}'><g transform='scale(${K})'></g></svg>${KNOB('l')}${KNOB('r')}<svg class='rail-head' width='${100 * K}' height='${54 * K}' viewBox='0 0 100 54'></svg>`;
+  el.innerHTML = `<svg class='rail-bar' height='${60 * K}'><g transform='scale(${K})'></g></svg>${KNOB('l')}${KNOB('r')}<svg class='rail-head' width='${100 * KH}' height='${54 * KH}' viewBox='0 0 100 54'></svg>`;
   document.body.appendChild(el);
   const bar = el.querySelector('.rail-bar'), barG = bar.querySelector('g'), head = el.querySelector('.rail-head');
   const css = document.createElement('style');
@@ -106,7 +107,7 @@ ${pin}`;
 #rail .rail-bar{position:absolute;left:0;top:0;overflow:hidden}
 #rail .knob{position:absolute;top:${10 * K}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
 #rail .knob.l{left:-${8 * K}px}#rail .knob.r{right:-${8 * K}px}
-#rail .rail-head{position:absolute;top:0;transition:left .09s cubic-bezier(.3,.7,.3,1);overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
+#rail .rail-head{position:absolute;top:${Math.round((30 * K - 30 * KH) * 10) / 10}px;transition:left .09s cubic-bezier(.3,.7,.3,1);overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
 #rail .rail-head.strike{animation:lt-strike .12s ease-out}
 #rail .spin{transition:transform .18s ease-out}
 @keyframes lt-strike{0%{transform:translateY(0)}35%{transform:translateY(-2.5px)}100%{transform:translateY(0)}}
@@ -127,9 +128,9 @@ body.mdmode #rail{display:none!important}
     if (!HEADS[cur].rail || !visible) { el.classList.remove('show'); return; }
     el.classList.add('show');
     el.style.left = left + 'px'; el.style.width = width + 'px';
-    el.style.top = Math.round(y - 2) + 'px';
+    el.style.top = Math.round(y - 2 + (30 * KH - 30 * K)) + 'px';
     bar.setAttribute('width', width);
-    head.style.left = Math.round(x - left - 50 * K) + 'px';
+    head.style.left = Math.round(x - left - 50 * KH) + 'px';
   }
   function strike() {
     if (!HEADS[cur].rail) return;
