@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V1.8';
+const VERSION = 'V1.9';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -493,7 +493,8 @@ function inlineMd(node) {
     else if (t === 'B' || t === 'STRONG') out += wrapIn('**');
     else if (t === 'I' || t === 'EM') out += wrapIn('*');
     else if (t === 'S' || t === 'STRIKE' || t === 'DEL') out += wrapIn('~~');
-    else if (t === 'MARK') out += wrapIn('==');
+    else if (t === 'MARK') { const c = (n.className.match(/hl-(green|blue|pink|orange)/) || [])[1]; if (c) { const x = inner(); out += x.trim() ? `<mark class="hl-${c}">${x}</mark>` : x; } else out += wrapIn('=='); }
+    else if (t === 'U' || t === 'INS') { const x = inner(); out += x.trim() ? `<u>${x}</u>` : x; }
     else if (t === 'CODE') out += '`' + n.textContent.replace(ZW, '') + '`';
     else if (t === 'A') out += `[${inner()}](${n.getAttribute('href') || ''})`;
     else if (/^(P|DIV|LI|H\d)$/.test(t)) out += (out && !out.endsWith('\n') ? '\n' : '') + inner();
@@ -525,7 +526,7 @@ function blockMd(el) {
     let i = parseInt(el.getAttribute('start') || '1', 10);
     return { type: 'o', text: [...el.children].filter(li => li.tagName === 'LI').map(li => (t === 'OL' ? (i++) + '. ' : '- ') + inlineMd(li).replace(/\n/g, ' ').trim()).join('\n') };
   }
-  if (t === 'PRE') return { type: 'o', text: '```\n' + el.textContent.replace(ZW, '') + '\n```' };
+  if (t === 'PRE') return { type: 'o', text: '```\n' + el.textContent.replace(ZW, '').replace(/\n+$/, '') + '\n```' };
   const text = inlineMd(el).replace(/\n+$/, '');
   if (!text.trim()) return { type: 'e', text: '' };
   const al = alignOf(el);
@@ -730,7 +731,15 @@ function normalizeEditor() {
   for (const n of [...wy.childNodes]) {
     if (n.nodeType === 3 && n.data.trim()) { const p = document.createElement('p'); n.replaceWith(p); p.appendChild(n); }
     else if (n.nodeType === 1 && n.tagName === 'DIV') retag(n, 'p');
+    // 浏览器有时把列表、代码框塞进段落里：把它们提出来
+    if (n.nodeType === 1 && n.tagName === 'P' && n.querySelector(':scope > ul, :scope > ol, :scope > pre, :scope > blockquote')) {
+      const kids = [...n.childNodes].filter(c => !(c.nodeType === 3 && !c.data.trim()) && c.nodeName !== 'BR');
+      const sel = getSelection(), keep = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+      n.replaceWith(...kids);
+      if (keep) { sel.removeAllRanges(); sel.addRange(keep); }
+    }
   }
+  wy.querySelectorAll('li > span[style], p > span[style]').forEach(sp => { if (!sp.className) unwrapEl(sp); });
   if (!wy.firstElementChild) { wy.innerHTML = '<p><br></p>'; setCaret(wy.firstChild, 0); }
 }
 /* 回车：一次换行，连按两次才另起一段 */
@@ -742,6 +751,28 @@ wy.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing || composing) return;
   const sel0 = getSelection(); if (!sel0.rangeCount) return;
   const b0 = blockOf(sel0.anchorNode);
+  if (b0 && b0.tagName === 'PRE' && !e.shiftKey) {
+    e.preventDefault();
+    const txt = b0.textContent.replace(ZW, '');
+    const r = sel0.getRangeAt(0), tail = document.createRange(); tail.setStart(r.endContainer, r.endOffset); tail.setEnd(b0, b0.childNodes.length);
+    const atEnd = !tail.toString().replace(ZW, '').replace(/\n/g, '').length;
+    if (atEnd && /\n\n$/.test(txt)) {
+      // 代码框末尾连按回车：跳出代码框
+      const code = b0.querySelector('code') || b0; code.textContent = txt.replace(/\n+$/, '');
+      let p = b0.nextElementSibling; if (!p || p.tagName !== 'P' || p.textContent.trim()) { p = document.createElement('p'); p.innerHTML = '<br>'; b0.after(p); }
+      setCaret(p, 0);
+    } else {
+      // 代码框里回车只换行
+      r.deleteContents();
+      const nl = document.createTextNode('\n'); r.insertNode(nl);
+      let after = nl.nextSibling;
+      if (atEnd) { after = document.createTextNode('\u200b'); nl.after(after); setCaret(after, 0); }
+      else if (after && after.nodeType === 3) setCaret(after, 0);
+      else { const z = document.createTextNode('\u200b'); nl.after(z); setCaret(z, 0); }
+      (b0.querySelector('code') || b0).normalize && 0;
+    }
+    lastEnter = false; syncFromEditor(); typewriter(); return;
+  }
   const plain = b0 && (b0.tagName === 'P' || b0.tagName === 'DIV');
   if (e.shiftKey && plain) { e.preventDefault(); document.execCommand('insertLineBreak'); lastEnter = false; syncFromEditor(); typewriter(); return; }
   if (e.shiftKey) return;
@@ -826,20 +857,81 @@ function toggleAlign(cls) {
   const on = bl.every(b => b.classList.contains(cls));
   bl.forEach(b => { b.classList.remove('lt-r', 'lt-c'); if (!on) b.classList.add(cls); });
 }
-function toggleMark() {
+const HL_COLORS = { yellow: '#f6e27a', green: '#b9e6a8', blue: '#b5d8f7', pink: '#f7c0d4', orange: '#f8c99a' };
+function selAncestor(sel, tag) {
+  if (!sel.rangeCount) return null;
+  const n = sel.getRangeAt(0).commonAncestorContainer;
+  const el = n.nodeType === 1 ? n : n.parentNode;
+  return el && el.closest ? (el.closest(tag) && wy.contains(el.closest(tag)) ? el.closest(tag) : null) : null;
+}
+function unwrapEl(m) { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); m.remove(); }
+function wrapSelection(tag, cls) {
+  const sel = getSelection(); if (!sel.rangeCount) return null;
+  const r = sel.getRangeAt(0);
+  if (r.collapsed) { toast('先选中文字'); return null; }
+  const el = document.createElement(tag); if (cls) el.className = cls;
+  el.appendChild(r.extractContents()); r.insertNode(el);
+  el.querySelectorAll(tag).forEach(unwrapEl);
+  sel.removeAllRanges(); const nr = document.createRange(); nr.selectNodeContents(el); sel.addRange(nr);
+  return el;
+}
+function toggleMark(color) {
+  color = color || ui.hl || 'yellow';
+  const sel = getSelection(), m = selAncestor(sel, 'mark');
+  const cls = color === 'yellow' ? '' : 'hl-' + color;
+  if (m) {
+    if (color === 'none' || (m.className || '') === cls) { unwrapEl(m); return; }
+    m.className = cls; if (!cls) m.removeAttribute('class'); return;
+  }
+  if (color === 'none') return;
+  const el = wrapSelection('mark', cls); if (el && !cls) el.removeAttribute('class');
+}
+function toggleCode() {
+  const sel = getSelection(), c = selAncestor(sel, 'code');
+  if (c && !c.closest('pre')) { unwrapEl(c); return; }
+  const r = sel.rangeCount && sel.getRangeAt(0);
+  if (r && !r.collapsed) { const t = r.toString(); r.deleteContents(); const el = document.createElement('code'); el.textContent = t; r.insertNode(el); const after = document.createTextNode('​'); el.after(after); setCaret(after, 1); return; }
+  const el = document.createElement('code'); el.textContent = '​'; r.insertNode(el); setCaret(el.firstChild, 1);
+}
+function toggleCodeBlock() {
+  const bl = curBlocks(); if (!bl.length) return;
+  if (bl.length === 1 && bl[0].tagName === 'PRE') {
+    const pre = bl[0], lines = pre.textContent.replace(ZW, '').replace(/\n+$/, '').split('\n');
+    const ps = lines.map(l => { const p = document.createElement('p'); p.textContent = l; if (!l) p.innerHTML = '<br>'; return p; });
+    pre.replaceWith(...ps); setCaret(ps[0].firstChild || ps[0], 0); return;
+  }
+  const text = bl.map(b => b.textContent.replace(ZW, '')).join('\n');
+  const pre = document.createElement('pre'), code = document.createElement('code');
+  code.textContent = text || '​'; pre.appendChild(code);
+  bl[0].before(pre); bl.forEach(b => b.remove());
+  if (!pre.nextElementSibling) { const p = document.createElement('p'); p.innerHTML = '<br>'; pre.after(p); }
+  setCaret(code.firstChild, code.firstChild.data.length);
+}
+function clearFormat() {
+  document.execCommand('removeFormat');
   const sel = getSelection(); if (!sel.rangeCount) return;
   const r = sel.getRangeAt(0);
-  const m = (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentNode).closest('mark');
-  if (m) { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); m.remove(); return; }
-  if (r.collapsed) return toast('先选中要高亮的文字');
-  const mk = document.createElement('mark'); mk.appendChild(r.extractContents()); r.insertNode(mk);
-  sel.removeAllRanges(); const nr = document.createRange(); nr.selectNodeContents(mk); sel.addRange(nr);
+  wy.querySelectorAll('mark,code,a,u,s,strike,del,b,strong,i,em').forEach(el => { if (!el.closest('pre') && r.intersectsNode(el)) unwrapEl(el); });
+  curBlocks().forEach(b => { if (b.classList) { b.classList.remove('lt-r', 'lt-c'); if (!b.className) b.removeAttribute('class'); } });
 }
 const TOOLS = {
   bold: () => document.execCommand('bold'), italic: () => document.execCommand('italic'),
-  strike: () => document.execCommand('strikeThrough'), mark: toggleMark,
-  h1: () => toggleBlock('h1'), h2: () => toggleBlock('h2'), quote: () => toggleBlock('blockquote'),
-  list: () => document.execCommand('insertUnorderedList'),
+  underline: () => document.execCommand('underline'),
+  strike: () => document.execCommand('strikeThrough'), mark: () => toggleMark(),
+  hlmenu: () => { $('.hlwrap').classList.toggle('open'); },
+  undo: () => document.execCommand('undo'), redo: () => document.execCommand('redo'),
+  h1: () => toggleBlock('h1'), h2: () => toggleBlock('h2'), h3: () => toggleBlock('h3'), quote: () => toggleBlock('blockquote'),
+  list: () => document.execCommand('insertUnorderedList'), olist: () => document.execCommand('insertOrderedList'),
+  code: toggleCode, codeblock: toggleCodeBlock, clear: clearFormat,
+  link: () => {
+    const sel = getSelection(), a = selAncestor(sel, 'a');
+    if (a) { if (confirm('去掉这个链接？')) unwrapEl(a); return; }
+    if (!sel.rangeCount || sel.isCollapsed) return toast('先选中要加链接的文字');
+    const r = sel.getRangeAt(0).cloneRange();
+    const url = prompt('链接地址', 'https://'); if (!url || url === 'https://') return;
+    sel.removeAllRanges(); sel.addRange(r);
+    document.execCommand('createLink', false, url.trim());
+  },
   hr: () => { document.execCommand('insertHorizontalRule'); },
   center: () => toggleAlign('lt-c'), right: () => toggleAlign('lt-r'),
   date: () => {
@@ -848,6 +940,19 @@ const TOOLS = {
   },
 };
 $('#tools').addEventListener('mousedown', e => e.preventDefault());
+function setHL(c) {
+  ui.hl = c === 'none' ? (ui.hl || 'yellow') : c; store.set(KEY_UI, ui);
+  $('#hlNow').style.background = HL_COLORS[ui.hl] || HL_COLORS.yellow;
+}
+$('#hlPop').addEventListener('click', e => {
+  const b = e.target.closest('button[data-hl]'); if (!b) return;
+  e.stopPropagation();
+  if (!wy.contains(getSelection().anchorNode)) wy.focus();
+  toggleMark(b.dataset.hl); setHL(b.dataset.hl);
+  $('.hlwrap').classList.remove('open');
+  normalizeEditor(); syncFromEditor();
+});
+document.addEventListener('mousedown', e => { if (!e.target.closest('.hlwrap')) { const w = $('.hlwrap'); w && w.classList.remove('open'); } });
 $('#tools').addEventListener('click', e => {
   const b = e.target.closest('button[data-t]'); if (!b) return;
   if (!wy.contains(getSelection().anchorNode)) { wy.focus(); }
@@ -1236,6 +1341,7 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
   ui.v3 = true;
   if (!ui.v4) { ui.drawer = innerWidth > 1100; ui.v4 = true; }
   buildPanel();
+  setHL(ui.hl || 'yellow');
   if (!docs.length) { const d = newDoc(''); docs.push(d); }
   saveDocs();
   const id = store.get(KEY_CUR, null);
