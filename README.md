@@ -1,6 +1,6 @@
 # 写信 (Letter)
 
-写信（Letter）V1.2 的静态网站，发布在 https://letter.zenmind.club 。
+写信（Letter）的静态网站，发布在 https://letter.zenmind.club 。
 
 一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。参考了 Letterfield 和 Platen — Paper & Ink。
 
@@ -26,6 +26,6 @@
 
 ## 字体授权
 
-思源宋体 / 思源黑体、霞鹜文楷、站酷小薇 / 站酷快乐、龙藏体、Caveat、Lora、Crimson Text、Anonymous Pro 均为 SIL Open Font License；悠哉字体、小赖字体同为 OFL 授权的开源字体。授权文本见 `fonts/OFL-*.txt`。
+思源宋体 / 思源黑体、霞鹜文楷、站酷小薇 / 站酷快乐 / 站酷庆科黄油体、龙藏体、马善政毛笔楷书、志莽行书、Caveat、Lora、Crimson Text、Anonymous Pro、EB Garamond、Playfair Display 均为 SIL Open Font License；Special Elite 为 Apache License 2.0；悠哉字体、小赖字体同为 OFL 授权的开源字体。授权文本见 `fonts/OFL-*.txt`。
 
 部署：推送到 `main` 后 Cloudflare Pages 自动发布。

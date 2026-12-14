@@ -44,6 +44,29 @@
     thump(t + n * step + .01, { f: 110, dur: .09, gain: .5 });
   }
 
+  // 五声音阶（C D E G A，第五八度）
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+  function note(t, f, gain = .25, dur = .55) {
+    [[1, 1], [4, .18], [10, .05]].forEach(([h, k]) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * h;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain * k, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + dur / h ** .3);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+    });
+  }
+  function ping(t, f, gain, dur) {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .002); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+  }
+  function sweep(t, f0, f1, dur, gain) {
+    const src = ctx.createBufferSource(); src.buffer = noise;
+    const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.Q.value = 2;
+    flt.frequency.setValueAtTime(f0, t); flt.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .05); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(master); src.start(t, Math.random() * .1); src.stop(t + dur + .02);
+  }
+
   const PROFILES = {
     typewriter: { n: '打字机',
       key(t) { burst(t, { f: rnd(2600, 3600), q: 1.4, dur: .035, gain: rnd(.5, .7) }); thump(t, { f: rnd(130, 170), dur: .05, gain: .45 }); burst(t + rnd(.011, .016), { f: rnd(4200, 5200), q: 2, dur: .02, gain: .25 }); },
@@ -66,12 +89,19 @@
       enter(t) { burst(t, { f: 2600, q: 1.4, dur: .03, gain: .55 }); thump(t + .006, { f: 200, dur: .06, gain: .45, type: 'sine', drop: .8 }); },
       bell() {},
     },
-    pen: { n: '钢笔沙沙',
-      key(t) { burst(t, { f: rnd(5500, 7500), q: .6, dur: rnd(.05, .09), gain: rnd(.12, .2), attack: .012, type: 'highpass' }); },
-      space(t) { burst(t, { f: 6000, q: .5, dur: .04, gain: .06, attack: .01, type: 'highpass' }); },
-      back(t) { burst(t, { f: 4000, q: .6, dur: .05, gain: .08, attack: .01, type: 'highpass' }); },
-      enter(t) { burst(t, { f: 4800, q: .5, dur: .18, gain: .14, attack: .04, type: 'highpass' }); },
-      bell() {},
+    electric: { n: '电动打字机',
+      key(t) { burst(t, { f: rnd(4200, 5400), q: 2.6, dur: .018, gain: rnd(.45, .6) }); thump(t, { f: rnd(210, 250), dur: .03, gain: .35, type: 'square', drop: .5 }); ping(t + .004, rnd(2900, 3400), .05, .06); },
+      space(t) { burst(t, { f: 2400, q: 1.6, dur: .03, gain: .45 }); thump(t, { f: 150, dur: .05, gain: .45, type: 'square', drop: .5 }); },
+      back(t) { burst(t, { f: 3600, q: 2, dur: .02, gain: .35 }); },
+      enter(t) { sweep(t, 300, 1400, .32, .16); bell(t + .3, .16); thump(t + .34, { f: 120, dur: .08, gain: .4 }); },
+      bell(t) { bell(t, .14); },
+    },
+    marimba: { n: '木琴',
+      key(t) { note(t, PENTA[Math.floor(Math.random() * PENTA.length)], .28); },
+      space(t) { note(t, PENTA[0] / 2, .3); },
+      back(t) { note(t, PENTA[2] / 2, .18, .2); },
+      enter(t) { [0, 2, 4].forEach((k, i) => note(t + i * .09, PENTA[k] * 2, .26)); },
+      bell(t) { note(t, PENTA[4] * 2, .2); },
     },
   };
 

@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.0';
+const VERSION = 'V2.1';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -13,6 +13,9 @@ const FORMATS = {
   sq:    { n: '方形 1:1', w: 720, h: 720 },
   p34:   { n: '竖版 3:4', w: 720, h: 960 },
   story: { n: '故事 9:16', w: 540, h: 960 },
+  a4l:   { n: 'A4 横版', w: 1123, h: 794 },
+  a5l:   { n: 'A5 横版', w: 794, h: 559 },
+  wide:  { n: '宽屏 16:9', w: 960, h: 540 },
 };
 const MARGINS = { s: .075, m: .105, l: .14 };   // × 短边
 
@@ -40,7 +43,7 @@ const PRESETS = [
 const PAPER_COLORS = ['#fbfaf6', '#f6f2ea', '#eeebe5', '#f6f0e1', '#ead9b5', '#d6bd96', '#e0e9de', '#e7ece3', '#e6ebf0', '#e4e2f0', '#f4e3dc', '#2b3a4a', '#1c1e22'];
 const RULES = [['none', '无'], ['lines', '横线'], ['red', '红线'], ['grid', '方格'], ['dots', '点阵']];
 const INKS = [
-  { n: '藏青', c: '#1f2d50' }, { n: '墨黑', c: '#1d1b18' }, { n: '褐', c: '#4b3324' }, { n: '绛红', c: '#7b2430' },
+  { n: '海军蓝', c: '#2b4c8c' }, { n: '墨黑', c: '#1d1b18' }, { n: '褐', c: '#4b3324' }, { n: '绛红', c: '#7b2430' },
   { n: '松绿', c: '#23453a' }, { n: '黛紫', c: '#3d2f55' }, { n: '月白', c: '#f1ece0' },
 ];
 function lum(hex) { const n = parseInt(hex.slice(1), 16); const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
@@ -60,17 +63,23 @@ const FONTS = [
   { id: 'wenkai',  g: '中文', n: '霞鹜文楷',  fam: ['LT LXGWWenKai'], stack: `"LT LXGWWenKai",${CJK_SERIF},serif`, ls: '.03em' },
   { id: 'xiaowei', g: '中文', n: '站酷小薇',  fam: ['LT ZCOOLXiaoWei'], stack: `"LT ZCOOLXiaoWei",${CJK_SERIF},serif`, ls: '.03em' },
   { id: 'kuaile',  g: '中文', n: '站酷快乐',  fam: ['LT ZCOOLKuaiLe'], stack: `"LT ZCOOLKuaiLe",${CJK_SANS},sans-serif`, ls: '.03em' },
+  { id: 'qingke',  g: '中文', n: '站酷庆科黄油', fam: ['LT QingKe'], stack: `"LT QingKe",${CJK_SANS},sans-serif`, ls: '.03em' },
   { id: 'yozai',   g: '手写', n: '悠哉钢笔',  fam: ['LT Yozai'], stack: `"LT Yozai",${CJK_SERIF},serif`, ls: '.02em' },
   { id: 'xiaolai', g: '手写', n: '小赖手写',  fam: ['LT Xiaolai'], stack: `"LT Xiaolai",${CJK_SANS},sans-serif`, ls: '.02em' },
   { id: 'longcang',g: '手写', n: '龙藏行书',  fam: ['LT LongCang'], stack: `"LT LongCang",${CJK_SERIF},serif`, ls: '.04em', scale: 1.12 },
+  { id: 'mashan',  g: '手写', n: '马善政毛笔', fam: ['LT MaShanZheng'], stack: `"LT MaShanZheng",${CJK_SERIF},serif`, ls: '.04em', scale: 1.08 },
+  { id: 'zhimang', g: '手写', n: '志莽行书',  fam: ['LT ZhiMangXing'], stack: `"LT ZhiMangXing",${CJK_SERIF},serif`, ls: '.04em', scale: 1.12 },
   { id: 'caveat',  g: '手写', n: 'Caveat 手写', fam: ['LT Caveat', 'LT Xiaolai'], stack: `"LT Caveat","LT Xiaolai",sans-serif`, ls: '0', scale: 1.12, sample: 'Dear friend' },
   { id: 'lora',    g: '英文（中文配思源宋体）', n: 'Lora 衬线', fam: ['LT Lora', 'LT NotoSerifSC'], stack: `"LT Lora",${CJK_SERIF},serif`, ls: '0', sample: 'Dear friend' },
   { id: 'crimson', g: '英文（中文配思源宋体）', n: 'Crimson 书卷', fam: ['LT Crimson', 'LT NotoSerifSC'], stack: `"LT Crimson",${CJK_SERIF},serif`, ls: '0', scale: 1.08, sample: 'Dear friend' },
-  { id: 'typewriter', g: '英文（中文配思源宋体）', n: 'Anonymous 打字机', fam: ['LT Anonymous', 'LT NotoSerifSC'], stack: `"LT Anonymous",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
+  { id: 'typewriter', g: '英文（中文配思源宋体）', n: 'Anonymous 等宽', fam: ['LT Anonymous', 'LT NotoSerifSC'], stack: `"LT Anonymous",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
+  { id: 'garamond', g: '英文（中文配思源宋体）', n: 'EB Garamond 古典', fam: ['LT EBGaramond', 'LT NotoSerifSC'], stack: `"LT EBGaramond",${CJK_SERIF},serif`, ls: '0', scale: 1.08, sample: 'Dear friend' },
+  { id: 'playfair', g: '英文（中文配思源宋体）', n: 'Playfair 优雅', fam: ['LT Playfair', 'LT NotoSerifSC'], stack: `"LT Playfair",${CJK_SERIF},serif`, ls: '0', sample: 'Dear friend' },
+  { id: 'elite',    g: '英文（中文配思源宋体）', n: 'Special Elite 打字机', fam: ['LT SpecialElite', 'LT NotoSerifSC'], stack: `"LT SpecialElite",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
 ];
 const fontById = id => FONTS.find(f => f.id === id) || FONTS[0];
 
-const DEFAULTS = { paper: 'sage', paperColor: '#e0e9de', material: 'cotton', rule: 'none', format: 'a4', font: 'xiaolai', size: 12, lh: 1.5, margin: 'm', align: 'left', para: 'gap', ink: '#1f2d50', pno: true, decor: 'sea', v: 2 };
+const DEFAULTS = { paper: 'plain', paperColor: '#fbfaf6', material: 'smooth', rule: 'none', format: 'a4', font: 'xiaolai', size: 16, lh: 1.5, margin: 'm', align: 'left', para: 'gap', ink: '#2b4c8c', pno: true, decor: 'mountain', v: 2 };
 /** 旧版设置升级：V1 的纸张 id / 墨色 id 换成颜色 + 材质 */
 const OLD_PAPER = { plain: 'plain', cream: 'cream', red: 'red', grid: 'grid', dots: 'dots', kraft: 'kraft', rose: 'rose', sage: 'sage', night: 'night' };
 const OLD_INK = { black: '#1d1b18', blue: '#1e2c4c', brown: '#4b3324', red: '#7b2430', green: '#23453a', white: '#f1ece0' };
@@ -79,7 +88,7 @@ function normalizeS(s) {
   if (!s.v) {
     const pr = PRESETS.find(p => p.id === OLD_PAPER[s.paper]) || PRESETS[0];
     s.paper = pr.id; s.paperColor = pr.c; s.material = pr.mat; s.rule = pr.rule;
-    s.ink = OLD_INK[s.ink] || (isDark(pr.c) ? '#f1ece0' : '#1f2d50');
+    s.ink = OLD_INK[s.ink] || (isDark(pr.c) ? '#f1ece0' : '#2b4c8c');
     s.v = 2;
   }
   if (s.material === 'watercolor') s.material = 'cotton';
@@ -202,7 +211,7 @@ function layout(s) {
   const rb = Math.round(decor.reserveBottom || 0);
   const lines = Math.max(1, Math.floor((F.h - 2 * m - (rb ? rb + pnoSpace : pnoSpace)) / lh));
   const H = lines * lh;
-  const ink = /^#[0-9a-f]{6}$/i.test(s.ink) ? s.ink : '#1f2d50';
+  const ink = /^#[0-9a-f]{6}$/i.test(s.ink) ? s.ink : '#2b4c8c';
   return { F, f, P, m, fs, lh, H, ink, cw: F.w - 2 * m, decor, rb };
 }
 function hexA(hex, a) {
@@ -935,7 +944,7 @@ const TOOLS = {
   hr: () => { document.execCommand('insertHorizontalRule'); },
   center: () => toggleAlign('lt-c'), right: () => toggleAlign('lt-r'),
   date: () => {
-    const d = new Date(), en = /^(lora|crimson|typewriter|caveat)$/.test(cur.s.font);
+    const d = new Date(), en = /^(lora|crimson|typewriter|caveat|garamond|playfair|elite)$/.test(cur.s.font);
     document.execCommand('insertText', false, en ? d.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`);
   },
 };
@@ -1007,7 +1016,7 @@ function textureSwatch(color, mat, extra = '') {
 }
 function buildPanel() {
   $('#papers').innerHTML = PRESETS.map(p => {
-    const rl = p.rule === 'none' ? '' : p.rule === 'grid' ? `,linear-gradient(${hexA('#1f2d50', .12)} 1px,transparent 1px),linear-gradient(90deg,${hexA('#1f2d50', .12)} 1px,transparent 1px)` : p.rule === 'dots' ? `,radial-gradient(circle at 1px 1px,${hexA('#1f2d50', .3)} 1px,transparent 1.4px)` : `,linear-gradient(transparent 9px,${p.rule === 'red' ? 'rgba(196,66,44,.45)' : hexA(isDark(p.c) ? '#ffffff' : '#1f2d50', .2)} 9px,transparent 10px)`;
+    const rl = p.rule === 'none' ? '' : p.rule === 'grid' ? `,linear-gradient(${hexA('#2b4c8c', .12)} 1px,transparent 1px),linear-gradient(90deg,${hexA('#2b4c8c', .12)} 1px,transparent 1px)` : p.rule === 'dots' ? `,radial-gradient(circle at 1px 1px,${hexA('#2b4c8c', .3)} 1px,transparent 1.4px)` : `,linear-gradient(transparent 9px,${p.rule === 'red' ? 'rgba(196,66,44,.45)' : hexA(isDark(p.c) ? '#ffffff' : '#2b4c8c', .2)} 9px,transparent 10px)`;
     const st = `background-color:${p.c};background-image:url(&quot;${LetterTextures.textureURL(p.mat)}&quot;)${rl};background-size:${Math.round((LetterTextures.MATERIALS[p.mat].size) * .6)}px${p.rule !== 'none' ? ',10px 10px' + (p.rule === 'grid' ? ',10px 10px' : '') : ''}`;
     return `<button data-v="${p.id}"><div class="sw" style="${st}"></div>${p.n}</button>`;
   }).join('');
@@ -1069,7 +1078,7 @@ function buildPanel() {
 function fixInk() {
   const s = cur.s;
   if (isDark(s.paperColor) && isDark(s.ink)) s.ink = '#f1ece0';
-  else if (!isDark(s.paperColor) && lum(s.ink) > .6) s.ink = '#1f2d50';
+  else if (!isDark(s.paperColor) && lum(s.ink) > .6) s.ink = '#2b4c8c';
 }
 function syncPanel() {
   const s = cur.s;
@@ -1341,6 +1350,12 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
   ui.v3 = true;
   if (!ui.v4) { ui.drawer = innerWidth > 1100; ui.v4 = true; }
   // V2.0：默认不再缩进，已有信件也换成「空行分段」（之后仍可在左栏改回缩进）
+  // V2.1：新默认（素白、山脉、16px、亮一点的海军蓝）；空白信直接换成新默认，旧的藏青墨换成新海军蓝
+  if (!ui.v6) {
+    docs.forEach(d => { if (!d.md.trim()) d.s = Object.assign({}, DEFAULTS); else if (d.s && d.s.ink === '#1f2d50') d.s.ink = '#2b4c8c'; });
+    if (ui.sound === 'pen') ui.sound = 'vintage';
+    ui.v6 = true;
+  }
   if (!ui.v5) { docs.forEach(d => { if (d.s && d.s.para === 'indent') d.s.para = 'gap'; }); ui.v5 = true; }
   buildPanel();
   setHL(ui.hl || 'yellow');

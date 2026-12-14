@@ -18,6 +18,12 @@
     'LT Lora': [{ u: 'fonts/Lora.woff', w: '400 700' }, { u: 'fonts/Lora-Italic.woff', w: '400 700', st: 'italic' }],
     'LT Crimson': [{ u: 'fonts/CrimsonText.woff' }, { u: 'fonts/CrimsonText-Bold.woff', w: '700' }, { u: 'fonts/CrimsonText-Italic.woff', st: 'italic' }],
     'LT Anonymous': [{ u: 'fonts/AnonymousPro.woff' }, { u: 'fonts/AnonymousPro-Bold.woff', w: '700' }, { u: 'fonts/AnonymousPro-Italic.woff', st: 'italic' }],
+    'LT QingKe': [{ u: 'fonts/QingKeHuangYou.woff' }],
+    'LT MaShanZheng': [{ u: 'fonts/MaShanZheng.woff' }],
+    'LT ZhiMangXing': [{ u: 'fonts/ZhiMangXing.woff' }],
+    'LT EBGaramond': [{ u: 'fonts/EBGaramond.woff', w: '400 800' }, { u: 'fonts/EBGaramond-Italic.woff', w: '400 800', st: 'italic' }],
+    'LT Playfair': [{ u: 'fonts/Playfair.woff', w: '400 900' }, { u: 'fonts/Playfair-Italic.woff', w: '400 900', st: 'italic' }],
+    'LT SpecialElite': [{ u: 'fonts/SpecialElite.woff' }],
   };
   const dataCache = {};
   function toDataURL(url) {

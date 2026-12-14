@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V2.0</title>
+<title>写信 · Letter V2.1</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -25,6 +25,14 @@
 @font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro.woff) format("woff");font-display:block}
 @font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro-Bold.woff) format("woff");font-weight:700;font-display:block}
 @font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro-Italic.woff) format("woff");font-style:italic;font-display:block}
+@font-face{font-family:"LT QingKe";src:url(fonts/QingKeHuangYou.woff) format("woff");font-display:block}
+@font-face{font-family:"LT MaShanZheng";src:url(fonts/MaShanZheng.woff) format("woff");font-display:block}
+@font-face{font-family:"LT ZhiMangXing";src:url(fonts/ZhiMangXing.woff) format("woff");font-display:block}
+@font-face{font-family:"LT EBGaramond";src:url(fonts/EBGaramond.woff) format("woff");font-weight:400 800;font-display:block}
+@font-face{font-family:"LT EBGaramond";src:url(fonts/EBGaramond-Italic.woff) format("woff");font-weight:400 800;font-style:italic;font-display:block}
+@font-face{font-family:"LT Playfair";src:url(fonts/Playfair.woff) format("woff");font-weight:400 900;font-display:block}
+@font-face{font-family:"LT Playfair";src:url(fonts/Playfair-Italic.woff) format("woff");font-weight:400 900;font-style:italic;font-display:block}
+@font-face{font-family:"LT SpecialElite";src:url(fonts/SpecialElite.woff) format("woff");font-display:block}
 
 :root{--bg:#f3f1ed;--panel:#fcfbf9;--ink:#1d1c1a;--muted:#77726a;--faint:#a7a196;--line:#e7e3dc;--line2:#d9d3c8;--well:#e8e4dd;--acc:#d9472b;--acc-soft:#fbe8e2;--desk:#e6e1d8;--top:56px;--drawer:280px;--insp:300px;
   --sh:0 1px 2px rgba(30,20,10,.05),0 8px 24px rgba(30,20,10,.06)}
@@ -286,7 +294,7 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹 · 字与墨 · 大纲"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V2.0</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V2.1</small></div>
   <div class="doc"><input id="title" placeholder="未命名信件" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="md">Markdown</button></div>
   <div class="menu" id="exportMenu">
@@ -436,12 +444,12 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="vendor/marked.min.js?v=2.0"></script>
-<script src="textures.js?v=2.0"></script>
-<script src="decor.js?v=2.0"></script>
-<script src="heads.js?v=2.0"></script>
-<script src="sound.js?v=2.0"></script>
-<script src="app.js?v=2.0"></script>
-<script src="export.js?v=2.0"></script>
+<script src="vendor/marked.min.js?v=2.1"></script>
+<script src="textures.js?v=2.1"></script>
+<script src="decor.js?v=2.1"></script>
+<script src="heads.js?v=2.1"></script>
+<script src="sound.js?v=2.1"></script>
+<script src="app.js?v=2.1"></script>
+<script src="export.js?v=2.1"></script>
 </body>
 </html>
