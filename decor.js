@@ -39,6 +39,17 @@
     return d;
   }
 
+  // 地标：页底一条线描（地面、水面）+ 右上角太阳飞鸟
+  function landmark(W, H, m, dark, lw, art) {
+    const c = dark ? '#b4bfcb' : '#4b5866', o = dark ? '#f0a77a' : '#d0613a';
+    const h = Math.round(H * .15), w = W, k = (h * .9) / 100, x0 = w * .62 - lw * k / 2;
+    const ground = `<path d='M0 ${r1(h - 6)}H${w}' stroke='${c}' stroke-width='.9' opacity='.5'/>` + [.08, .2, .32, .82, .92].map((fx, i) => `<path d='M${r1(w * fx)} ${r1(h - 2.5)}q6 -3 12 0t12 0' stroke='${c}' stroke-width='.7' fill='none' opacity='.4'/>`).join('');
+    const body = `${ground}<g transform='translate(${r1(x0)} ${r1(h - 6 - 96 * k)}) scale(${r1(k * 1000) / 1000})' fill='none' stroke='${c}' stroke-width='${r1(1.1 / k * .9)}' stroke-linecap='round' stroke-linejoin='round'>${art.replace(/fill='C'/g, `fill='${c}'`).replace(/fill='O'/g, `fill='${o}'`)}</g>`;
+    const tw = 90, th = 56;
+    const tr = `<g fill='none' stroke='${c}' stroke-linecap='round'><circle cx='66' cy='22' r='11' fill='${o}' fill-opacity='.12' stroke='${o}' stroke-opacity='.5' stroke-width='.8'/>${[[18, 30], [30, 22], [10, 42]].map(([x, y]) => `<path d='M${x - 6} ${y}Q${x - 3} ${y - 4} ${x} ${y}Q${x + 3} ${y - 4} ${x + 6} ${y}' stroke-width='.9'/>`).join('')}</g>`;
+    return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'left bottom' }, { img: svgURL(tw, th, tr), w: tw, h: th, pos: `right ${Math.round(m * .45)}px top ${Math.round(m * .4)}px` }], reserveBottom: Math.max(0, h - m * .5) };
+  }
+
   /* ---------- 各款装饰 ---------- */
   // 每款返回 { layers:[{img,w,h,pos}], reserveBottom }
   const DECORS = {
@@ -88,23 +99,20 @@
     plum: {
       n: '梅花', draw(W, H, m, dark) {
         const ink = dark ? '#cfc4b2' : '#3c302a', pet = dark ? '#e7a3ad' : '#c4495d';
-        const w = Math.min(W * .32, 210), h = Math.min(W * .36, 235);
-        const R = rng(23);
-        let stems = '', flowers = '';
-        const seg = (x, y, ang, len, depth) => {
-          let px = x, py = y, a = ang; const pts = [[x, y]];
-          for (let i = 0; i < 4; i++) { a += (R() - .5) * .7; px += Math.cos(a) * len / 4; py += Math.sin(a) * len / 4; pts.push([px, py]); }
-          stems += `<path d='M${pts.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L')}' stroke-width='${r1(1.2 + depth * 1.6)}'/>`;
-          pts.slice(1).forEach((p, i) => {
-            if (R() > .3) { const r = 6 + R() * 5; flowers += `<g>${flower5(p[0] + (R() - .5) * 10, p[1] + (R() - .5) * 10, r, R() * 6)}</g><circle cx='${r1(p[0])}' cy='${r1(p[1])}' r='1.3' fill='${ink}' fill-opacity='.6'/>`; }
-            else if (R() > .5) flowers += `<circle cx='${r1(p[0] + 5)}' cy='${r1(p[1] - 4)}' r='2.6' fill='${pet}' fill-opacity='.55'/>`;
-            if (depth > 0 && i === 1) seg(p[0], p[1], a - .8 - R() * .4, len * .55, depth - 1);
-            if (depth > 0 && i === 2 && R() > .4) seg(p[0], p[1], a + .7, len * .45, depth - 1);
-          });
-        };
-        seg(w - 2, h + 2, -Math.PI * .72, h * 1.05, 2);
-        const body = `<g fill='none' stroke='${ink}' stroke-linecap='round' stroke-linejoin='round' opacity='.5'>${stems}</g><g fill='${pet}' fill-opacity='.22' stroke='${pet}' stroke-opacity='.55' stroke-width='.6'>${flowers}</g>`;
-        return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'right bottom' }] };
+        const k = Math.min(W * .3, 200) / 200, w = 200 * k, h = 230 * k;
+        const P = (x, y) => `${r1(x * k)} ${r1(y * k)}`;
+        const br = (pts, w0, w1) => pts.slice(1).map((p, i) => { const q = pts[i], sw = w0 + (w1 - w0) * i / Math.max(1, pts.length - 2); return `<path d='M${P(q[0], q[1])}L${P(p[0], p[1])}' stroke-width='${r1(sw * k)}'/>`; }).join('');
+        const stems = br([[202, 230], [170, 196], [176, 160], [140, 128], [148, 92], [112, 60], [92, 30]], 6, 2)
+          + br([[176, 160], [120, 170], [88, 160], [60, 172]], 3, 1.2) + br([[140, 128], [104, 118], [80, 96]], 2.6, 1.1)
+          + br([[148, 92], [182, 70], [196, 44]], 2.4, 1.1) + br([[112, 60], [84, 64]], 1.8, 1);
+        const blos = [[92, 30, 9], [84, 64, 8], [104, 118, 9], [80, 96, 7], [60, 172, 9], [120, 170, 8], [182, 70, 8], [196, 44, 7], [166, 192, 7], [140, 128, 7]];
+        const fl = blos.map(([x, y, r], i) => `<g>${flower5(x * k, y * k, r * k, i * .7)}</g><circle cx='${r1(x * k)}' cy='${r1(y * k)}' r='${r1(1.6 * k)}' fill='${ink}' fill-opacity='.6' stroke='none'/>`).join('');
+        const buds = [[100, 22], [70, 88], [50, 166], [190, 36], [90, 152], [128, 52]].map(([x, y]) => `<circle cx='${r1(x * k)}' cy='${r1(y * k)}' r='${r1(3.2 * k)}' fill='${pet}' fill-opacity='.55' stroke='none'/>`).join('');
+        const body = `<g fill='none' stroke='${ink}' stroke-linecap='round' opacity='.5'>${stems}</g><g fill='${pet}' fill-opacity='.22' stroke='${pet}' stroke-opacity='.55' stroke-width='.6'>${fl}${buds}</g>`;
+        // 右上角一小枝
+        const tw = 90, th = 64;
+        const acc = `<g fill='none' stroke='${ink}' stroke-linecap='round' opacity='.5'><path d='M92 6L62 20' stroke-width='2.2'/><path d='M62 20L40 16' stroke-width='1.5'/><path d='M62 20L20 32' stroke-width='1.3'/></g><g fill='${pet}' fill-opacity='.22' stroke='${pet}' stroke-opacity='.55' stroke-width='.6'>${flower5(62, 22, 7, .4)}${flower5(22, 33, 6, 1.1)}<circle cx='40' cy='14' r='2.6' fill-opacity='.55' stroke='none'/><circle cx='78' cy='10' r='2.2' fill-opacity='.55' stroke='none'/></g>`;
+        return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'right bottom' }, { img: svgURL(tw, th, acc), w: tw, h: th, pos: `right ${Math.round(m * .35)}px top ${Math.round(m * .3)}px` }] };
       },
     },
 
@@ -131,7 +139,10 @@
           }
         };
         stalk(w * .35, .06, 5, 5); stalk(w * .6, -.04, 3.6, 4);
-        return { layers: [{ img: svgURL(w, h, d), w, h, pos: 'left bottom' }] };
+        const aw = 96, ah = 80;
+        let acc = `<path d='M98 8Q70 12 46 22' stroke='${ink}' stroke-width='1.6' stroke-opacity='.5' fill='none'/>`;
+        [[46, 22, 2.2], [46, 22, 2.6], [60, 17, 2.05], [60, 17, 2.45], [74, 13, 2.3], [46, 22, 1.85]].forEach(([x, y, a], i) => { acc += `<path d='${leaf(x, y, a, 26 + (i % 3) * 6, 4.4)}' fill='${ink}' fill-opacity='.5'/>`; });
+        return { layers: [{ img: svgURL(w, h, d), w, h, pos: 'left bottom' }, { img: svgURL(aw, ah, acc), w: aw, h: ah, pos: `right ${Math.round(m * .3)}px top ${Math.round(m * .25)}px` }] };
       },
     },
 
@@ -151,7 +162,8 @@
         let d = '';
         const spots = [[.72, .2, 34, .5], [.45, .32, 26, -.4], [.84, .55, 24, 1.1], [.58, .72, 18, 2.4], [.28, .12, 20, .9], [.9, .86, 15, -.8]];
         for (const [fx, fy, sz, a] of spots) d += fan(w * fx, h * fy, sz * (.85 + R() * .3), a + (R() - .5) * .3);
-        return { layers: [{ img: svgURL(w, h, d), w, h, pos: `right ${Math.round(m * .3)}px top ${Math.round(m * .3)}px` }] };
+        let bt = ''; [[22, 34, 22, 2.6], [52, 40, 18, .4], [80, 30, 15, -1.2]].forEach(([x, y, sz, a]) => { bt += fan(x, y, sz, a); });
+        return { layers: [{ img: svgURL(w, h, d), w, h, pos: `right ${Math.round(m * .3)}px top ${Math.round(m * .3)}px` }, { img: svgURL(110, 62, bt), w: 110, h: 62, pos: `left ${Math.round(m * .4)}px bottom ${Math.round(m * .3)}px` }] };
       },
     },
 
@@ -169,6 +181,101 @@
         return { layers: [{ img: svgURL(w, h, cloud(sc, false)), w, h, pos: `left ${Math.round(m * .25)}px top ${Math.round(m * .2)}px` }, { img: svgURL(w, h, cloud(sc, true)), w, h, pos: `right ${Math.round(m * .25)}px bottom ${Math.round(m * .15)}px` }] };
       },
     },
+
+    /* ---------- 小动物（主图 + 另一个角的小点缀） ---------- */
+    dog: { n: '小狗', draw(W, H, m, dark) {
+      const c = dark ? '#d8cdb8' : '#6a5440', red = dark ? '#e39a8a' : '#c0503c';
+      const body = `<g fill='none' stroke='${c}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>
+        <path d='M40 104C28 104 26 74 38 62C48 52 72 52 82 62C94 74 92 104 80 104Z' fill='${c}' fill-opacity='.07'/>
+        <circle cx='60' cy='42' r='19' fill='${c}' fill-opacity='.07'/>
+        <path d='M44 30C34 30 30 46 34 58C38 60 42 56 43 50'/><path d='M76 30C86 30 90 46 86 58C82 60 78 56 77 50'/>
+        <circle cx='53' cy='40' r='1.8' fill='${c}' stroke='none'/><circle cx='67' cy='40' r='1.8' fill='${c}' stroke='none'/>
+        <ellipse cx='60' cy='47.5' rx='3.6' ry='2.6' fill='${c}' stroke='none'/><path d='M60 50.5V54M55 55q5 4 10 0'/>
+        <path d='M52 80V102M68 80V102M47 103q5-3 10 0M63 103q5-3 10 0'/><path d='M82 94C100 92 104 78 98 70'/>
+        <path d='M45 60q15 9 30 0' stroke='${red}' stroke-width='2'/><circle cx='60' cy='66' r='2.6' fill='${red}' fill-opacity='.6' stroke='none'/></g>`;
+      const paw = (x, y, a) => `<g transform='translate(${x} ${y}) rotate(${a})' fill='${c}' fill-opacity='.3'><ellipse cx='0' cy='4' rx='5' ry='4'/><circle cx='-5.5' cy='-3' r='2'/><circle cx='-2' cy='-6' r='2'/><circle cx='2' cy='-6' r='2'/><circle cx='5.5' cy='-3' r='2'/></g>`;
+      const acc = paw(16, 52, -30) + paw(38, 36, -20) + paw(58, 44, -30) + paw(80, 26, -20);
+      const k = Math.min(W * .2, 140) / 120;
+      return { layers: [{ img: svgURL(120 * k, 110 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 120 * k, h: 110 * k, pos: `right ${Math.round(m * .4)}px bottom ${Math.round(m * .3)}px` }, { img: svgURL(96, 62, acc), w: 96, h: 62, pos: `right ${Math.round(m * .35)}px top ${Math.round(m * .3)}px` }] };
+    } },
+    cat: { n: '小猫', draw(W, H, m, dark) {
+      const c = dark ? '#d8cdb8' : '#5e5048', y = dark ? '#e6b07a' : '#c98a4a';
+      const body = `<g fill='none' stroke='${c}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>
+        <path d='M38 104C30 96 32 70 44 62C52 56 68 56 76 62C88 70 90 96 82 104Z' fill='${c}' fill-opacity='.07'/>
+        <path d='M42 46C42 30 50 24 60 24C70 24 78 30 78 46C78 56 70 62 60 62C50 62 42 56 42 46Z' fill='${c}' fill-opacity='.07'/>
+        <path d='M44 34L44 15L56 25M76 34L76 15L64 25'/><path d='M51 42q3-3 6 0M63 42q3-3 6 0'/>
+        <path d='M58.5 47.5h3l-1.5 2z' fill='${c}'/><path d='M60 49.5q-2 3-5 2M60 49.5q2 3 5 2'/>
+        <path d='M48 49l-12-2M48 52l-12 2M72 49l12-2M72 52l12 2' stroke-width='.8'/>
+        <path d='M56 28l1 5M60 27v6M64 28l-1 5' stroke-width='.9'/><path d='M48 104q4-4 8 0M64 104q4-4 8 0'/>
+        <path d='M82 100C102 104 110 86 98 77C94 74 89 78 93 82'/></g>`;
+      const acc = `<g fill='none' stroke='${y}' stroke-width='1.1' stroke-linecap='round'><circle cx='62' cy='26' r='16' fill='${y}' fill-opacity='.12'/><path d='M48 20q14 8 28-2M47 30q15 8 30-4M54 12q8 14 4 30M66 11q-6 15 2 31'/><path d='M46 34C30 44 34 56 16 54C8 53 6 58 2 56'/></g>`;
+      const k = Math.min(W * .2, 140) / 120;
+      return { layers: [{ img: svgURL(120 * k, 110 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 120 * k, h: 110 * k, pos: `right ${Math.round(m * .4)}px bottom ${Math.round(m * .3)}px` }, { img: svgURL(84, 60, acc), w: 84, h: 60, pos: `right ${Math.round(m * .35)}px top ${Math.round(m * .3)}px` }] };
+    } },
+    elephant: { n: '大象', draw(W, H, m, dark) {
+      const c = dark ? '#c9cfd6' : '#56606b', b = dark ? '#a9c8e0' : '#5a8cb8';
+      const body = `<g fill='none' stroke='${c}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>
+        <path d='M54 40C70 30 106 30 118 46C126 58 124 78 116 84V102H104V88H76V102H64V84C56 80 52 70 52 60' fill='${c}' fill-opacity='.07'/>
+        <path d='M54 40C44 30 28 32 24 44C20 56 24 66 30 72C32 80 30 90 22 96C18 99 20 104 26 102C38 96 42 84 40 74C46 70 52 66 52 60' fill='${c}' fill-opacity='.07'/>
+        <path d='M56 42C68 40 76 52 72 64C70 72 60 74 54 68' fill='${c}' fill-opacity='.06'/>
+        <circle cx='37' cy='48' r='1.8' fill='${c}' stroke='none'/><path d='M36 66q6 4 12 1' stroke-width='1.6'/>
+        <path d='M120 56q9 8 4 18M65 102h-3M105 102h-3'/></g>`;
+      const acc = `<g fill='${b}' fill-opacity='.35' stroke='none'><path d='M30 40q-6 8 0 12q6-4 0-12z'/><path d='M46 26q-6 8 0 12q6-4 0-12z'/><path d='M62 34q-6 8 0 12q6-4 0-12z'/><path d='M50 4q-5 7 0 10q5-3 0-10z'/></g>`;
+      const k = Math.min(W * .22, 160) / 140;
+      return { layers: [{ img: svgURL(140 * k, 110 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 140 * k, h: 110 * k, pos: `right ${Math.round(m * .4)}px bottom ${Math.round(m * .3)}px` }, { img: svgURL(80, 56, acc), w: 80, h: 56, pos: `right ${Math.round(m * .4)}px top ${Math.round(m * .3)}px` }] };
+    } },
+    dragonfly: { n: '蜻蜓', draw(W, H, m, dark) {
+      const c = dark ? '#b7d3cf' : '#3f6c69', g = dark ? '#c9d6a6' : '#5f7a3a';
+      const wing = (cx, cy, ry, a) => `<ellipse cx='${cx}' cy='${cy}' rx='6.5' ry='${ry}' transform='rotate(${a} ${cx} ${cy})' fill='${c}' fill-opacity='.09'/><path d='M${cx} ${cy - ry * .85}L${cx} ${cy + ry * .85}' transform='rotate(${a} ${cx} ${cy})' stroke-width='.5'/>`;
+      const body = `<g transform='rotate(-22 60 45)' fill='none' stroke='${c}' stroke-width='1.1' stroke-linecap='round'>
+        ${wing(30, 22, 22, 18)}${wing(30, 68, 22, -18)}${wing(41, 24, 20, 38)}${wing(41, 66, 20, -38)}
+        <circle cx='17' cy='45' r='5' fill='${c}' fill-opacity='.25'/><ellipse cx='30' cy='45' rx='8' ry='4.5' fill='${c}' fill-opacity='.2'/>
+        <path d='M38 45H112' stroke-width='2.2'/><path d='M50 42.5v5M60 42.5v5M70 42.5v5M80 42.5v5M90 42.5v5M100 42.5v5' stroke-width='.6'/></g>`;
+      const reed = `<g fill='none' stroke='${g}' stroke-width='1.2' stroke-linecap='round'><path d='M20 110C22 80 18 50 26 20'/><path d='M40 110C40 84 44 60 40 36'/><path d='M58 110C56 90 62 74 70 58'/><path d='M8 110C14 96 6 86 0 80'/></g><g fill='${g}' fill-opacity='.35'><ellipse cx='26' cy='24' rx='3' ry='9'/><ellipse cx='40' cy='40' rx='3' ry='8'/></g>`;
+      const k = Math.min(W * .2, 140) / 120;
+      return { layers: [{ img: svgURL(120 * k, 90 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 120 * k, h: 90 * k, pos: `right ${Math.round(m * .35)}px top ${Math.round(m * .25)}px` }, { img: svgURL(76, 110, reed), w: 76, h: 110, pos: `left ${Math.round(m * .3)}px bottom 0` }] };
+    } },
+    butterfly: { n: '蝴蝶', draw(W, H, m, dark) {
+      const c = dark ? '#e0cfa8' : '#6b5232', o = dark ? '#f0b36a' : '#d98c3f', pk = dark ? '#eaa3b4' : '#c95a78';
+      const fly = (col) => `<g fill='none' stroke='${c}' stroke-width='1.1' stroke-linejoin='round' stroke-linecap='round'>
+        <path d='M53 40C30 10 8 22 14 40C18 52 40 50 53 46Z' fill='${col}' fill-opacity='.2'/><path d='M57 40C80 10 102 22 96 40C92 52 70 50 57 46Z' fill='${col}' fill-opacity='.2'/>
+        <path d='M53 48C36 52 24 70 34 78C44 84 52 66 54 52Z' fill='${col}' fill-opacity='.14'/><path d='M57 48C74 52 86 70 76 78C66 84 58 66 56 52Z' fill='${col}' fill-opacity='.14'/>
+        <ellipse cx='55' cy='46' rx='2.6' ry='15' fill='${c}' fill-opacity='.35'/><path d='M54 32C50 20 44 16 40 14M56 32C60 20 66 16 70 14'/>
+        <circle cx='40' cy='14' r='1.4' fill='${c}'/><circle cx='70' cy='14' r='1.4' fill='${c}'/>
+        <circle cx='28' cy='30' r='3' fill='${c}' fill-opacity='.35'/><circle cx='82' cy='30' r='3' fill='${c}' fill-opacity='.35'/><circle cx='38' cy='68' r='2' fill='${c}' fill-opacity='.35'/><circle cx='72' cy='68' r='2' fill='${c}' fill-opacity='.35'/></g>`;
+      const k = Math.min(W * .17, 120) / 110;
+      const sm = `<g transform='translate(66 0) scale(.5) rotate(18 55 45)'>${fly(pk)}</g><g fill='${pk}' fill-opacity='.22' stroke='${pk}' stroke-opacity='.5' stroke-width='.6'>${flower5(20, 70, 7, .3)}${flower5(44, 82, 5.5, 1)}</g><path d='M20 76V100M44 86V100' stroke='${c}' stroke-opacity='.4' fill='none'/>`;
+      return { layers: [{ img: svgURL(110 * k, 90 * k, `<g transform='scale(${r1(k * 100) / 100}) rotate(-12 55 45)'>${fly(o)}</g>`), w: 110 * k, h: 90 * k, pos: `right ${Math.round(m * .35)}px top ${Math.round(m * .25)}px` }, { img: svgURL(124, 100, sm), w: 124, h: 100, pos: `left ${Math.round(m * .3)}px bottom ${Math.round(m * .1)}px` }] };
+    } },
+
+    /* ---------- 城市地标（页底一条线描 + 右上角太阳飞鸟） ---------- */
+    opera: { n: '悉尼歌剧院', draw: (W, H, m, dark) => landmark(W, H, m, dark, 160, `
+        <path d='M18 86C22 60 38 44 58 40C52 56 50 72 52 86' fill='C' fill-opacity='.08'/><path d='M46 86C50 58 66 40 90 33C84 52 82 70 84 86' fill='C' fill-opacity='.08'/>
+        <path d='M78 86C82 60 96 46 116 41C112 58 110 72 112 86' fill='C' fill-opacity='.08'/><path d='M104 86C108 66 120 56 136 53C132 66 131 76 132 86' fill='C' fill-opacity='.08'/>
+        <path d='M30 86C34 66 44 54 56 46M62 86C66 64 76 50 88 40M94 86C98 68 106 56 114 48M118 86C120 72 126 64 134 58' stroke-width='.5'/>
+        <path d='M4 86H156M10 92H150'/>`) },
+    london: { n: '伦敦塔桥', draw: (W, H, m, dark) => landmark(W, H, m, dark, 176, `
+        <path d='M36 88V34H54V88M122 88V34H140V88' fill='C' fill-opacity='.08'/><path d='M34 34L45 14L56 34M120 34L131 14L142 34'/><path d='M45 14V8M131 14V8'/>
+        <path d='M36 34h-3v-6M54 34h3v-6M122 34h-3v-6M140 34h3v-6'/><path d='M42 50h6v10h-6zM128 50h6v10h-6z' stroke-width='.6'/>
+        <path d='M54 38H122M54 44H122' stroke-width='1.2'/><path d='M54 70H122M2 70H36M140 70H174'/>
+        <path d='M2 54C16 56 28 62 36 70M174 54C160 56 148 62 140 70M54 38C40 50 22 58 2 60M122 38C136 50 154 58 174 60' stroke-width='.8'/>
+        <path d='M54 88Q88 76 122 88'/>`) },
+    liberty: { n: '自由女神', draw: (W, H, m, dark) => landmark(W, H, m, dark, 84, `
+        <path d='M22 96H62M26 96V72H58V96M30 72V64H54V72' fill='C' fill-opacity='.06'/>
+        <path d='M33 64C32 54 30 44 32 36H50C52 44 52 54 51 64Z' fill='C' fill-opacity='.1'/><circle cx='41' cy='29' r='5'/>
+        <path d='M41 23V17M36 24L32 19M46 24L50 19M33 27L28 25M49 27L54 25'/>
+        <path d='M48 36L55 12' stroke-width='2'/><path d='M55 12C51 8 54 4 56 1C58 5 59 8 55 12Z' fill='C' fill-opacity='.35'/>
+        <path d='M33 40L27 48L31 54' /><path d='M25 46h8v10h-8z' stroke-width='.8'/>`) },
+    pearl: { n: '东方明珠', draw: (W, H, m, dark) => landmark(W, H, m, dark, 70, `
+        <path d='M35 70L18 96M35 70L52 96M35 74V96M24 86L46 86' />
+        <circle cx='35' cy='62' r='11' fill='C' fill-opacity='.12'/><path d='M33 51V37M37 51V37'/>
+        <circle cx='35' cy='30' r='8' fill='C' fill-opacity='.12'/><path d='M34 22V15M36 22V15'/><circle cx='35' cy='12' r='3.5' fill='C' fill-opacity='.2'/><path d='M35 8V-2'/>
+        <path d='M10 96H60'/>`) },
+    tokyo: { n: '东京塔', draw: (W, H, m, dark) => landmark(W, H, m, dark, 76, `
+        <path d='M6 96C20 70 30 40 35 12M70 96C56 70 46 40 41 12' fill='none'/><path d='M38 12V0'/>
+        <path d='M20 66H56V58H20Z' fill='O' fill-opacity='.25'/><path d='M30 32H46V27H30Z' fill='O' fill-opacity='.25'/>
+        <path d='M12 84L56 66M64 84L20 66M22 58L44 34M54 58L32 34M14 84H62' stroke-width='.6'/>
+        <path d='M2 96H74'/>`) },
 
     sea: {
       n: '大海', draw(W, H, m, dark) {

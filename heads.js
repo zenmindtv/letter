@@ -101,8 +101,8 @@
 
   /* ---------- 立体化：给每款字头加厚度、高光、投影；导轨加圆柱明暗和两端的旋钮 ---------- */
   const K = .62; // 导轨大小
-  const KH = K * 1.3 * 1.15; // 机头比导轨大
-  const GAP = 22;        // 机头离字面的空隙（px），打字杆伸过去打字
+  const KH = K * 1.3 * 1.15 * 1.2; // 机头比导轨大
+  const GAP = 28;        // 机头离字面的空隙（px），打字杆伸过去打字
   const IME_DROP = 62;   // 打拼音时，整条导轨往下让开，避开输入法候选框
   function pin3d(c) {
     const [c1, c2] = c && c.length ? c : ['#5d5a52', '#e4e0d4'];
@@ -155,8 +155,6 @@ ${pin}`;
 @keyframes lt-arm{0%{transform:translateY(${Math.round((GAP - 2) * .72)}px)}38%{transform:translateY(0)}100%{transform:translateY(${Math.round((GAP - 2) * .72)}px)}}
 #rail .knob.l{left:-${8 * K}px}#rail .knob.r{right:-${8 * K}px}
 #rail .rail-bar,#rail .knob,#rail .arm,#rail .rail-head{transition:transform .22s cubic-bezier(.3,.7,.3,1),left .09s cubic-bezier(.3,.7,.3,1)}
-#rail.ime .rail-bar,#rail.ime .knob,#rail.ime .rail-head{transform:translateY(${IME_DROP}px)}
-#rail.ime .arm{transform:translateY(${IME_DROP}px);opacity:0}
 #rail .rail-head{position:absolute;top:${Math.round((GAP - 14 * KH) * 10) / 10}px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
 #rail .rail-head.strike{animation:lt-strike .12s ease-out}
 #rail .spin{transition:transform .18s ease-out}
@@ -199,6 +197,6 @@ body.mdmode #rail{display:none!important}
     if (!H.rail) return `<svg viewBox='0 0 100 50' width='100' height='50'><path d='M20 30H80' stroke='#bbb' stroke-width='2' stroke-dasharray='4 4'/></svg>`;
     return `<svg viewBox='-10 -4 120 58' width='120' height='58'><svg x='-10' y='0' width='120' height='60' overflow='hidden'>${rail3d(H, 'p' + id)}</svg>${head3d(H, 'h' + id)}</svg>`;
   }
-  function ime(on) { el.classList.toggle('ime', !!on); }
+  function ime() { /* V2.3 起不再在打拼音时移动导轨 */ }
   window.LetterHeads = { HEADS, setStyle, place, strike, preview, el, ime };
 })();
