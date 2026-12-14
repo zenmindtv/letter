@@ -1,4 +1,4 @@
-/* 写信 · Letter —— 打字机导轨与字头（参照 Letterfield 的导轨，按艺术家风格画） */
+/* 写信 · Letter —— 打字机导轨与字头（按艺术家与世界各地风格画） */
 'use strict';
 (function () {
   // 字头画布 100×50：撞针尖在 (50,0)，导轨中线在 y=30
@@ -6,12 +6,10 @@
   const tube = (id, a, b, c) => `<defs><linearGradient id='${id}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='.35' stop-color='${b}'/><stop offset='1' stop-color='${c}'/></linearGradient></defs>`;
 
   const HEADS = {
-    none: { n: '不显示' },
-
-    classic: {
-      n: '经典', artist: 'Letterfield 式',
-      rail: `${tube('rc', '#2c3127', '#8c937e', '#1f231b')}<rect y='23' width='100%' height='14' fill='url(#rc)'/><rect y='25' width='100%' height='1.2' fill='#c8cdb8' opacity='.5'/>`,
-      pin: [], head: `<defs><linearGradient id='hc' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f6eed8'/><stop offset='.55' stop-color='#d6c69c'/><stop offset='1' stop-color='#a8976b'/></linearGradient></defs><rect x='14' y='16' width='72' height='28' rx='14' fill='url(#hc)' stroke='#8d7d55' stroke-width='1'/><rect x='18' y='18' width='64' height='6' rx='3' fill='#fff' opacity='.35'/><g fill='#6e6046'><rect x='28' y='29' width='1.6' height='5' rx='.8'/><rect x='32' y='29' width='1.6' height='5' rx='.8'/><rect x='36' y='29' width='1.6' height='5' rx='.8'/><circle cx='68' cy='31.5' r='2'/></g><rect x='45' y='28' width='10' height='7' rx='3.5' fill='#3d3a33'/>`,
+    stone: {
+      n: '石器时代', artist: '树枝当导轨，绑一块打制石',
+      rail: `<defs><linearGradient id='sgr' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3b2a1a'/><stop offset='.3' stop-color='#8a6a45'/><stop offset='1' stop-color='#2e2114'/></linearGradient><pattern id='sgp' width='90' height='14' patternUnits='userSpaceOnUse' y='23'><path d='M0 5c10 1 20-1 30 0s22 2 34 0s18 1 26 0M0 10c14-1 26 1 40 0s28-1 50 1' stroke='#2a1d10' stroke-width='.7' fill='none' opacity='.7'/><ellipse cx='22' cy='7' rx='3' ry='2' fill='#2a1d10' opacity='.6'/><ellipse cx='22' cy='7' rx='1.4' ry='.9' fill='#a6845a'/><path d='M62 -1l2 16M65.5 -1l2 16M69 -1l2 16' stroke='#c9b48a' stroke-width='1.8'/><path d='M62 -1l2 16M65.5 -1l2 16M69 -1l2 16' stroke='#6f5a3a' stroke-width='.5'/></pattern></defs><rect y='23' width='100%' height='14' rx='7' fill='url(#sgr)'/><rect y='23' width='100%' height='14' fill='url(#sgp)'/>`,
+      pin: ['#4a3420', '#b59a74'], head: `<defs><linearGradient id='stg' x1='0' y1='0' x2='.3' y2='1'><stop offset='0' stop-color='#aaa290'/><stop offset='.5' stop-color='#7d7465'/><stop offset='1' stop-color='#4f483d'/></linearGradient></defs><path d='M15 31L19 21L30 15L47 12.5L63 15L77 18L86 26L84 37L74 44L55 46.5L34 45L21 40Z' fill='url(#stg)' stroke='#3e382f' stroke-width='1.4' stroke-linejoin='round'/><path d='M30 15L34 26L47 12.5Z' fill='#cbc2ad' opacity='.5'/><path d='M55 28L63 15L77 18Z' fill='#c2b9a4' opacity='.4'/><path d='M21 40L34 26L34 45Z' fill='#3e382f' opacity='.25'/><g fill='none' stroke='#3e382f' stroke-width='.6' opacity='.6'><path d='M30 15L34 26L47 12.5M34 26L21 40M34 26L55 28L63 15M55 28L77 18M55 28L74 44M47 12.5L55 28M86 26L74 44'/></g><g stroke='#6e4524' stroke-width='3.2' stroke-linecap='round' fill='none'><path d='M41.5 13.5L39.5 46M58.5 13.5L60.5 46.5'/></g><g stroke='#b07c46' stroke-width='1' fill='none' opacity='.75'><path d='M40 18l3 1.6M39.8 24l3 1.6M39.6 30l3 1.6M39.4 36l3 1.6M39.2 42l3 1.6M57.5 18l3 1.6M57.8 24l3 1.6M58.1 30l3 1.6M58.4 36l3 1.6M58.7 42l3 1.6'/></g><g fill='#a8432a' opacity='.85'><circle cx='26' cy='29' r='1.7'/><circle cx='29.5' cy='34.5' r='1.3'/><circle cx='24' cy='35' r='1'/></g><path d='M70 25l4 7M73.5 24l3.5 7M77 25l2.5 5' stroke='#a8432a' stroke-width='1.4' stroke-linecap='round' opacity='.8'/>`,
     },
 
     vangogh: {
@@ -29,7 +27,34 @@
     caravaggio: {
       n: '卡拉瓦乔', artist: '明暗对照，暗里一道金光',
       rail: `<defs><linearGradient id='cvg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0b0908'/><stop offset='.22' stop-color='#d8a94e'/><stop offset='.34' stop-color='#5a3d18'/><stop offset='1' stop-color='#050404'/></linearGradient><linearGradient id='cvx' x1='0' x2='1'><stop offset='0' stop-color='#000' stop-opacity='.85'/><stop offset='.45' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#000' stop-opacity='.7'/></linearGradient></defs><rect y='23' width='100%' height='14' fill='url(#cvg)'/><rect y='23' width='100%' height='14' fill='url(#cvx)'/>`,
-      pin: ['#3a2a12', '#e8c06a'], head: `<defs><radialGradient id='cvh' cx='.3' cy='.25' r='.9'><stop offset='0' stop-color='#d0533e'/><stop offset='.35' stop-color='#7a1712'/><stop offset='1' stop-color='#1a0403'/></radialGradient></defs><rect x='12' y='15' width='76' height='30' rx='9' fill='url(#cvh)' stroke='#c9993f' stroke-width='1.6'/><rect x='15' y='18' width='70' height='24' rx='7' fill='none' stroke='#8a6524' stroke-width='.6'/><path d='M20 19c10-2 22-2 30 0' stroke='#ffe6b0' stroke-width='1.6' stroke-linecap='round' opacity='.75' fill='none'/><circle cx='50' cy='31' r='4.2' fill='#c9993f'/><circle cx='49' cy='30' r='1.4' fill='#fff2cf'/>`,
+      pin: ['#3a2a12', '#e8c06a'], head: `<defs><radialGradient id='cvh' cx='.3' cy='.25' r='.9'><stop offset='0' stop-color='#d0533e'/><stop offset='.35' stop-color='#7a1712'/><stop offset='1' stop-color='#1a0403'/></radialGradient></defs><rect x='12' y='15' width='76' height='30' rx='9' fill='url(#cvh)' stroke='#c9993f' stroke-width='1.6'/><rect x='15' y='18' width='70' height='24' rx='7' fill='none' stroke='#8a6524' stroke-width='.6'/><path d='M20 19c10-2 22-2 30 0' stroke='#ffe6b0' stroke-width='1.6' stroke-linecap='round' opacity='.75' fill='none'/><circle cx='50' cy='31' r='4.2' fill='#c9993f'/><circle cx='49' cy='30' r='1.4' fill='#fff2cf'/><rect x='32' y='15.6' width='36' height='3.4' rx='1.7' fill='url(#cvl)'/><defs><radialGradient id='cvl'><stop offset='0' stop-color='#fff7dc'/><stop offset='.6' stop-color='#f2c86a'/><stop offset='1' stop-color='#a8741f'/></radialGradient></defs>`,
+      light: { c: '255,196,104', a: .34, s: '14,8,3', sa: .17, e: 3 },
+    },
+
+    /* ---------- 用光大师：字头上开一盏灯，约 120° 照着正在写的地方 ---------- */
+    rembrandt: {
+      n: '伦勃朗', artist: '褐暗里的一盏暖灯',
+      rail: `<defs><linearGradient id='rbg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#140d07'/><stop offset='.25' stop-color='#9a6a2a'/><stop offset='.4' stop-color='#3d2711'/><stop offset='1' stop-color='#0c0804'/></linearGradient><pattern id='rbp' width='38' height='14' patternUnits='userSpaceOnUse' y='23'><g fill='#e0b25a' opacity='.55'><ellipse cx='6' cy='4.5' rx='2.4' ry='.8'/><ellipse cx='22' cy='5.5' rx='1.6' ry='.6'/><ellipse cx='31' cy='4' rx='1' ry='.5'/></g></pattern></defs><rect y='23' width='100%' height='14' fill='url(#rbg)'/><rect y='23' width='100%' height='14' fill='url(#rbp)'/>`,
+      pin: ['#3a2410', '#e0b25a'], head: `<defs><radialGradient id='rbh' cx='.5' cy='.12' r='.95'><stop offset='0' stop-color='#b07a32'/><stop offset='.35' stop-color='#4a2c12'/><stop offset='1' stop-color='#120a04'/></radialGradient><radialGradient id='rbl'><stop offset='0' stop-color='#fff6d6'/><stop offset='.6' stop-color='#f3c766'/><stop offset='1' stop-color='#b07a2a'/></radialGradient></defs><rect x='13' y='16' width='74' height='29' rx='11' fill='url(#rbh)' stroke='#c79a45' stroke-width='1.4'/><rect x='31' y='15.4' width='38' height='3.8' rx='1.9' fill='url(#rbl)'/><ellipse cx='68' cy='33' rx='8' ry='8.6' fill='#1a1008' stroke='#a37a35' stroke-width='.9'/><ellipse cx='69' cy='35' rx='3.7' ry='4.6' fill='#d9a865'/><path d='M66.6 34.4c.8-.5 1.6-.5 2.2 0M70.2 34.2c.7-.4 1.3-.4 1.8 0' stroke='#5a3415' stroke-width='.6' fill='none'/><path d='M61.5 31.8c2-4.6 11-5.6 14-1.2c-4 1.4-9.5 2.2-14 1.2z' fill='#0d0804'/><path d='M19 36.5c2-3 3-3 3 0s1 2 3 0s2-2 3 0s2 1 4-1M34 35.5l1 2' stroke='#c79a45' stroke-width='.8' fill='none' stroke-linecap='round'/>`,
+      light: { c: '255,200,118', a: .34, s: '22,13,5', sa: .14, e: 9 },
+    },
+    davinci: {
+      n: '达芬奇', artist: '蒙娜丽莎的微笑与烟雾般的柔光',
+      rail: `<defs><linearGradient id='dvg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ecdcb6'/><stop offset='1' stop-color='#c8ad7e'/></linearGradient><pattern id='dvp' width='64' height='14' patternUnits='userSpaceOnUse' y='23'><circle cx='14' cy='7' r='5' fill='none' stroke='#7a5530' stroke-width='.6'/><rect x='9.5' y='2.5' width='9' height='9' fill='none' stroke='#7a5530' stroke-width='.5'/><path d='M9 7h10M14 2v10' stroke='#7a5530' stroke-width='.4'/><path d='M30 5c3 0 4 1 6 0s3-1 5 0M30 9c2 0 5 1 7 0s4-1 6 0' stroke='#6b4a28' stroke-width='.6' fill='none'/><circle cx='54' cy='7' r='3.2' fill='none' stroke='#7a5530' stroke-width='.6'/><path d='M54 3.8v-1.2M54 11.4v-1.2M50.8 7h-1.2M58.4 7h-1.2M51.7 4.7l-.8-.8M56.3 9.3l.8.8M56.3 4.7l.8-.8M51.7 9.3l-.8.8' stroke='#7a5530' stroke-width='.6'/></pattern></defs><rect y='23' width='100%' height='14' fill='url(#dvg)'/><rect y='23' width='100%' height='14' fill='url(#dvp)'/>`,
+      pin: ['#5a3c16', '#e2c48a'], head: `<defs><radialGradient id='dvh' cx='.5' cy='.45' r='.65'><stop offset='0' stop-color='#77825a'/><stop offset='.7' stop-color='#3b4129'/><stop offset='1' stop-color='#1f2214'/></radialGradient><linearGradient id='dvf' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#d9ae60'/><stop offset='1' stop-color='#7d5622'/></linearGradient><radialGradient id='dvs' cx='.45' cy='.35' r='.7'><stop offset='0' stop-color='#f3d39e'/><stop offset='1' stop-color='#b88a4e'/></radialGradient></defs><rect x='14' y='14' width='72' height='32' rx='5' fill='url(#dvf)' stroke='#5a3c16' stroke-width='1'/><rect x='18' y='17' width='64' height='26' rx='3' fill='url(#dvh)'/><path d='M18 29c6-2 10 1 15-1M67 27c5 1 9-1 15 1' stroke='#9fb5ad' stroke-width='1' fill='none' opacity='.8'/><path d='M20 35c4-1 7 1 11 0M70 33c4 2 7 0 10 1' stroke='#a8956a' stroke-width='.8' fill='none'/><path d='M40.5 43C39.5 31 42 21.5 50 19.5C58 21.5 60.5 31 59.5 43Z' fill='#1e150c'/><path d='M37.5 43C39.5 37.5 44.5 35.2 50 35.6C55.5 35.2 60.5 37.5 62.5 43Z' fill='#2b2a1a'/><path d='M45.4 36.2q4.6 3.6 9.2 0q-1.2-1.4-4.6-1.4t-4.6 1.4z' fill='#d9b07a'/><ellipse cx='50' cy='28.4' rx='5.3' ry='6.7' fill='url(#dvs)'/><path d='M47 27.1h1.8M51.2 27.1h1.8' stroke='#4a2e18' stroke-width='.7' stroke-linecap='round'/><path d='M50 27.6l-.4 2.6h.9' stroke='#a8743f' stroke-width='.4' fill='none'/><path d='M47.7 32.1q2.3 1.1 4.6 0' stroke='#7a4a2a' stroke-width='.6' fill='none' stroke-linecap='round'/><path d='M43.5 22q6.5-4 13 0' stroke='#3a3020' stroke-width='.5' fill='none' opacity='.6'/><path d='M43 41.6c3.4-1.4 7.4-1.4 12.4-.4' stroke='#e2bf8a' stroke-width='1.7' stroke-linecap='round'/>`,
+      light: { c: '246,204,140', a: .32, s: '40,34,20', sa: .11, e: 22 },
+    },
+    vermeer: {
+      n: '维米尔', artist: '窗边的日光、群青头巾与珍珠',
+      rail: `<defs><pattern id='vmp' width='14' height='14' patternUnits='userSpaceOnUse' y='23'><rect width='14' height='14' fill='#ece6d6'/><path d='M7 0L14 7L7 14L0 7Z' fill='#2a2620'/></pattern></defs><rect y='23' width='100%' height='14' fill='url(#vmp)'/><rect y='23' width='100%' height='2' fill='#24408e'/><rect y='35' width='100%' height='2' fill='#e0b53e'/>`,
+      pin: ['#24408e', '#e9e3d0'], head: `<defs><radialGradient id='vmh' cx='.25' cy='.25' r='.95'><stop offset='0' stop-color='#45443c'/><stop offset='1' stop-color='#0f0f0d'/></radialGradient><radialGradient id='vmr' cx='.35' cy='.3' r='.7'><stop offset='0' stop-color='#ffffff'/><stop offset='.35' stop-color='#d9dbe0'/><stop offset='1' stop-color='#6e727c'/></radialGradient></defs><rect x='12' y='15' width='76' height='30' rx='13' fill='url(#vmh)' stroke='#c9a54a' stroke-width='1'/><path d='M12 27Q12 15 25 15H75Q88 15 88 27Z' fill='#2b4ea8'/><path d='M28 18q22-5 44 0' stroke='#8fa9ea' stroke-width='1.3' fill='none' opacity='.7'/><path d='M12.5 27H87.5' stroke='#e2b84a' stroke-width='3'/><path d='M72 28q4.5 8 2 16' stroke='#d9a83a' stroke-width='3.2' fill='none' stroke-linecap='round'/><circle cx='42' cy='36' r='4.4' fill='url(#vmr)'/><circle cx='40.6' cy='34.5' r='1.1' fill='#fff'/><path d='M17 21l6-3.5' stroke='#fff' stroke-width='1' opacity='.55' stroke-linecap='round'/>`,
+      light: { c: '255,238,196', a: .38, s: '34,44,72', sa: .11, e: 14 },
+    },
+    latour: {
+      n: '拉图尔', artist: '一支蜡烛照亮的静夜',
+      rail: `<defs><linearGradient id='ltg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a0805'/><stop offset='.3' stop-color='#8a2c12'/><stop offset='.45' stop-color='#3a1006'/><stop offset='1' stop-color='#0a0302'/></linearGradient><linearGradient id='ltx' x1='0' x2='1'><stop offset='0' stop-color='#000' stop-opacity='.7'/><stop offset='.5' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#000' stop-opacity='.7'/></linearGradient></defs><rect y='23' width='100%' height='14' fill='url(#ltg)'/><rect y='23' width='100%' height='14' fill='url(#ltx)'/>`,
+      pin: ['#3a1006', '#e88a3a'], head: `<defs><radialGradient id='lth' cx='.3' cy='.15' r='.95'><stop offset='0' stop-color='#b84a1c'/><stop offset='.4' stop-color='#4a1709'/><stop offset='1' stop-color='#0c0403'/></radialGradient><radialGradient id='ltf' cx='.5' cy='.7' r='.6'><stop offset='0' stop-color='#fffbe0'/><stop offset='.4' stop-color='#ffd25a'/><stop offset='1' stop-color='#e2561c'/></radialGradient></defs><rect x='13' y='17' width='74' height='28' rx='12' fill='url(#lth)' stroke='#7a2a10' stroke-width='1.2'/><path d='M20 24q8-6 22 0' stroke='#e88a3a' stroke-width='1.2' fill='none' opacity='.55'/><rect x='60' y='22' width='19' height='18' rx='1.5' fill='#1a0a06' stroke='#c08a3a' stroke-width='1'/><ellipse cx='69.5' cy='31' rx='1.5' ry='3' fill='#ffcf6a' opacity='.8'/><ellipse cx='36' cy='18.6' rx='6.5' ry='1.7' fill='#6b4a22'/><rect x='33.5' y='8.5' width='5' height='10' rx='1' fill='#efe3c4' stroke='#b9a67a' stroke-width='.5'/><path d='M36 8.5V6.6' stroke='#222' stroke-width='.6'/><circle cx='36' cy='3' r='6' fill='#ffcf6a' opacity='.2'/><path class='flame' d='M36 7C33.6 4.6 34.6 1 36 -2C37.4 1 38.4 4.6 36 7Z' fill='url(#ltf)'/>`,
+      light: { c: '255,170,84', a: .34, s: '22,6,2', sa: .15, e: 8, ox: -14, flick: true },
     },
 
     duchamp: {
@@ -97,6 +122,7 @@
       rail: `<defs><pattern id='sxp' width='60' height='14' patternUnits='userSpaceOnUse' y='23'><rect width='60' height='14' fill='#0b0f1a'/><g fill='#fff'><circle cx='5' cy='3' r='.6'/><circle cx='17' cy='10' r='.5'/><circle cx='29' cy='5' r='.8'/><circle cx='41' cy='11' r='.5'/><circle cx='53' cy='4' r='.6'/></g><circle cx='35' cy='8' r='.4' fill='#9ec5ff'/></pattern><linearGradient id='sxs' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f1f3f5'/><stop offset='.35' stop-color='#b9bfc6'/><stop offset='.6' stop-color='#e6e9ec'/><stop offset='1' stop-color='#7c848d'/></linearGradient></defs><rect y='23' width='100%' height='14' fill='url(#sxp)'/><rect y='23' width='100%' height='1.4' fill='#9aa2ab'/><rect y='35.6' width='100%' height='1.4' fill='#9aa2ab'/>`,
       pin: ['#5b6168', '#eef1f4'], head: `<defs><linearGradient id='sxh' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f6f8fa'/><stop offset='.3' stop-color='#c3c9cf'/><stop offset='.55' stop-color='#eef1f3'/><stop offset='1' stop-color='#79818a'/></linearGradient></defs><path d='M12 36l-5 4c3 1 6 1 8-1zM12 24l-5-4c3-1 6-1 8 1z' fill='#ff9a2e'/><path d='M8 30c-3 0-5 0-7 0' stroke='#ffcf6b' stroke-width='3' stroke-linecap='round'/><path d='M14 21H70Q88 21 92 30Q88 39 70 39H14Z' fill='url(#sxh)' stroke='#5b6168' stroke-width='1'/><path d='M14 21h-3v18h3' fill='#6f777f'/><path d='M22 21l-6-6h8l5 6zM22 39l-6 6h8l5-6z' fill='#aeb5bc' stroke='#5b6168' stroke-width='.8'/><path d='M74 21l4-5h5l-2 6zM74 39l4 5h5l-2-6z' fill='#aeb5bc' stroke='#5b6168' stroke-width='.8'/><path d='M30 21v18M46 21v18M60 21v18' stroke='#9aa2ab' stroke-width='.5'/><path d='M80 26q6 4 0 8' fill='#1b1f26'/><circle cx='40' cy='27' r='1.2' fill='#1b1f26'/>`,
     },
+    none: { n: '不显示' },
   };
 
   /* ---------- 立体化：给每款字头加厚度、高光、投影；导轨加圆柱明暗和两端的旋钮 ---------- */
@@ -140,8 +166,10 @@ ${pin}`;
 
   const el = document.createElement('div');
   el.id = 'rail';
-  el.innerHTML = `<svg class='rail-bar' height='${60 * K}'><g transform='scale(${K})'></g></svg>${KNOB('l')}${KNOB('r')}<div class='arm'><svg class='arm-in' width='12' height='${GAP + 8}' viewBox='0 0 12 ${GAP + 8}'></svg></div><svg class='rail-head' width='${100 * KH}' height='${54 * KH}' viewBox='0 0 100 54'></svg>`;
+  const LR = 360, LOY = Math.round(GAP - 14 * KH + 16 * KH); // 灯光半径；灯在机头顶面的位置
+  el.innerHTML = `<div class='lightclip'><div class='shade'></div><div class='beam'></div></div><svg class='rail-bar' height='${60 * K}'><g transform='scale(${K})'></g></svg>${KNOB('l')}${KNOB('r')}<div class='arm'><svg class='arm-in' width='12' height='${GAP + 8}' viewBox='0 0 12 ${GAP + 8}'></svg></div><svg class='rail-head' width='${100 * KH}' height='${54 * KH}' viewBox='0 0 100 54'></svg>`;
   document.body.appendChild(el);
+  const beam = el.querySelector('.beam'), shade = el.querySelector('.shade');
   const bar = el.querySelector('.rail-bar'), barG = bar.querySelector('g'), head = el.querySelector('.rail-head'), arm = el.querySelector('.arm'), armIn = el.querySelector('.arm-in');
   const css = document.createElement('style');
   css.textContent = `
@@ -160,13 +188,26 @@ ${pin}`;
 #rail .spin{transition:transform .18s ease-out}
 @keyframes lt-strike{0%{transform:translateY(0)}35%{transform:translateY(-2.5px)}100%{transform:translateY(0)}}
 body.mdmode #rail{display:none!important}
+#rail .lightclip{position:absolute;left:0;right:0;top:${-LR}px;height:${LR + LOY}px;overflow:hidden;display:none}
+#rail.lit .lightclip{display:block}
+#rail .beam,#rail .shade{position:absolute;bottom:0;width:${LR * 4}px;height:${LR + LOY}px;transition:left .09s cubic-bezier(.3,.7,.3,1)}
+#rail .beam{opacity:.9;background:radial-gradient(circle ${LR}px at 50% 100%,rgba(var(--lc),var(--la)) 0,rgba(var(--lc),calc(var(--la)*.6)) 35%,rgba(var(--lc),0) 100%);-webkit-mask-image:conic-gradient(from calc(-60deg - var(--le)) at 50% 100%,transparent 0deg,#000 calc(var(--le)*2),#000 120deg,transparent calc(120deg + var(--le)*2));mask-image:conic-gradient(from calc(-60deg - var(--le)) at 50% 100%,transparent 0deg,#000 calc(var(--le)*2),#000 120deg,transparent calc(120deg + var(--le)*2))}
+#rail .shade{background:radial-gradient(circle ${LR * 1.15}px at 50% 100%,rgba(var(--ls),var(--lsa)) 0,rgba(var(--ls),var(--lsa)) 50%,rgba(var(--ls),0) 100%);-webkit-mask-image:conic-gradient(from calc(-60deg - var(--le)) at 50% 100%,#000 0deg,transparent calc(var(--le)*2),transparent 120deg,#000 calc(120deg + var(--le)*2));mask-image:conic-gradient(from calc(-60deg - var(--le)) at 50% 100%,#000 0deg,transparent calc(var(--le)*2),transparent 120deg,#000 calc(120deg + var(--le)*2))}
+#rail.pulse .beam{animation:lt-pulse .16s ease-out}
+@keyframes lt-pulse{0%{opacity:.9}40%{opacity:1}100%{opacity:.9}}
+#rail.flick .beam{animation:lt-flick 2.6s ease-in-out infinite}
+@keyframes lt-flick{0%,100%{opacity:.9}18%{opacity:.78}31%{opacity:.95}52%{opacity:.82}70%{opacity:1}86%{opacity:.86}}
+#rail .flame,#heads .flame{transform-box:fill-box;transform-origin:50% 100%;animation:lt-flame 1.4s ease-in-out infinite}
+@keyframes lt-flame{0%,100%{transform:scale(1,1)}30%{transform:scale(.9,1.08) skewX(-3deg)}60%{transform:scale(1.06,.94) skewX(2deg)}}
 `;
   document.head.appendChild(css);
 
-  let cur = 'classic', spin = 0;
+  let cur = 'stone', spin = 0;
   function setStyle(id) {
-    cur = HEADS[id] ? id : 'classic';
-    const H = HEADS[cur];
+    cur = HEADS[id] ? id : 'stone';
+    const H = HEADS[cur], LT = H.light;
+    el.classList.toggle('lit', !!LT); el.classList.toggle('flick', !!(LT && LT.flick));
+    if (LT) [['--lc', LT.c], ['--la', LT.a], ['--ls', LT.s], ['--lsa', LT.sa], ['--le', LT.e + 'deg']].forEach(([k, v]) => el.style.setProperty(k, v));
     if (!H.rail) { el.classList.remove('show'); barG.innerHTML = ''; head.innerHTML = ''; return; }
     barG.innerHTML = rail3d(H, 'R');
     head.innerHTML = head3d(H, 'H', true);
@@ -185,17 +226,21 @@ body.mdmode #rail{display:none!important}
     bar.setAttribute('width', width);
     head.style.left = Math.round(x - left - 50 * KH) + 'px';
     arm.style.left = Math.round(x - left - 6) + 'px';
+    if (HEADS[cur].light) { const lx = Math.round(x - left + (HEADS[cur].light.ox || 0) * KH - LR * 2) + 'px'; beam.style.left = lx; shade.style.left = lx; }
   }
   function strike() {
     if (!HEADS[cur].rail) return;
     head.classList.remove('strike'); arm.classList.remove('hit'); void head.getBoundingClientRect(); head.classList.add('strike'); arm.classList.add('hit');
+    if (HEADS[cur].light && !HEADS[cur].light.flick) { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
     spin += 24;
     head.querySelectorAll('.spin').forEach(g => { g.style.transform = `rotate(${spin}deg)`; });
   }
   function preview(id) {
     const H = HEADS[id];
     if (!H.rail) return `<svg viewBox='0 0 100 50' width='100' height='50'><path d='M20 30H80' stroke='#bbb' stroke-width='2' stroke-dasharray='4 4'/></svg>`;
-    return `<svg viewBox='-10 -4 120 58' width='120' height='58'><svg x='-10' y='0' width='120' height='60' overflow='hidden'>${rail3d(H, 'p' + id)}</svg>${head3d(H, 'h' + id)}</svg>`;
+    const L = H.light, ox = 50 + ((L && L.ox) || 0);
+    const cone = L ? `<defs><radialGradient id='lg${id}' cx='${ox}' cy='16' r='26' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='rgb(${L.c})' stop-opacity='.95'/><stop offset='1' stop-color='rgb(${L.c})' stop-opacity='0'/></radialGradient></defs><path d='M${ox} 16L${ox - 30} -4H${ox + 30}Z' fill='url(#lg${id})'/>` : '';
+    return `<svg viewBox='-10 -4 120 58' width='120' height='58'><svg x='-10' y='0' width='120' height='60' overflow='hidden'>${rail3d(H, 'p' + id)}</svg>${cone}${head3d(H, 'h' + id)}</svg>`;
   }
   function ime() { /* V2.3 起不再在打拼音时移动导轨 */ }
   window.LetterHeads = { HEADS, setStyle, place, strike, preview, el, ime };

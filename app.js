@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.3';
+const VERSION = 'V2.4';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -163,7 +163,7 @@ const store = {
 let docs = store.get(KEY_DOCS, []);
 let cur = null;
 let mode = 'write';
-const ui = Object.assign({ panel: innerWidth > 860, drawer: innerWidth > 1100, tw: true, head: 'classic', sound: 'vintage', vol: .7, v2: false }, store.get(KEY_UI, {}));
+const ui = Object.assign({ panel: innerWidth > 860, drawer: innerWidth > 1100, tw: true, head: 'stone', sound: 'vintage', vol: .7, v2: false }, store.get(KEY_UI, {}));
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function newDoc(md = '', settings) {
@@ -1453,6 +1453,7 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
     if (ui.sound === 'pen') ui.sound = 'vintage';
     ui.v6 = true;
   }
+  if (ui.head === 'classic') ui.head = 'stone';
   if (!ui.v5) { docs.forEach(d => { if (d.s && d.s.para === 'indent') d.s.para = 'gap'; }); ui.v5 = true; }
   buildPanel();
   setHL(ui.hl || 'yellow');
