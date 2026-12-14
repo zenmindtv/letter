@@ -60,15 +60,16 @@
 
   /* ---------- 立体化：给每款字头加厚度、高光、投影；导轨加圆柱明暗和两端的旋钮 ---------- */
   const K = .62; // 导轨大小
-  const KH = K * 1.3; // 机头比导轨大 30%
+  const KH = K * 1.3 * 1.15; // 机头比导轨大
+  const GAP = 16;        // 机头离字面的空隙（px），打字杆伸过去打字
   function pin3d(c) {
     const [c1, c2] = c && c.length ? c : ['#5d5a52', '#e4e0d4'];
     return `<defs><linearGradient id='pn' x1='0' x2='1'><stop offset='0' stop-color='${c1}'/><stop offset='.4' stop-color='${c2}'/><stop offset='.55' stop-color='#fff'/><stop offset='1' stop-color='${c1}'/></linearGradient><linearGradient id='sl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${c2}'/><stop offset='1' stop-color='${c1}'/></linearGradient></defs>`
       + `<rect x='48.3' y='3' width='3.4' height='16' rx='1.2' fill='url(#pn)'/><rect x='44.5' y='0' width='11' height='4.2' rx='1.4' fill='url(#sl)' stroke='${c1}' stroke-width='.5'/><rect x='45.5' y='.6' width='9' height='1' rx='.5' fill='#fff' opacity='.55'/>`;
   }
-  function head3d(H, uid) {
+  function head3d(H, uid, noPin) {
     const body = H.head.replace(/id='([a-zA-Z]+)'/g, `id='$1${uid}'`).replace(/url\(#([a-zA-Z]+)\)/g, `url(#$1${uid})`);
-    const pin = H.pin === null ? '' : pin3d(H.pin).replace(/id='([a-zA-Z]+)'/g, `id='$1${uid}'`).replace(/url\(#([a-zA-Z]+)\)/g, `url(#$1${uid})`);
+    const pin = (H.pin === null || noPin) ? '' : pin3d(H.pin).replace(/id='([a-zA-Z]+)'/g, `id='$1${uid}'`).replace(/url\(#([a-zA-Z]+)\)/g, `url(#$1${uid})`);
     const u = s => s + uid;
     return `<defs>
 <filter id='${u('dk')}' x='-10%' y='-10%' width='120%' height='130%'><feComponentTransfer><feFuncR type='linear' slope='.42'/><feFuncG type='linear' slope='.42'/><feFuncB type='linear' slope='.42'/></feComponentTransfer></filter>
@@ -97,18 +98,21 @@ ${pin}`;
 
   const el = document.createElement('div');
   el.id = 'rail';
-  el.innerHTML = `<svg class='rail-bar' height='${60 * K}'><g transform='scale(${K})'></g></svg>${KNOB('l')}${KNOB('r')}<svg class='rail-head' width='${100 * KH}' height='${54 * KH}' viewBox='0 0 100 54'></svg>`;
+  el.innerHTML = `<svg class='rail-bar' height='${60 * K}'><g transform='scale(${K})'></g></svg>${KNOB('l')}${KNOB('r')}<div class='arm'><svg class='arm-in' width='12' height='${GAP + 8}' viewBox='0 0 12 ${GAP + 8}'></svg></div><svg class='rail-head' width='${100 * KH}' height='${54 * KH}' viewBox='0 0 100 54'></svg>`;
   document.body.appendChild(el);
-  const bar = el.querySelector('.rail-bar'), barG = bar.querySelector('g'), head = el.querySelector('.rail-head');
+  const bar = el.querySelector('.rail-bar'), barG = bar.querySelector('g'), head = el.querySelector('.rail-head'), arm = el.querySelector('.arm'), armIn = el.querySelector('.arm-in');
   const css = document.createElement('style');
   css.textContent = `
-#rail{position:fixed;left:0;top:0;height:${60 * K}px;pointer-events:none;z-index:4;display:none}
+#rail{position:fixed;left:0;top:0;height:${GAP + 60 * KH}px;pointer-events:none;z-index:4;display:none}
 #rail.show{display:block}
-#rail{transition:opacity .25s}#rail.ghost{opacity:.18}
-#rail .rail-bar{position:absolute;left:0;top:0;overflow:hidden}
-#rail .knob{position:absolute;top:${10 * K}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+#rail .rail-bar{position:absolute;left:0;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K) * 10) / 10}px;overflow:hidden}
+#rail .knob{position:absolute;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K + 10 * K) * 10) / 10}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+#rail .arm{position:absolute;top:-4px;width:12px;height:${GAP + 8}px;overflow:hidden;transition:left .09s cubic-bezier(.3,.7,.3,1)}
+#rail .arm-in{display:block;transform:translateY(${Math.round((GAP - 2) * .72)}px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+#rail .arm.hit .arm-in{animation:lt-arm .13s cubic-bezier(.2,.8,.3,1)}
+@keyframes lt-arm{0%{transform:translateY(${Math.round((GAP - 2) * .72)}px)}38%{transform:translateY(0)}100%{transform:translateY(${Math.round((GAP - 2) * .72)}px)}}
 #rail .knob.l{left:-${8 * K}px}#rail .knob.r{right:-${8 * K}px}
-#rail .rail-head{position:absolute;top:${Math.round((30 * K - 30 * KH) * 10) / 10}px;transition:left .09s cubic-bezier(.3,.7,.3,1);overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
+#rail .rail-head{position:absolute;top:${Math.round((GAP - 14 * KH) * 10) / 10}px;transition:left .09s cubic-bezier(.3,.7,.3,1);overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
 #rail .rail-head.strike{animation:lt-strike .12s ease-out}
 #rail .spin{transition:transform .18s ease-out}
 @keyframes lt-strike{0%{transform:translateY(0)}35%{transform:translateY(-2.5px)}100%{transform:translateY(0)}}
@@ -122,20 +126,26 @@ body.mdmode #rail{display:none!important}
     const H = HEADS[cur];
     if (!H.rail) { el.classList.remove('show'); barG.innerHTML = ''; head.innerHTML = ''; return; }
     barG.innerHTML = rail3d(H, 'R');
-    head.innerHTML = head3d(H, 'H');
+    head.innerHTML = head3d(H, 'H', true);
+    // 打字杆：顶上是字锤，杆身是金属
+    const [c1, c2] = H.pin && H.pin.length ? H.pin : ['#5d5a52', '#e4e0d4'], L = GAP + 8;
+    armIn.innerHTML = `<defs><linearGradient id='armg' x1='0' x2='1'><stop offset='0' stop-color='${c1}'/><stop offset='.45' stop-color='${c2}'/><stop offset='.6' stop-color='#fff'/><stop offset='1' stop-color='${c1}'/></linearGradient><linearGradient id='slug' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a2824'/><stop offset='.5' stop-color='${c1}'/><stop offset='1' stop-color='#1a1916'/></linearGradient></defs>`
+      + `<rect x='4.6' y='3' width='2.8' height='${L - 3}' rx='1' fill='url(#armg)'/>`
+      + `<rect x='1.5' y='0' width='9' height='4.5' rx='1.2' fill='url(#slug)'/><rect x='2.5' y='.6' width='7' height='.9' rx='.4' fill='#fff' opacity='.45'/>`;
   }
   /** x：光标横坐标；y：当前行底部（视口坐标） */
   function place(x, y, left, width, visible) {
     if (!HEADS[cur].rail || !visible) { el.classList.remove('show'); return; }
     el.classList.add('show');
     el.style.left = left + 'px'; el.style.width = width + 'px';
-    el.style.top = Math.round(y - 2 + (30 * KH - 30 * K)) + 'px';
+    el.style.top = Math.round(y) + 'px';
     bar.setAttribute('width', width);
     head.style.left = Math.round(x - left - 50 * KH) + 'px';
+    arm.style.left = Math.round(x - left - 6) + 'px';
   }
   function strike() {
     if (!HEADS[cur].rail) return;
-    head.classList.remove('strike'); void head.getBoundingClientRect(); head.classList.add('strike');
+    head.classList.remove('strike'); arm.classList.remove('hit'); void head.getBoundingClientRect(); head.classList.add('strike'); arm.classList.add('hit');
     spin += 24;
     head.querySelectorAll('.spin').forEach(g => { g.style.transform = `rotate(${spin}deg)`; });
   }
