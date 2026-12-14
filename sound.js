@@ -75,6 +75,26 @@
     },
   };
 
+  /* 禅定模式的环境声：轻雨（粉红噪声 + 偶尔的雨滴） */
+  let amb = null;
+  function ambient(on) {
+    init(); if (!ctx) return;
+    if (!on) { if (amb) { const a = amb; amb = null; a.g.gain.setTargetAtTime(0, ctx.currentTime, .6); setTimeout(() => { try { a.src.stop(); } catch {} clearInterval(a.t); }, 2500); } return; }
+    if (amb) return;
+    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.0526; d[i] = (b0 + b1 + b2 + w * .1848) * .11; }
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+    const g = ctx.createGain(); g.gain.value = 0;
+    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ctx.destination);
+    src.start(); g.gain.setTargetAtTime(.22, ctx.currentTime, 1.5);
+    const drop = () => { if (!amb) return; const t = ctx.currentTime; const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; const f = 900 + Math.random() * 1600; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + .08); og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.025 + Math.random() * .03, t + .004); og.gain.exponentialRampToValueAtTime(.0005, t + .12); o.connect(og); og.connect(ctx.destination); o.start(t); o.stop(t + .15); };
+    amb = { src, g, t: setInterval(() => { if (Math.random() < .55) drop(); }, 260) };
+  }
   function play(what) {
     if (kind === 'off' || vol <= 0) return;
     init(); if (!ctx) return;
@@ -83,5 +103,5 @@
   }
   function setKind(k) { kind = k; }
   function setVolume(v) { vol = v; if (master) master.gain.value = v; }
-  window.LetterSound = { PROFILES, play, setKind, setVolume, init, get kind() { return kind; } };
+  window.LetterSound = { PROFILES, play, setKind, setVolume, init, ambient, get kind() { return kind; } };
 })();

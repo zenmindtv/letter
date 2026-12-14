@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V1.3';
+const VERSION = 'V1.4';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1066,6 +1066,44 @@ $('#btnDrawer').addEventListener('click', () => { ui.drawer = !ui.drawer; if (ui
 $('#btnSound').addEventListener('click', () => { ui.sound = ui.sound === 'off' ? (ui.lastSound || 'vintage') : 'off'; setUI(); LetterSound.play('key'); });
 $('#btnTw').addEventListener('click', () => { ui.tw = !ui.tw; setUI(); if (ui.tw) { wy.focus(); typewriter(); } });
 $('#btnFocus').addEventListener('click', () => { document.body.classList.toggle('focus'); $('#btnFocus').classList.toggle('on'); if (mode !== 'write') setMode('write'); wy.focus(); });
+/* ---------- 禅定模式：全屏暗室，只亮当前这一段，伴一点雨声 ---------- */
+let zen = false, zenHudT = 0, zenRain = ui.zenRain !== false;
+function zenMark() {
+  if (!zen) return;
+  const sel = getSelection(); const t = sel.rangeCount && topOf(sel.anchorNode);
+  [...wy.children].forEach(el => el.classList.toggle('zen-cur', el === t));
+  $('#zenWc').textContent = '字数 ' + countWords(cur.md);
+}
+function zenHud() { document.body.classList.add('zen-show'); clearTimeout(zenHudT); zenHudT = setTimeout(() => document.body.classList.remove('zen-show'), 2600); }
+function setZen(on) {
+  if (on === zen) return;
+  zen = on;
+  if (on) {
+    if (mode !== 'write') setMode('write');
+    document.body.classList.remove('focus'); $('#btnFocus').classList.remove('on');
+    document.body.classList.add('zen');
+    ui._twBefore = ui.tw; ui.tw = true;
+    try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch {}
+    if (zenRain) LetterSound.ambient(true);
+    zenHud(); wy.focus(); setTimeout(() => { fitStage(); typewriter(); zenMark(); }, 250);
+  } else {
+    document.body.classList.remove('zen', 'zen-show');
+    [...wy.children].forEach(el => el.classList.remove('zen-cur'));
+    ui.tw = ui._twBefore !== false; delete ui._twBefore;
+    LetterSound.ambient(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setTimeout(() => { fitStage(); typewriter(); }, 250);
+  }
+}
+$('#btnZen').addEventListener('click', () => setZen(true));
+$('#zenOut').addEventListener('click', () => setZen(false));
+$('#zenRain').classList.toggle('on', zenRain);
+$('#zenRain').addEventListener('click', () => { zenRain = !zenRain; ui.zenRain = zenRain; store.set(KEY_UI, ui); $('#zenRain').classList.toggle('on', zenRain); LetterSound.ambient(zenRain); wy.focus(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && zen) setZen(false); });
+document.addEventListener('selectionchange', () => { if (zen) zenMark(); });
+wy.addEventListener('input', () => { if (zen) zenMark(); });
+addEventListener('mousemove', () => { if (zen) zenHud(); }, { passive: true });
+
 const exportMenu = $('#exportMenu');
 $('#btnExport').addEventListener('click', e => { e.stopPropagation(); if (mode === 'write') syncFromEditor(true); exportMenu.classList.toggle('open'); });
 document.addEventListener('click', e => { if (!exportMenu.contains(e.target)) exportMenu.classList.remove('open'); });
@@ -1090,10 +1128,12 @@ $('#btnTimer').addEventListener('click', () => {
 
 document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && k === '.') { e.preventDefault(); setZen(!zen); return; }
   if (mod && k === 'e') { e.preventDefault(); setMode(mode === 'write' ? 'md' : 'write'); }
   else if (mod && k === 's') { e.preventDefault(); if (mode === 'write') syncFromEditor(true); saveDocs(); toast('已保存在这台设备的浏览器里'); }
   else if (mod && k === 'p') { e.preventDefault(); if (mode === 'write') syncFromEditor(true); window.LetterExport && LetterExport.run('print'); }
   else if (e.key === 'Escape') {
+    if (zen) { setZen(false); return; }
     if (document.body.classList.contains('focus')) { document.body.classList.remove('focus'); $('#btnFocus').classList.remove('on'); }
     exportMenu.classList.remove('open');
   }
