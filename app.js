@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V1.7';
+const VERSION = 'V1.8';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -142,7 +142,7 @@ const store = {
 let docs = store.get(KEY_DOCS, []);
 let cur = null;
 let mode = 'write';
-const ui = Object.assign({ panel: innerWidth > 860, drawer: false, tw: true, head: 'classic', sound: 'vintage', vol: .7, v2: false }, store.get(KEY_UI, {}));
+const ui = Object.assign({ panel: innerWidth > 860, drawer: innerWidth > 1100, tw: true, head: 'classic', sound: 'vintage', vol: .7, v2: false }, store.get(KEY_UI, {}));
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function newDoc(md = '', settings) {
@@ -573,7 +573,8 @@ function drawMarkers() {
     const { pages, L } = paginate(cur.md, cur.s);
     $('#measure').innerHTML = '';
     box.innerHTML = '';
-    if (pages.length < 2) return;
+    pageStarts = [];
+    if (pages.length < 2) { buildOutline(); return; }
     const blocks = [...wy.children].filter(el => !(el.tagName === 'P' && !el.textContent.replace(ZW, '').trim()));
     const pr = $('#writePaper').getBoundingClientRect();
     pages.slice(1).forEach((pg, i) => {
@@ -587,13 +588,59 @@ function drawMarkers() {
         if (rr) y = (rr.top + rr.height / 2 - pr.top) / scale - L.lh / 2;
       }
       if (y == null) y = (el.getBoundingClientRect().top - pr.top) / scale;
+      pageStarts.push({ el: blocks[+first.dataset.bi], page: i + 2, mid: !!(first.dataset.sc || first.dataset.li) });
       const m = document.createElement('div'); m.className = 'pbreak';
       m.style.top = Math.round(y - 1) + 'px';
       m.innerHTML = `<span>第 ${i + 2} 页</span>`;
       box.appendChild(m);
     });
+    buildOutline();
   });
 }
+/* ---------- 大纲：左侧列出这封信的标题和段落，点一下跳过去 ---------- */
+let pageStarts = [];
+function outlineText(el) { return el.textContent.replace(ZW, '').replace(/\s+/g, ' ').trim(); }
+function buildOutline() {
+  const box = $('#outline'); if (!box) return;
+  if (mode !== 'write') return;
+  const items = []; let n = 0;
+  [...wy.children].forEach((el, idx) => {
+    const t = outlineText(el);
+    const ps = pageStarts.find(p => p.el === el);
+    if (ps) items.push(`<div class="pb">第 ${ps.page} 页${ps.mid ? '（从这一段中间开始）' : ''}</div>`);
+    if (!t && el.tagName !== 'HR') return;
+    let cls = '', mark = '¶';
+    if (/^H[1-3]$/.test(el.tagName)) { cls = el.tagName.toLowerCase(); mark = el.tagName; }
+    else if (el.tagName === 'BLOCKQUOTE') mark = '❝';
+    else if (el.tagName === 'UL' || el.tagName === 'OL') mark = '•';
+    else if (el.tagName === 'HR') { items.push(`<button data-i="${idx}"><i>—</i><span>分隔线</span></button>`); return; }
+    else if (el.classList.contains('lt-r')) mark = '→';
+    else if (el.classList.contains('lt-c')) mark = '⇔';
+    n++;
+    items.push(`<button data-i="${idx}" class="${cls}"><i>${mark}</i><span>${esc(t.slice(0, 40))}</span></button>`);
+  });
+  box.innerHTML = items.length ? items.join('') : '<div class="empty">写下第一行字，大纲就会出现在这里。</div>';
+  $('#olCount').textContent = n ? n + ' 段' : '';
+  markOutline();
+}
+function markOutline() {
+  const sel = getSelection(); const t = sel.rangeCount && wy.contains(sel.anchorNode) ? topOf(sel.anchorNode) : null;
+  const idx = t ? [...wy.children].indexOf(t) : -1;
+  $$('#outline button').forEach(b => b.classList.toggle('on', +b.dataset.i === idx));
+}
+$('#outline').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const el = wy.children[+b.dataset.i]; if (!el) return;
+  if (mode !== 'write') setMode('write');
+  wy.focus({ preventScroll: true });
+  const tn = textNodes(el).find(n => n.nodeType === 3);
+  if (tn) setCaret(tn, 0); else setCaret(el, 0);
+  const desk = $('#desk'), dr = desk.getBoundingClientRect(), er = el.getBoundingClientRect();
+  desk.scrollTop += (er.top - dr.top) - desk.clientHeight * .4;
+  typewriter(); markOutline();
+});
+document.addEventListener('selectionchange', () => { if (mode === 'write') markOutline(); });
+
 function rangeAt(el, off) {
   let pos = 0;
   for (const n of textNodes(el)) {
@@ -1187,6 +1234,7 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
   });
   if (!ui.v2) { ui.sound = 'vintage'; ui.vol = .7; ui.v2 = true; }
   ui.v3 = true;
+  if (!ui.v4) { ui.drawer = innerWidth > 1100; ui.v4 = true; }
   buildPanel();
   if (!docs.length) { const d = newDoc(''); docs.push(d); }
   saveDocs();
