@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V1.9';
+const VERSION = 'V2.0';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -70,7 +70,7 @@ const FONTS = [
 ];
 const fontById = id => FONTS.find(f => f.id === id) || FONTS[0];
 
-const DEFAULTS = { paper: 'sage', paperColor: '#e0e9de', material: 'cotton', rule: 'none', format: 'a4', font: 'xiaolai', size: 12, lh: 1.5, margin: 'm', align: 'left', para: 'indent', ink: '#1f2d50', pno: true, decor: 'sea', v: 2 };
+const DEFAULTS = { paper: 'sage', paperColor: '#e0e9de', material: 'cotton', rule: 'none', format: 'a4', font: 'xiaolai', size: 12, lh: 1.5, margin: 'm', align: 'left', para: 'gap', ink: '#1f2d50', pno: true, decor: 'sea', v: 2 };
 /** 旧版设置升级：V1 的纸张 id / 墨色 id 换成颜色 + 材质 */
 const OLD_PAPER = { plain: 'plain', cream: 'cream', red: 'red', grid: 'grid', dots: 'dots', kraft: 'kraft', rose: 'rose', sage: 'sage', night: 'night' };
 const OLD_INK = { black: '#1d1b18', blue: '#1e2c4c', brown: '#4b3324', red: '#7b2430', green: '#23453a', white: '#f1ece0' };
@@ -1340,6 +1340,8 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
   if (!ui.v2) { ui.sound = 'vintage'; ui.vol = .7; ui.v2 = true; }
   ui.v3 = true;
   if (!ui.v4) { ui.drawer = innerWidth > 1100; ui.v4 = true; }
+  // V2.0：默认不再缩进，已有信件也换成「空行分段」（之后仍可在左栏改回缩进）
+  if (!ui.v5) { docs.forEach(d => { if (d.s && d.s.para === 'indent') d.s.para = 'gap'; }); ui.v5 = true; }
   buildPanel();
   setHL(ui.hl || 'yellow');
   if (!docs.length) { const d = newDoc(''); docs.push(d); }
