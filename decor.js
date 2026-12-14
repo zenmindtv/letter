@@ -40,13 +40,26 @@
   }
 
   // 地标：页底一条线描（地面、水面）+ 右上角太阳飞鸟
-  function landmark(W, H, m, dark, lw, art) {
+  function landmark(W, H, m, dark, lw, art, acc) {
     const c = dark ? '#b4bfcb' : '#4b5866', o = dark ? '#f0a77a' : '#d0613a';
     const h = Math.round(H * .15), w = W, k = (h * .9) / 100, x0 = w * .62 - lw * k / 2;
     const ground = `<path d='M0 ${r1(h - 6)}H${w}' stroke='${c}' stroke-width='.9' opacity='.5'/>` + [.08, .2, .32, .82, .92].map((fx, i) => `<path d='M${r1(w * fx)} ${r1(h - 2.5)}q6 -3 12 0t12 0' stroke='${c}' stroke-width='.7' fill='none' opacity='.4'/>`).join('');
     const body = `${ground}<g transform='translate(${r1(x0)} ${r1(h - 6 - 96 * k)}) scale(${r1(k * 1000) / 1000})' fill='none' stroke='${c}' stroke-width='${r1(1.1 / k * .9)}' stroke-linecap='round' stroke-linejoin='round'>${art.replace(/fill='C'/g, `fill='${c}'`).replace(/fill='O'/g, `fill='${o}'`)}</g>`;
-    const tw = 90, th = 56;
-    const tr = `<g fill='none' stroke='${c}' stroke-linecap='round'><circle cx='66' cy='22' r='11' fill='${o}' fill-opacity='.12' stroke='${o}' stroke-opacity='.5' stroke-width='.8'/>${[[18, 30], [30, 22], [10, 42]].map(([x, y]) => `<path d='M${x - 6} ${y}Q${x - 3} ${y - 4} ${x} ${y}Q${x + 3} ${y - 4} ${x + 6} ${y}' stroke-width='.9'/>`).join('')}</g>`;
+    const tw = 90, th = 56, pk = dark ? '#f39ac8' : '#d0457f', cy = dark ? '#7fe0f0' : '#2aa0b8';
+    const gull = (x, y, k) => `<path d='M${x - 7 * k} ${y}Q${x - 3.5 * k} ${y - 5 * k} ${x} ${y}Q${x + 3.5 * k} ${y - 5 * k} ${x + 7 * k} ${y}' stroke-width='${(.9 + k * .2).toFixed(2)}'/>`;
+    const ACC = {
+      // 海鸥：几只大小不一、高低错开
+      gulls: `<g fill='none' stroke='${c}' stroke-linecap='round'>${gull(62, 18, 1.5)}${gull(40, 30, 1.1)}${gull(76, 36, .8)}${gull(22, 16, .7)}</g>`,
+      // 日出：地平线上半个太阳和光芒
+      sunrise: `<g fill='none' stroke='${o}' stroke-linecap='round' stroke-opacity='.65'><path d='M36 40a18 18 0 0 1 36 0' fill='${o}' fill-opacity='.13' stroke-width='.9'/>${[-70, -45, -20, 0, 20, 45, 70].map(a => { const r = a * Math.PI / 180, x = 54 + Math.sin(r) * 23, y = 40 - Math.cos(r) * 23, x2 = 54 + Math.sin(r) * 29, y2 = 40 - Math.cos(r) * 29; return `<path d='M${r1(x)} ${r1(y)}L${r1(x2)} ${r1(y2)}' stroke-width='.9'/>`; }).join('')}<path d='M24 40H86M32 45H78' stroke='${c}' stroke-opacity='.5' stroke-width='.8'/></g>`,
+      // 飞机：一架小飞机拖着虚线
+      plane: `<g fill='none' stroke='${c}' stroke-linecap='round' stroke-linejoin='round'><path d='M4 46C22 44 36 36 52 24' stroke-dasharray='2 3' stroke-width='.8' opacity='.6'/><g transform='translate(64 18) rotate(-35)'><path d='M-12 0H12Q15 0 15 1.4Q15 2.8 12 2.8H-12Z' fill='${c}' fill-opacity='.12' stroke-width='.9'/><path d='M-1 1.4L-7 -8H-3.5L5 1.4M-1 1.4L-7 10.8H-3.5L5 1.4M-11 1.4L-14 -4H-11.5L-8 1.4' fill='${c}' fill-opacity='.12' stroke-width='.8'/></g></g>`,
+      // 霓虹灯：一块会发光的小招牌
+      neon: `<g fill='none' stroke-linecap='round' stroke-linejoin='round'><rect x='26' y='8' width='54' height='32' rx='7' stroke='${pk}' stroke-width='3.2' stroke-opacity='.18'/><rect x='26' y='8' width='54' height='32' rx='7' stroke='${pk}' stroke-width='1.1' stroke-opacity='.8'/><path d='M44 32C32 25 33 16 39 16C42 16 44 19 44 20C44 19 46 16 49 16C55 16 56 25 44 32ZM66 15L68 20.5L73.5 20.5L69 24L70.7 29.5L66 26.2L61.3 29.5L63 24L58.5 20.5L64 20.5Z' stroke='${cy}' stroke-width='2.8' stroke-opacity='.18'/><path d='M44 32C32 25 33 16 39 16C42 16 44 19 44 20C44 19 46 16 49 16C55 16 56 25 44 32ZM66 15L68 20.5L73.5 20.5L69 24L70.7 29.5L66 26.2L61.3 29.5L63 24L58.5 20.5L64 20.5Z' stroke='${cy}' stroke-width='1' stroke-opacity='.85'/><path d='M53 40v8M48 48h10' stroke='${c}' stroke-width='.8' stroke-opacity='.5'/></g>`,
+      // 富士山：雪顶和一轮红日
+      fuji: `<g fill='none' stroke='${c}' stroke-linecap='round' stroke-linejoin='round'><circle cx='70' cy='14' r='7' fill='${o}' fill-opacity='.35' stroke='none'/><path d='M8 48L32 22Q36 18 40 18H48Q52 18 56 22L84 48' fill='${c}' fill-opacity='.06' stroke-width='.9'/><path d='M34 24L38 29L42 25L46 30L50 25L54 25' stroke-width='.8'/><path d='M14 52H80' stroke-width='.7' opacity='.5'/></g>`,
+    };
+    const tr = ACC[acc] || ACC.sunrise;
     return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'left bottom' }, { img: svgURL(tw, th, tr), w: tw, h: th, pos: `right ${Math.round(m * .45)}px top ${Math.round(m * .4)}px` }], reserveBottom: Math.max(0, h - m * .5) };
   }
 
@@ -253,29 +266,29 @@
         <path d='M18 86C22 60 38 44 58 40C52 56 50 72 52 86' fill='C' fill-opacity='.08'/><path d='M46 86C50 58 66 40 90 33C84 52 82 70 84 86' fill='C' fill-opacity='.08'/>
         <path d='M78 86C82 60 96 46 116 41C112 58 110 72 112 86' fill='C' fill-opacity='.08'/><path d='M104 86C108 66 120 56 136 53C132 66 131 76 132 86' fill='C' fill-opacity='.08'/>
         <path d='M30 86C34 66 44 54 56 46M62 86C66 64 76 50 88 40M94 86C98 68 106 56 114 48M118 86C120 72 126 64 134 58' stroke-width='.5'/>
-        <path d='M4 86H156M10 92H150'/>`) },
+        <path d='M4 86H156M10 92H150'/>`, 'gulls') },
     london: { n: '伦敦塔桥', draw: (W, H, m, dark) => landmark(W, H, m, dark, 176, `
         <path d='M36 88V34H54V88M122 88V34H140V88' fill='C' fill-opacity='.08'/><path d='M34 34L45 14L56 34M120 34L131 14L142 34'/><path d='M45 14V8M131 14V8'/>
         <path d='M36 34h-3v-6M54 34h3v-6M122 34h-3v-6M140 34h3v-6'/><path d='M42 50h6v10h-6zM128 50h6v10h-6z' stroke-width='.6'/>
         <path d='M54 38H122M54 44H122' stroke-width='1.2'/><path d='M54 70H122M2 70H36M140 70H174'/>
         <path d='M2 54C16 56 28 62 36 70M174 54C160 56 148 62 140 70M54 38C40 50 22 58 2 60M122 38C136 50 154 58 174 60' stroke-width='.8'/>
-        <path d='M54 88Q88 76 122 88'/>`) },
+        <path d='M54 88Q88 76 122 88'/>`, 'sunrise') },
     liberty: { n: '自由女神', draw: (W, H, m, dark) => landmark(W, H, m, dark, 84, `
         <path d='M22 96H62M26 96V72H58V96M30 72V64H54V72' fill='C' fill-opacity='.06'/>
         <path d='M33 64C32 54 30 44 32 36H50C52 44 52 54 51 64Z' fill='C' fill-opacity='.1'/><circle cx='41' cy='29' r='5'/>
         <path d='M41 23V17M36 24L32 19M46 24L50 19M33 27L28 25M49 27L54 25'/>
         <path d='M48 36L55 12' stroke-width='2'/><path d='M55 12C51 8 54 4 56 1C58 5 59 8 55 12Z' fill='C' fill-opacity='.35'/>
-        <path d='M33 40L27 48L31 54' /><path d='M25 46h8v10h-8z' stroke-width='.8'/>`) },
+        <path d='M33 40L27 48L31 54' /><path d='M25 46h8v10h-8z' stroke-width='.8'/>`, 'plane') },
     pearl: { n: '东方明珠', draw: (W, H, m, dark) => landmark(W, H, m, dark, 70, `
         <path d='M35 70L18 96M35 70L52 96M35 74V96M24 86L46 86' />
         <circle cx='35' cy='62' r='11' fill='C' fill-opacity='.12'/><path d='M33 51V37M37 51V37'/>
         <circle cx='35' cy='30' r='8' fill='C' fill-opacity='.12'/><path d='M34 22V15M36 22V15'/><circle cx='35' cy='12' r='3.5' fill='C' fill-opacity='.2'/><path d='M35 8V-2'/>
-        <path d='M10 96H60'/>`) },
+        <path d='M10 96H60'/>`, 'neon') },
     tokyo: { n: '东京塔', draw: (W, H, m, dark) => landmark(W, H, m, dark, 76, `
         <path d='M6 96C20 70 30 40 35 12M70 96C56 70 46 40 41 12' fill='none'/><path d='M38 12V0'/>
         <path d='M20 66H56V58H20Z' fill='O' fill-opacity='.25'/><path d='M30 32H46V27H30Z' fill='O' fill-opacity='.25'/>
         <path d='M12 84L56 66M64 84L20 66M22 58L44 34M54 58L32 34M14 84H62' stroke-width='.6'/>
-        <path d='M2 96H74'/>`) },
+        <path d='M2 96H74'/>`, 'fuji') },
 
     sea: {
       n: '大海', draw(W, H, m, dark) {
