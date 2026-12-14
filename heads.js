@@ -127,9 +127,10 @@
 
   /* ---------- 立体化：给每款字头加厚度、高光、投影；导轨加圆柱明暗和两端的旋钮 ---------- */
   const K = .62; // 导轨大小
-  const KH = K * 1.3 * 1.15 * 1.2; // 机头比导轨大
-  const GAP = 24;        // 机头离字面的空隙（px），打字杆伸过去打字
-  const IME_DROP = 62;   // 打拼音时，整条导轨往下让开，避开输入法候选框
+  const KH = K * 1.3 * 1.15 * 1.2 * 1.1; // 机头比导轨大
+  const GAP = 20;        // 机头离字面的空隙（px），打字杆伸过去打字
+  const IME_DROP = 0;
+  const AW = 14, REST = 3; // 打字杆盒子宽度；平时缩回去的距离（越小露得越长）
   function pin3d(c) {
     const [c1, c2] = c && c.length ? c : ['#5d5a52', '#e4e0d4'];
     return `<defs><linearGradient id='pn' x1='0' x2='1'><stop offset='0' stop-color='${c1}'/><stop offset='.4' stop-color='${c2}'/><stop offset='.55' stop-color='#fff'/><stop offset='1' stop-color='${c1}'/></linearGradient><linearGradient id='sl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${c2}'/><stop offset='1' stop-color='${c1}'/></linearGradient></defs>`
@@ -167,7 +168,7 @@ ${pin}`;
   const el = document.createElement('div');
   el.id = 'rail';
   const LR = 360, LOY = Math.round(GAP - 14 * KH + 16 * KH); // 灯光半径；灯在机头顶面的位置
-  el.innerHTML = `<div class='lightclip'><div class='shade'></div><div class='beam'></div></div><svg class='rail-bar' height='${60 * K}'><g transform='scale(${K})'></g></svg>${KNOB('l')}${KNOB('r')}<div class='arm'><svg class='arm-in' width='12' height='${GAP + 8}' viewBox='0 0 12 ${GAP + 8}'></svg></div><svg class='rail-head' width='${100 * KH}' height='${54 * KH}' viewBox='0 0 100 54'></svg>`;
+  el.innerHTML = `<div class='lightclip'><div class='shade'></div><div class='beam'></div></div><svg class='rail-bar' height='${60 * K}'><g transform='scale(${K})'></g></svg>${KNOB('l')}${KNOB('r')}<div class='arm'><svg class='arm-in' width='${AW}' height='${GAP + 8}' viewBox='0 0 ${AW} ${GAP + 8}'></svg></div><svg class='rail-head' width='${100 * KH}' height='${54 * KH}' viewBox='0 0 100 54'></svg>`;
   document.body.appendChild(el);
   const beam = el.querySelector('.beam'), shade = el.querySelector('.shade');
   const bar = el.querySelector('.rail-bar'), barG = bar.querySelector('g'), head = el.querySelector('.rail-head'), arm = el.querySelector('.arm'), armIn = el.querySelector('.arm-in');
@@ -177,10 +178,10 @@ ${pin}`;
 #rail.show{display:block}
 #rail .rail-bar{position:absolute;left:0;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K) * 10) / 10}px;overflow:hidden}
 #rail .knob{position:absolute;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K + 10 * K) * 10) / 10}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
-#rail .arm{position:absolute;top:-4px;width:12px;height:${GAP + 8}px;overflow:hidden}
-#rail .arm-in{display:block;transform:translateY(${Math.round((GAP - 2) * .72)}px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-#rail .arm.hit .arm-in{animation:lt-arm .13s cubic-bezier(.2,.8,.3,1)}
-@keyframes lt-arm{0%{transform:translateY(${Math.round((GAP - 2) * .72)}px)}38%{transform:translateY(0)}100%{transform:translateY(${Math.round((GAP - 2) * .72)}px)}}
+#rail .arm{position:absolute;top:-4px;width:${AW}px;height:${GAP + 8}px;overflow:hidden}
+#rail .arm-in{display:block;transform:translateY(${REST}px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+#rail .arm.hit .arm-in{animation:lt-arm .09s linear}
+@keyframes lt-arm{0%{transform:translateY(${REST}px)}40%{transform:translateY(0)}100%{transform:translateY(${REST}px)}}
 #rail .knob.l{left:-${8 * K}px}#rail .knob.r{right:-${8 * K}px}
 #rail .rail-bar,#rail .knob,#rail .arm,#rail .rail-head{transition:transform .22s cubic-bezier(.3,.7,.3,1),left .09s cubic-bezier(.3,.7,.3,1)}
 #rail .rail-head{position:absolute;top:${Math.round((GAP - 14 * KH) * 10) / 10}px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
@@ -214,8 +215,8 @@ body.mdmode #rail{display:none!important}
     // 打字杆：顶上是字锤，杆身是金属
     const [c1, c2] = H.pin && H.pin.length ? H.pin : ['#5d5a52', '#e4e0d4'], L = GAP + 8;
     armIn.innerHTML = `<defs><linearGradient id='armg' x1='0' x2='1'><stop offset='0' stop-color='${c1}'/><stop offset='.45' stop-color='${c2}'/><stop offset='.6' stop-color='#fff'/><stop offset='1' stop-color='${c1}'/></linearGradient><linearGradient id='slug' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a2824'/><stop offset='.5' stop-color='${c1}'/><stop offset='1' stop-color='#1a1916'/></linearGradient></defs>`
-      + `<rect x='4.6' y='3' width='2.8' height='${L - 3}' rx='1' fill='url(#armg)'/>`
-      + `<rect x='1.5' y='0' width='9' height='4.5' rx='1.2' fill='url(#slug)'/><rect x='2.5' y='.6' width='7' height='.9' rx='.4' fill='#fff' opacity='.45'/>`;
+      + `<rect x='${AW / 2 - 1.82}' y='3' width='3.64' height='${L - 3}' rx='1.2' fill='url(#armg)'/>`
+      + `<rect x='${AW / 2 - 5.85}' y='0' width='11.7' height='5' rx='1.4' fill='url(#slug)'/><rect x='${AW / 2 - 4.6}' y='.7' width='9.2' height='1' rx='.5' fill='#fff' opacity='.45'/>`;
   }
   /** x：光标横坐标；y：当前行底部（视口坐标） */
   function place(x, y, left, width, visible) {
@@ -225,12 +226,12 @@ body.mdmode #rail{display:none!important}
     el.style.top = Math.round(y) + 'px';
     bar.setAttribute('width', width);
     head.style.left = Math.round(x - left - 50 * KH) + 'px';
-    arm.style.left = Math.round(x - left - 6) + 'px';
+    arm.style.left = Math.round(x - left - AW / 2) + 'px';
     if (HEADS[cur].light) { const lx = Math.round(x - left + (HEADS[cur].light.ox || 0) * KH - LR * 2) + 'px'; beam.style.left = lx; shade.style.left = lx; }
   }
   function strike() {
     if (!HEADS[cur].rail) return;
-    head.classList.remove('strike'); arm.classList.remove('hit'); void head.getBoundingClientRect(); head.classList.add('strike'); arm.classList.add('hit');
+    arm.classList.remove('hit'); void arm.offsetWidth; arm.classList.add('hit');
     if (HEADS[cur].light && !HEADS[cur].light.flick) { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
     spin += 24;
     head.querySelectorAll('.spin').forEach(g => { g.style.transform = `rotate(${spin}deg)`; });

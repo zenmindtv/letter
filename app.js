@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.5';
+const VERSION = 'V2.6';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -73,9 +73,9 @@ const FONTS = [
   { id: 'serif',   g: '中文', n: '思源宋体',  fam: ['LT NotoSerifSC'], stack: `${CJK_SERIF},serif`, ls: '.02em' },
   { id: 'sans',    g: '中文', n: '思源黑体',  fam: ['LT NotoSansSC'], stack: `${CJK_SANS},sans-serif`, ls: '.02em' },
   { id: 'wenkai',  g: '中文', n: '霞鹜文楷',  fam: ['LT LXGWWenKai'], stack: `"LT LXGWWenKai",${CJK_SERIF},serif`, ls: '.03em' },
-  { id: 'xiaowei', g: '中文', n: '站酷小薇',  fam: ['LT ZCOOLXiaoWei'], stack: `"LT ZCOOLXiaoWei",${CJK_SERIF},serif`, ls: '.03em' },
+  { id: 'goround', g: '中文', n: '昭源甜圆',  fam: ['LT ChironGoRound'], stack: `"LT ChironGoRound",${CJK_SANS},sans-serif`, ls: '.04em' },
   { id: 'kuaile',  g: '中文', n: '站酷快乐',  fam: ['LT ZCOOLKuaiLe'], stack: `"LT ZCOOLKuaiLe",${CJK_SANS},sans-serif`, ls: '.03em' },
-  { id: 'qingke',  g: '中文', n: '站酷庆科黄油', fam: ['LT QingKe'], stack: `"LT QingKe",${CJK_SANS},sans-serif`, ls: '.03em' },
+  { id: 'marker',  g: '中文', n: '霞鹜漫黑',  fam: ['LT LXGWMarker'], stack: `"LT LXGWMarker",${CJK_SANS},sans-serif`, ls: '.03em' },
   { id: 'yozai',   g: '手写', n: '悠哉钢笔',  fam: ['LT Yozai'], stack: `"LT Yozai",${CJK_SERIF},serif`, ls: '.02em' },
   { id: 'xiaolai', g: '手写', n: '小赖手写',  fam: ['LT Xiaolai'], stack: `"LT Xiaolai",${CJK_SANS},sans-serif`, ls: '.02em' },
   { id: 'longcang',g: '手写', n: '龙藏行书',  fam: ['LT LongCang'], stack: `"LT LongCang",${CJK_SERIF},serif`, ls: '.04em', scale: 1.12 },
@@ -104,6 +104,8 @@ function normalizeS(s) {
     s.v = 2;
   }
   if (s.material === 'watercolor') s.material = 'cotton';
+  if (s.font === 'xiaowei') s.font = 'goround';   // V2.6：站酷小薇、庆科黄油换成昭源甜圆、霞鹜漫黑
+  if (s.font === 'qingke') s.font = 'marker';
   if (s.paper === 'water' || s.paper === 'sky') s.paper = '';
   return Object.assign({}, DEFAULTS, s);
 }
@@ -833,7 +835,7 @@ function inlineShortcuts() {
 }
 let composing = false;
 wy.addEventListener('compositionstart', () => { composing = true; LetterHeads.ime(true); });
-wy.addEventListener('compositionend', () => { composing = false; LetterHeads.ime(false); setTimeout(() => LetterHeads.strike(), 230); inlineShortcuts(); syncFromEditor(); typewriter(); });
+wy.addEventListener('compositionend', () => { composing = false; LetterHeads.ime(false); inlineShortcuts(); syncFromEditor(); typewriter(); });
 wy.addEventListener('input', e => {
   document.body.classList.add('typing');
   if (!composing && !e.isComposing) { if (!blockShortcuts()) inlineShortcuts(); }
