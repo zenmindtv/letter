@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V1.4</title>
+<title>写信 · Letter V1.5</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -182,7 +182,8 @@ body.zen #zenHud{display:flex}
 body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 #zenHud .zr{display:flex;align-items:center;gap:8px}
 #zenHud button{border:1px solid rgba(255,240,215,.25);background:none;color:inherit;border-radius:999px;padding:4px 12px;font-size:12px;letter-spacing:.1em}
-#zenHud button.on{background:rgba(255,240,215,.14)}
+#zenHud button.on{background:rgba(255,240,215,.16);color:#fff}
+#zenHud .zamb{display:flex;gap:4px;margin-right:6px}
 #zenHud button:hover{color:#fff;border-color:rgba(255,240,215,.5)}
 /* 其它 */
 #measure{position:absolute;left:-30000px;top:0;visibility:hidden;pointer-events:none}
@@ -248,7 +249,7 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V1.4</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V1.5</small></div>
   <div class="doc"><input id="title" placeholder="未命名信件" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="md">Markdown</button></div>
   <div class="menu" id="exportMenu">
@@ -369,23 +370,23 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
   <button id="btnTimer" title="定时自由写作：点一下开始，再点切换">计时</button>
   <button id="btnTw" class="on" title="光标所在行始终停在屏幕中间">打字机</button>
   <button id="btnFocus" title="隐藏其它，只留纸和字（Esc 退出）">专注</button>
-  <button id="btnZen" title="禅定：全屏、暗室、只亮当前这一段，伴一点雨声（Esc 退出）">禅定</button>
+  <button id="btnZen" title="禅定：全屏、暗室、只亮当前这一段，伴雨声 / 海浪 / 篝火（Esc 退出）">禅定</button>
 </div>
 
 <div id="measure"></div>
 <div id="printRoot"></div>
 <div id="toast"></div>
-<div id="zenHud"><span id="zenHint">禅定 · 只写眼前这一段　Esc 出定</span><div class="zr"><span id="zenWc"></span><button id="zenRain" class="on" title="雨声">雨声</button><button id="zenOut">出定</button></div></div>
+<div id="zenHud"><span id="zenHint">禅定 · 只写眼前这一段　Esc 出定</span><div class="zr"><span id="zenWc"></span><span class="zamb" id="zenAmb"><button data-a="rain">雨声</button><button data-a="waves">海浪</button><button data-a="fire">篝火</button><button data-a="off">静</button></span><button id="zenOut">出定</button></div></div>
 <div id="busy"><div id="busyText">正在导出…</div></div>
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="vendor/marked.min.js?v=1.4"></script>
-<script src="textures.js?v=1.4"></script>
-<script src="decor.js?v=1.4"></script>
-<script src="heads.js?v=1.4"></script>
-<script src="sound.js?v=1.4"></script>
-<script src="app.js?v=1.4"></script>
-<script src="export.js?v=1.4"></script>
+<script src="vendor/marked.min.js?v=1.5"></script>
+<script src="textures.js?v=1.5"></script>
+<script src="decor.js?v=1.5"></script>
+<script src="heads.js?v=1.5"></script>
+<script src="sound.js?v=1.5"></script>
+<script src="app.js?v=1.5"></script>
+<script src="export.js?v=1.5"></script>
 </body>
 </html>

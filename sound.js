@@ -75,25 +75,81 @@
     },
   };
 
-  /* 禅定模式的环境声：轻雨（粉红噪声 + 偶尔的雨滴） */
+  /* 禅定模式的环境声：雨声 / 海浪 / 篝火（全部现场合成） */
   let amb = null;
-  function ambient(on) {
-    init(); if (!ctx) return;
-    if (!on) { if (amb) { const a = amb; amb = null; a.g.gain.setTargetAtTime(0, ctx.currentTime, .6); setTimeout(() => { try { a.src.stop(); } catch {} clearInterval(a.t); }, 2500); } return; }
-    if (amb) return;
-    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  function noiseBuf(sec, color) {
+    const len = ctx.sampleRate * sec, buf = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.0526; d[i] = (b0 + b1 + b2 + w * .1848) * .11; }
+      const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0, last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        if (color === 'brown') { last = (last + .02 * w) / 1.02; d[i] = last * 3.2; }
+        else { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.0526; d[i] = (b0 + b1 + b2 + w * .1848) * .11; }
+      }
+      // 首尾交叉淡化，循环时没有接缝
+      const fade = Math.floor(ctx.sampleRate * .05);
+      for (let i = 0; i < fade; i++) { const k = i / fade; d[i] = d[i] * k + d[len - fade + i] * (1 - k); }
     }
-    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
-    const g = ctx.createGain(); g.gain.value = 0;
-    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ctx.destination);
-    src.start(); g.gain.setTargetAtTime(.22, ctx.currentTime, 1.5);
-    const drop = () => { if (!amb) return; const t = ctx.currentTime; const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; const f = 900 + Math.random() * 1600; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + .08); og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.025 + Math.random() * .03, t + .004); og.gain.exponentialRampToValueAtTime(.0005, t + .12); o.connect(og); og.connect(ctx.destination); o.start(t); o.stop(t + .15); };
-    amb = { src, g, t: setInterval(() => { if (Math.random() < .55) drop(); }, 260) };
+    return buf;
+  }
+  function stopAmb() {
+    if (!amb) return;
+    const a = amb; amb = null;
+    a.g.gain.setTargetAtTime(0, ctx.currentTime, .6);
+    setTimeout(() => { a.nodes.forEach(n => { try { n.stop(); } catch {} }); clearInterval(a.t); }, 2500);
+  }
+  const AMBIENTS = {
+    rain: { n: '雨声', start(g) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf(4, 'pink'); src.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
+      src.connect(hp); hp.connect(lp); lp.connect(g); src.start();
+      const drop = () => { const t = ctx.currentTime, o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; const f = 900 + Math.random() * 1600; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + .08); og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.025 + Math.random() * .03, t + .004); og.gain.exponentialRampToValueAtTime(.0005, t + .12); o.connect(og); og.connect(g); o.start(t); o.stop(t + .15); };
+      return { nodes: [src], t: setInterval(() => { if (Math.random() < .55) drop(); }, 260), level: .22 };
+    } },
+    waves: { n: '海浪', start(g) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf(6, 'pink'); src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = .4;
+      const swell = ctx.createGain(); swell.gain.value = .35;
+      // 慢慢涨落的浪：约 9 秒一次，浪头时声音更亮
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 1 / 9;
+      const lg = ctx.createGain(); lg.gain.value = .32; lfo.connect(lg); lg.connect(swell.gain);
+      const lfo2 = ctx.createOscillator(); lfo2.frequency.value = 1 / 9;
+      const lg2 = ctx.createGain(); lg2.gain.value = 500; lfo2.connect(lg2); lg2.connect(lp.frequency);
+      const deep = ctx.createBufferSource(); deep.buffer = noiseBuf(5, 'brown'); deep.loop = true;
+      const dl = ctx.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 220;
+      const dg = ctx.createGain(); dg.gain.value = .5;
+      src.connect(lp); lp.connect(swell); swell.connect(g); deep.connect(dl); dl.connect(dg); dg.connect(g);
+      src.start(); deep.start(); lfo.start(); lfo2.start();
+      return { nodes: [src, deep, lfo, lfo2], t: 0, level: .3 };
+    } },
+    fire: { n: '篝火', start(g) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf(5, 'brown'); src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+      const bg = ctx.createGain(); bg.gain.value = .55;
+      src.connect(lp); lp.connect(bg); bg.connect(g); src.start();
+      const crack = () => {
+        const t = ctx.currentTime, n = 1 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+          const s = ctx.createBufferSource(); s.buffer = noise;
+          const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 3500; f.Q.value = 1.5;
+          const cg = ctx.createGain(), tt = t + i * (.01 + Math.random() * .04), amp = .08 + Math.random() * .22;
+          cg.gain.setValueAtTime(0, tt); cg.gain.linearRampToValueAtTime(amp, tt + .001); cg.gain.exponentialRampToValueAtTime(.0005, tt + .015 + Math.random() * .03);
+          s.connect(f); f.connect(cg); cg.connect(g); s.start(tt, Math.random() * .4); s.stop(tt + .06);
+        }
+      };
+      return { nodes: [src], t: setInterval(() => { if (Math.random() < .42) crack(); }, 140), level: .32 };
+    } },
+  };
+  function ambient(kind) {
+    init(); if (!ctx) return;
+    if (kind === true) kind = 'rain';
+    stopAmb();
+    if (!kind || !AMBIENTS[kind]) return;
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
+    const r = AMBIENTS[kind].start(g);
+    g.gain.setTargetAtTime(r.level, ctx.currentTime, 1.5);
+    amb = { g, nodes: r.nodes, t: r.t, kind };
   }
   function play(what) {
     if (kind === 'off' || vol <= 0) return;
@@ -103,5 +159,5 @@
   }
   function setKind(k) { kind = k; }
   function setVolume(v) { vol = v; if (master) master.gain.value = v; }
-  window.LetterSound = { PROFILES, play, setKind, setVolume, init, ambient, get kind() { return kind; } };
+  window.LetterSound = { PROFILES, AMBIENTS, play, setKind, setVolume, init, ambient, get kind() { return kind; } };
 })();

@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V1.4';
+const VERSION = 'V1.5';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1067,7 +1067,7 @@ $('#btnSound').addEventListener('click', () => { ui.sound = ui.sound === 'off' ?
 $('#btnTw').addEventListener('click', () => { ui.tw = !ui.tw; setUI(); if (ui.tw) { wy.focus(); typewriter(); } });
 $('#btnFocus').addEventListener('click', () => { document.body.classList.toggle('focus'); $('#btnFocus').classList.toggle('on'); if (mode !== 'write') setMode('write'); wy.focus(); });
 /* ---------- 禅定模式：全屏暗室，只亮当前这一段，伴一点雨声 ---------- */
-let zen = false, zenHudT = 0, zenRain = ui.zenRain !== false;
+let zen = false, zenHudT = 0, zenAmb = ui.zenAmb || (ui.zenRain === false ? 'off' : 'rain');
 function zenMark() {
   if (!zen) return;
   const sel = getSelection(); const t = sel.rangeCount && topOf(sel.anchorNode);
@@ -1084,21 +1084,26 @@ function setZen(on) {
     document.body.classList.add('zen');
     ui._twBefore = ui.tw; ui.tw = true;
     try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch {}
-    if (zenRain) LetterSound.ambient(true);
+    LetterSound.ambient(zenAmb === 'off' ? null : zenAmb);
     zenHud(); wy.focus(); setTimeout(() => { fitStage(); typewriter(); zenMark(); }, 250);
   } else {
     document.body.classList.remove('zen', 'zen-show');
     [...wy.children].forEach(el => el.classList.remove('zen-cur'));
     ui.tw = ui._twBefore !== false; delete ui._twBefore;
-    LetterSound.ambient(false);
+    LetterSound.ambient(null);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     setTimeout(() => { fitStage(); typewriter(); }, 250);
   }
 }
 $('#btnZen').addEventListener('click', () => setZen(true));
 $('#zenOut').addEventListener('click', () => setZen(false));
-$('#zenRain').classList.toggle('on', zenRain);
-$('#zenRain').addEventListener('click', () => { zenRain = !zenRain; ui.zenRain = zenRain; store.set(KEY_UI, ui); $('#zenRain').classList.toggle('on', zenRain); LetterSound.ambient(zenRain); wy.focus(); });
+const syncAmb = () => $$('#zenAmb button').forEach(b => b.classList.toggle('on', b.dataset.a === zenAmb));
+syncAmb();
+$('#zenAmb').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  zenAmb = b.dataset.a; ui.zenAmb = zenAmb; store.set(KEY_UI, ui); syncAmb();
+  LetterSound.ambient(zenAmb === 'off' ? null : zenAmb); wy.focus();
+});
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && zen) setZen(false); });
 document.addEventListener('selectionchange', () => { if (zen) zenMark(); });
 wy.addEventListener('input', () => { if (zen) zenMark(); });
