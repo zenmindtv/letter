@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V2.9.1';
+const VERSION = 'V3.0';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -180,7 +180,7 @@ let saveT = 0;
 function touch() {
   cur.updated = Date.now();
   $('#saveState').textContent = '保存中…';
-  clearTimeout(saveT); saveT = setTimeout(() => { saveDocs(); renderDocs(); }, 400);
+  clearTimeout(saveT); saveT = setTimeout(() => { saveDocs(); renderDocs(); fsAuto(); }, 400);
 }
 
 /* ---------- 工具 ---------- */
@@ -1406,6 +1406,7 @@ function openDoc(d) {
   if (mode === 'md') { ed.value = d.md; autoGrowMd(); } else renderEditor();
   applySettings('open');
   renderDocs();
+  if (typeof fsUI === 'function' && $('#fsBox')) fsUI();
 }
 $('#docs').addEventListener('click', e => {
   const del = e.target.closest('[data-del]');
@@ -1421,17 +1422,136 @@ $('#docs').addEventListener('click', e => {
   const it = e.target.closest('.it'); if (!it) return;
   const d = docs.find(x => x.id === it.dataset.id); if (d && d !== cur) openDoc(d);
 });
-$('#btnNew').addEventListener('click', () => {
+
+/* ====================================================================
+   保存文件夹：Ctrl/⌘+S 把信存成 .md（照片放在 images/ 里），之后自动同步
+   ==================================================================== */
+const FS_OK = 'showDirectoryPicker' in window;
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MOD = IS_MAC ? '⌘' : 'Ctrl+';
+let dirH = null, fsChain = Promise.resolve(), fsT = 0, fsNeedPerm = false;
+const fsDB = (() => {
+  const open = () => new Promise(res => { try { const r = indexedDB.open('letter-fs', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch { res(null); } });
+  const p = open();
+  const run = (mode, fn) => p.then(db => new Promise(res => { if (!db) return res(null); try { const t = db.transaction('kv', mode), q = fn(t.objectStore('kv')); t.oncomplete = () => res(q && q.result); t.onerror = () => res(null); } catch { res(null); } }));
+  return { get: k => run('readonly', st => st.get(k)), set: (k, v) => run('readwrite', st => st.put(v, k)), del: k => run('readwrite', st => st.delete(k)) };
+})();
+function fsUI(state) {
+  const box = $('#fsBox'); box.classList.toggle('on', !!dirH);
+  $('#fsName').textContent = dirH ? '保存文件夹：' + dirH.name : (FS_OK ? '还没设保存文件夹' : '这个浏览器不能直接存文件夹');
+  $('#fsHint').textContent = state || (dirH ? (fsNeedPerm ? `按 ${MOD}S 重新允许写入` : (cur && cur.file ? cur.file : `按 ${MOD}S 存成 .md`)) : (FS_OK ? '设好后，信会存成 .md 文件' : `${MOD}S 会下载 .md 文件`));
+  $('#btnFolder').textContent = dirH ? '更改' : '选择';
+  $('#btnFolder').style.display = FS_OK ? '' : 'none';
+}
+async function fsPerm(ask) {
+  if (!dirH) return false;
+  const o = { mode: 'readwrite' };
+  try {
+    if (await dirH.queryPermission(o) === 'granted') { fsNeedPerm = false; return true; }
+    if (!ask) { fsNeedPerm = true; return false; }
+    const ok = await dirH.requestPermission(o) === 'granted'; fsNeedPerm = !ok; return ok;
+  } catch { return false; }
+}
+async function fsPick() {
+  try {
+    const h = await window.showDirectoryPicker({ id: 'letter', mode: 'readwrite', startIn: 'documents' });
+    dirH = h; fsNeedPerm = false; await fsDB.set('dir', h);
+    // 换了文件夹：每封信重新起文件名
+    docs.forEach(d => { delete d.file; }); saveDocs();
+    fsUI(); toast(`保存文件夹设为「${h.name}」`); return true;
+  } catch (e) { if (e && e.name !== 'AbortError') toast('没能打开这个文件夹：' + (e.message || e)); return false; }
+}
+const safeName = t => (t || '').replace(/[\\/:*?"<>|#^\[\]\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50);
+async function fsExists(dir, name) { try { await dir.getFileHandle(name); return true; } catch { return false; } }
+async function fsFileName(d) {
+  if (d.file) return d.file;
+  const dt = new Date(d.created || Date.now()), p = n => String(n).padStart(2, '0');
+  const base = (safeName(docTitle(d)) || '信') + ` ${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+  let name = base + '.md', i = 2;
+  while (docs.some(x => x !== d && x.file === name) || await fsExists(dirH, name)) name = `${base} (${i++}).md`;
+  d.file = name; saveDocs(); return name;
+}
+async function fsMd(d) {
+  let md = d.md;
+  if (d.title && !md.trimStart().startsWith('#')) md = `# ${d.title}\n\n` + md;
+  const ids = [...new Set((md.match(/\]\(img:([\w-]+)/g) || []).map(x => x.slice(6)))];
+  if (ids.length) {
+    const imgDir = await dirH.getDirectoryHandle('images', { create: true });
+    for (const id of ids) {
+      const r = PH.get(id); if (!r) continue;
+      const ext = (r.src.match(/^data:image\/(\w+)/) || [, 'jpg'])[1].replace('jpeg', 'jpg');
+      const fname = `${id}.${ext}`;
+      if (!(await fsExists(imgDir, fname))) { const fh = await imgDir.getFileHandle(fname, { create: true }), w = await fh.createWritable(); await w.write(await (await fetch(r.src)).blob()); await w.close(); }
+      md = md.split(`](img:${id}`).join(`](images/${fname}`);
+    }
+  }
+  return md;
+}
+function fsWrite(d, ask) {
+  fsChain = fsChain.then(async () => {
+    if (!dirH || !(await fsPerm(ask))) { fsUI(); return false; }
+    const name = await fsFileName(d), text = await fsMd(d);
+    const fh = await dirH.getFileHandle(name, { create: true }), w = await fh.createWritable();
+    await w.write(text); await w.close();
+    if (d === cur) { $('#saveState').textContent = '已存到文件夹'; fsUI(name); }
+    return true;
+  }).catch(e => { console.error(e); toast('存进文件夹失败：' + (e.message || e)); return false; });
+  return fsChain;
+}
+/** 写字时自动同步到文件夹（已经允许写入时） */
+function fsAuto() { if (!dirH || !cur || !cur.md.trim()) return; clearTimeout(fsT); const d = cur; fsT = setTimeout(() => fsWrite(d, false), 1500); }
+async function saveNow() {
+  if (mode === 'write') syncFromEditor(true);
+  saveDocs();
+  if (!FS_OK) { window.LetterExport && LetterExport.run('md'); return; }
+  if (!dirH && !(await fsPick())) return;
+  if (await fsWrite(cur, true)) toast(`已存到「${dirH.name}」/ ${cur.file}`);
+  else if (fsNeedPerm) toast('没有得到写入这个文件夹的许可');
+}
+/** 导入：把 .md 里的 images/xxx 换回照片库里的照片 */
+async function fsResolveImages(md) {
+  const re = /\]\(images\/([\w-]+)\.(jpg|jpeg|png|webp|gif)/g, list = [...md.matchAll(re)];
+  for (const [m, id, ext] of list) {
+    if (PH.get(id)) { md = md.split(m).join('](img:' + id); continue; }
+    if (!dirH || !(await fsPerm(false))) continue;
+    try { const f = await (await (await dirH.getDirectoryHandle('images')).getFileHandle(`${id}.${ext}`)).getFile(); const r = await PH.fromFile(f); md = md.split(m).join('](img:' + r.id); } catch {}
+  }
+  return md;
+}
+async function importText(text, name, file) {
+  text = text.replace(/\r\n?/g, '\n');
+  if (/!\[[^\]\n]*\]\(data:image\//.test(text)) { busy(true, '正在收进照片…'); text = await LetterPhotos.absorb(text); busy(false); }
+  text = await fsResolveImages(text);
+  // 第一行是 # 标题：拿来当信的标题
+  let title = name.replace(/\.(md|markdown|txt)$/i, '').replace(/\s\d{4}-\d\d-\d\d( \(\d+\))?$/, '');
+  if (/^\s*#\s+\S/.test(text)) title = '';   // 正文第一行就是大标题：标题跟着它走，正文原样保留
+  const old = file && docs.find(x => x.file === file);
+  if (old) { old.md = text; old.title = title; old.updated = Date.now(); saveDocs(); openDoc(old); toast(`已从文件夹重新读入「${title}」`); return; }
+  const d = newDoc(text, cur.s); d.title = title; if (file) d.file = file;
+  docs.push(d); saveDocs(); openDoc(d); toast(`已导入「${d.title}」`);
+}
+async function importNow() {
+  if (FS_OK && window.showOpenFilePicker) {
+    try {
+      const [fh] = await window.showOpenFilePicker({ id: 'letter-open', startIn: dirH || 'documents', types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md', '.markdown', '.txt'] } }] });
+      const f = await fh.getFile();
+      let inDir = null; try { const path = dirH && await dirH.resolve(fh); if (path && path.length === 1) inDir = path[0]; } catch {}
+      return importText(await f.text(), f.name, inDir);
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  $('#fileIn').click();
+}
+function newLetter() {
   const d = newDoc('', cur.s); docs.push(d); saveDocs(); openDoc(d); setMode('write'); wy.focus();
-  toast('新的一页。纸张和字体沿用上一封信的设置。');
-});
-$('#btnImport').addEventListener('click', () => $('#fileIn').click());
+  toast(dirH ? `新的一页。写了字就会自动存进「${dirH.name}」。` : '新的一页。纸张和字体沿用上一封信的设置。');
+}
+$('#btnFolder').addEventListener('click', async () => { if (await fsPick() && cur.md.trim()) fsWrite(cur, true); });
+fsDB.get('dir').then(async h => { if (h && h.kind === 'directory') { dirH = h; await fsPerm(false); } fsUI(); });
+$('#btnNew').addEventListener('click', newLetter);
+$('#btnImport').addEventListener('click', importNow);
 $('#fileIn').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  let text = (await f.text()).replace(/\r\n?/g, '\n');
-  if (/!\[[^\]\n]*\]\(data:image\//.test(text)) { busy(true, '正在收进照片…'); text = await LetterPhotos.absorb(text); busy(false); }
-  const d = newDoc(text, cur.s); d.title = f.name.replace(/\.(md|markdown|txt)$/i, '');
-  docs.push(d); saveDocs(); openDoc(d); toast(`已导入「${d.title}」`);
+  importText(await f.text(), f.name, null);
 });
 $('#title').addEventListener('input', e => { cur.title = e.target.value.trim(); touch(); });
 
@@ -1616,7 +1736,9 @@ document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (mod && k === '.') { e.preventDefault(); setZen(!zen); return; }
   if (mod && k === 'e') { e.preventDefault(); setMode(mode === 'write' ? 'md' : 'write'); }
-  else if (mod && k === 's') { e.preventDefault(); if (mode === 'write') syncFromEditor(true); saveDocs(); toast('已保存在这台设备的浏览器里'); }
+  else if (mod && k === 's') { e.preventDefault(); saveNow(); }
+  else if (mod && k === 'd' && !e.shiftKey) { e.preventDefault(); importNow(); }
+  else if ((mod && k === 'n') || (e.altKey && e.code === 'KeyN' && !mod)) { e.preventDefault(); newLetter(); }
   else if (mod && k === 'p') { e.preventDefault(); if (mode === 'write') syncFromEditor(true); window.LetterExport && LetterExport.run('print'); }
   else if (e.key === 'Escape') {
     if (zen) { setZen(false); return; }
