@@ -27,3 +27,5 @@
 ## 字体授权
 
 思源宋体 / 思源黑体、霞鹜文楷、站酷小薇 / 站酷快乐、龙藏体、Caveat、Lora、Crimson Text、Anonymous Pro 均为 SIL Open Font License；悠哉字体、小赖字体同为 OFL 授权的开源字体。授权文本见 `fonts/OFL-*.txt`。
+
+部署：推送到 `main` 后 Cloudflare Pages 自动发布。
