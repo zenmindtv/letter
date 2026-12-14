@@ -985,16 +985,44 @@ function caretInfo() {
   const L = layout(cur.s);
   const sel = getSelection();
   if (!sel.rangeCount || !wy.contains(sel.anchorNode)) return null;
-  const r = sel.getRangeAt(0).cloneRange(); r.collapse(false);
-  let rect = r.getClientRects()[0];
-  if (!rect || (!rect.width && !rect.height)) {
+  const r0 = sel.getRangeAt(0), node = r0.endContainer, off = r0.endOffset;
+  const rectOf = (n, a, b) => { const r = document.createRange(); r.setStart(n, a); r.setEnd(n, b); const rs = [...r.getClientRects()].filter(x => x.width || x.height); return rs; };
+  let rect = null;
+  if (node.nodeType === 3) {
+    const t = node.data;
+    // 光标在文字节点开头时，前一个字在前一个文字节点里
+    let pn = node, po = off;
+    if (off === 0 && node.previousSibling && node.previousSibling.nodeType === 3 && node.previousSibling.data.length) { pn = node.previousSibling; po = pn.data.length; }
+    const prev = pn.data[po - 1], next = t[off];
+    if (prev === '\n' || off === 0) {
+      // 光标在一行的开头（刚按过回车）：用下一个字的位置；新的一行还没有字时，就是上一行往下一行
+      if (next && next !== '\n') { const rs = rectOf(node, off, off + 1); if (rs[0]) rect = { left: rs[0].left, top: rs[0].top, height: rs[0].height }; }
+      else if (prev === '\n') {
+        const rs = rectOf(pn, po - 1, po), b = blockOf(node);
+        if (rs.length) {
+          const last = rs[rs.length - 1], br = b ? b.getBoundingClientRect() : last;
+          rect = { left: br.left, top: last.top + L.lh * scale, height: last.height };
+        }
+      }
+    }
+  }
+  if (!rect) {
+    const r = r0.cloneRange(); r.collapse(false);
+    const rs = [...r.getClientRects()];
+    if (rs.length && (rs[0].width || rs[0].height)) rect = rs[rs.length - 1];
+  }
+  if (!rect) {
     const b = blockOf(sel.anchorNode) || (sel.anchorNode.nodeType === 1 ? sel.anchorNode : null);
     if (!b || b === wy) return null;
     const br = b.getBoundingClientRect(), cs = getComputedStyle(b);
     rect = { left: br.left + (parseFloat(cs.textIndent) || 0) * scale + (parseFloat(cs.paddingLeft) || 0) * scale, top: br.top, height: L.lh * scale };
   }
   const mid = rect.top + rect.height / 2;
-  return { x: rect.left, mid, bottom: mid + L.lh * scale / 2, L };
+  const bottom = mid + L.lh * scale / 2;
+  // 光标这一行下面还有没有字
+  const last = wy.lastElementChild, lb = last ? last.getBoundingClientRect().bottom : 0;
+  const below = lb > bottom + L.lh * scale * .5;
+  return { x: rect.left, mid, bottom, L, below };
 }
 let twRaf = 0;
 function typewriter() {
@@ -1018,6 +1046,7 @@ function updateRail() {
   if (!c) { LetterHeads.place(0, 0, 0, 0, false); return; }
   const vis = c.bottom > d.top + 20 && c.bottom < d.bottom - 60;
   LetterHeads.place(c.x, c.bottom, d.left, d.width - 14, vis);
+  LetterHeads.el.classList.toggle('ghost', !!c.below);
   const pr = $('#writePaper').getBoundingClientRect();
   const relX = (c.x - pr.left) / scale - c.L.m, line = Math.round((c.mid - pr.top) / scale / c.L.lh);
   if (relX > c.L.cw * .9 && bellLine !== line) { bellLine = line; if (soundArmed) LetterSound.play('bell'); }

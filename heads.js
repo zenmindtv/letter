@@ -104,6 +104,7 @@ ${pin}`;
   css.textContent = `
 #rail{position:fixed;left:0;top:0;height:${60 * K}px;pointer-events:none;z-index:4;display:none}
 #rail.show{display:block}
+#rail{transition:opacity .25s}#rail.ghost{opacity:.18}
 #rail .rail-bar{position:absolute;left:0;top:0;overflow:hidden}
 #rail .knob{position:absolute;top:${10 * K}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
 #rail .knob.l{left:-${8 * K}px}#rail .knob.r{right:-${8 * K}px}
