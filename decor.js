@@ -195,7 +195,9 @@
         // 海鸥
         const gulls = `<g opacity='.5'>${[[.72, .1], [.79, .04], [.86, .13]].map(([gx, gy]) => { const x = w * gx, y = h * gy; return `<path d='M${r1(x - 6)} ${r1(y)}Q${r1(x - 3)} ${r1(y - 4)} ${r1(x)} ${r1(y)}Q${r1(x + 3)} ${r1(y - 4)} ${r1(x + 6)} ${r1(y)}'/>`; }).join('')}</g>`;
         const body = `<g fill='none' stroke='${col}' stroke-linecap='round' stroke-linejoin='round'>${d}${gulls}</g>`;
-        return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'left bottom' }], reserveBottom: Math.max(0, h - m * .55) };
+        const tw = 96, th = 56;
+        const tr = `<g fill='none' stroke='${col}' stroke-linecap='round'><circle cx='70' cy='22' r='11' fill='${col}' fill-opacity='.08' stroke-width='.8'/><path d='M52 22h-6M94 22h-6M70 4v-3M70 43v3M58 10l-3-3M82 34l3 3M82 10l3-3M58 34l-3 3' stroke-width='.7' opacity='.6'/>${[[20, 30], [33, 22], [12, 42]].map(([x, y]) => `<path d='M${x - 6} ${y}Q${x - 3} ${y - 4} ${x} ${y}Q${x + 3} ${y - 4} ${x + 6} ${y}' stroke-width='.9'/>`).join('')}</g>`;
+        return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'left bottom' }, { img: svgURL(tw, th, tr), w: tw, h: th, pos: `right ${Math.round(m * .45)}px top ${Math.round(m * .4)}px` }], reserveBottom: Math.max(0, h - m * .55) };
       },
     },
 
@@ -233,7 +235,9 @@
         }
         d += `<g opacity='.45'>${[[.22, .2], [.27, .14], [.3, .23]].map(([gx, gy]) => { const x = w * gx, y = h * gy; return `<path d='M${r1(x - 4)} ${r1(y)}Q${r1(x - 2)} ${r1(y - 3)} ${r1(x)} ${r1(y)}Q${r1(x + 2)} ${r1(y - 3)} ${r1(x + 4)} ${r1(y)}'/>`; }).join('')}</g>`;
         const body = `<g fill='none' stroke='${col}' stroke-linecap='round' stroke-linejoin='round'>${d}</g>`;
-        return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'left bottom' }], reserveBottom: Math.max(0, h - m * .5) };
+        const tw = 90, th = 56;
+        const tr = `<g fill='none' stroke='${col}' stroke-linecap='round'><path d='M74 8a14 14 0 1 0 8 24a11 11 0 1 1 -8 -24z' fill='${col}' fill-opacity='.1' stroke-width='.9'/><circle cx='40' cy='12' r='.9' fill='${col}'/><circle cx='52' cy='40' r='.7' fill='${col}'/><circle cx='30' cy='30' r='.6' fill='${col}'/>${[[14, 40], [24, 33]].map(([x, y]) => `<path d='M${x - 5} ${y}Q${x - 2.5} ${y - 3} ${x} ${y}Q${x + 2.5} ${y - 3} ${x + 5} ${y}' stroke-width='.8'/>`).join('')}</g>`;
+        return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'left bottom' }, { img: svgURL(tw, th, tr), w: tw, h: th, pos: `right ${Math.round(m * .45)}px top ${Math.round(m * .4)}px` }], reserveBottom: Math.max(0, h - m * .5) };
       },
     },
 

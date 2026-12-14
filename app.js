@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V1.2';
+const VERSION = 'V1.3';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -23,8 +23,10 @@ const PRESETS = [
   { id: 'cream',    n: '米色信笺', c: '#f6f0e1', mat: 'cotton',     rule: 'lines' },
   { id: 'red',      n: '红线信笺', c: '#f8f3e8', mat: 'xuan',       rule: 'red' },
   { id: 'xuan',     n: '宣纸',   c: '#f3eee0', mat: 'xuan',       rule: 'none' },
-  { id: 'water',    n: '水彩纸',  c: '#f7f4ec', mat: 'watercolor', rule: 'none' },
-  { id: 'sky',      n: '天青',   c: '#dde8ec', mat: 'watercolor', rule: 'none' },
+  { id: 'kblue',    n: '素蓝',   c: '#e6ebf0', mat: 'smooth',     rule: 'none' },
+  { id: 'kgreen',   n: '素绿',   c: '#e7ece3', mat: 'smooth',     rule: 'none' },
+  { id: 'kgray',    n: '暖灰',   c: '#eeebe5', mat: 'smooth',     rule: 'none' },
+  { id: 'kivory',   n: '米白',   c: '#f6f2ea', mat: 'smooth',     rule: 'none' },
   { id: 'rose',     n: '胭脂',   c: '#f4e3dc', mat: 'cotton',     rule: 'lines' },
   { id: 'grid',     n: '方格本',  c: '#f8f6f0', mat: 'smooth',     rule: 'grid' },
   { id: 'dots',     n: '点阵本',  c: '#f7f5ef', mat: 'smooth',     rule: 'dots' },
@@ -35,7 +37,7 @@ const PRESETS = [
   { id: 'aged',     n: '做旧信纸', c: '#eadcbf', mat: 'aged',       rule: 'lines' },
   { id: 'night',    n: '夜色',   c: '#1c1e22', mat: 'smooth',     rule: 'lines' },
 ];
-const PAPER_COLORS = ['#fbfaf6', '#f6f0e1', '#f3eee0', '#ead9b5', '#d6bd96', '#e0e9de', '#dde8ec', '#e4e2f0', '#f4e3dc', '#f2e6c9', '#2b3a4a', '#1c1e22'];
+const PAPER_COLORS = ['#fbfaf6', '#f6f2ea', '#eeebe5', '#f6f0e1', '#ead9b5', '#d6bd96', '#e0e9de', '#e7ece3', '#e6ebf0', '#e4e2f0', '#f4e3dc', '#2b3a4a', '#1c1e22'];
 const RULES = [['none', '无'], ['lines', '横线'], ['red', '红线'], ['grid', '方格'], ['dots', '点阵']];
 const INKS = [
   { n: '藏青', c: '#1f2d50' }, { n: '墨黑', c: '#1d1b18' }, { n: '褐', c: '#4b3324' }, { n: '绛红', c: '#7b2430' },
@@ -68,7 +70,7 @@ const FONTS = [
 ];
 const fontById = id => FONTS.find(f => f.id === id) || FONTS[0];
 
-const DEFAULTS = { paper: 'sage', paperColor: '#e0e9de', material: 'cotton', rule: 'none', format: 'a4', font: 'kuaile', size: 12, lh: 1.5, margin: 'm', align: 'left', para: 'indent', ink: '#1f2d50', pno: true, decor: 'sea', v: 2 };
+const DEFAULTS = { paper: 'sage', paperColor: '#e0e9de', material: 'cotton', rule: 'none', format: 'a4', font: 'xiaolai', size: 12, lh: 1.5, margin: 'm', align: 'left', para: 'indent', ink: '#1f2d50', pno: true, decor: 'sea', v: 2 };
 /** 旧版设置升级：V1 的纸张 id / 墨色 id 换成颜色 + 材质 */
 const OLD_PAPER = { plain: 'plain', cream: 'cream', red: 'red', grid: 'grid', dots: 'dots', kraft: 'kraft', rose: 'rose', sage: 'sage', night: 'night' };
 const OLD_INK = { black: '#1d1b18', blue: '#1e2c4c', brown: '#4b3324', red: '#7b2430', green: '#23453a', white: '#f1ece0' };
@@ -80,6 +82,8 @@ function normalizeS(s) {
     s.ink = OLD_INK[s.ink] || (isDark(pr.c) ? '#f1ece0' : '#1f2d50');
     s.v = 2;
   }
+  if (s.material === 'watercolor') s.material = 'cotton';
+  if (s.paper === 'water' || s.paper === 'sky') s.paper = '';
   return Object.assign({}, DEFAULTS, s);
 }
 
@@ -305,24 +309,6 @@ function renderBlocks(md, s) {
   src.innerHTML = mdLib ? mdLib.parse(preprocess(md), { breaks: true, gfm: true }) : '<p>' + esc(md).replace(/\n/g, '<br>') + '</p>';
   sanitize(src);
   let blocks = [...src.childNodes].filter(n => n.nodeType === 1);
-  if (s.para === 'indent') {
-    // 每次回车即新段落：把顶层 <p> 按 <br> 拆开
-    const nb = [];
-    for (const b of blocks) {
-      if (b.tagName !== 'P' || b.className) { nb.push(b); continue; }
-      const parts = []; let curP = document.createElement('p');
-      for (const n of [...b.childNodes]) {
-        if (n.nodeName === 'BR') { parts.push(curP); curP = document.createElement('p'); }
-        else curP.appendChild(n);
-      }
-      parts.push(curP);
-      const kept = parts.filter(p => p.textContent.trim());
-      kept.forEach(p => { if (p.firstChild && p.firstChild.nodeType === 3) p.firstChild.data = p.firstChild.data.replace(/^\s+/, ''); });
-      if (kept.length) kept[kept.length - 1].classList.add('lt-pe');
-      nb.push(...kept);
-    }
-    blocks = nb;
-  }
   const firstP = blocks.find(b => b.tagName === 'P' && !b.className.includes('lt-r') && !b.className.includes('lt-c'));
   if (firstP && blocks.indexOf(firstP) <= 1) firstP.classList.add('lt-first');
   return blocks;
@@ -484,11 +470,8 @@ function renderEditor() {
   const blocks = renderBlocks(cur.md, s);
   const frag = document.createDocumentFragment();
   blocks.forEach((b, i) => {
-    const pe = b.classList.contains('lt-pe');
     b.classList.remove('lt-pe', 'lt-first'); if (!b.className) b.removeAttribute('class');
     frag.appendChild(b);
-    // 缩进分段模式里，段落组之间用一个空行表示
-    if (s.para === 'indent' && pe && i < blocks.length - 1) { const e = document.createElement('p'); e.appendChild(document.createElement('br')); frag.appendChild(e); }
   });
   wy.innerHTML = '';
   wy.appendChild(frag);
@@ -561,7 +544,7 @@ function serialize() {
   let out = '', prev = null, gap = false;
   for (const it of items) {
     if (it.type === 'e') { gap = true; continue; }
-    if (prev) out += (indent && prev.type === 'p' && it.type === 'p' && !gap) ? '\n' : '\n\n';
+    if (prev) out += '\n\n';
     out += it.text; prev = it; gap = false;
   }
   return out ? out + '\n' : '';
@@ -703,8 +686,44 @@ function normalizeEditor() {
   }
   if (!wy.firstElementChild) { wy.innerHTML = '<p><br></p>'; setCaret(wy.firstChild, 0); }
 }
+/* 回车：一次换行，连按两次才另起一段 */
+let lastEnter = false;
+wy.addEventListener('keydown', e => { if (e.key !== 'Enter') lastEnter = false; });
+wy.addEventListener('mousedown', () => { lastEnter = false; });
+wy.addEventListener('beforeinput', e => { if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph' && e.inputType !== 'deleteContentBackward') lastEnter = false; });
 wy.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || e.shiftKey || e.isComposing || composing) return;
+  if (e.key !== 'Enter' || e.isComposing || composing) return;
+  const sel0 = getSelection(); if (!sel0.rangeCount) return;
+  const b0 = blockOf(sel0.anchorNode);
+  const plain = b0 && (b0.tagName === 'P' || b0.tagName === 'DIV');
+  if (e.shiftKey && plain) { e.preventDefault(); document.execCommand('insertLineBreak'); lastEnter = false; syncFromEditor(); typewriter(); return; }
+  if (e.shiftKey) return;
+  if (plain && !/^(-{3,}|\*{3,})$/.test(b0.textContent.replace(ZW, '').trim())) {
+    e.preventDefault();
+    const emptyBlock = !b0.textContent.replace(ZW, '').trim();
+    if (lastEnter || emptyBlock) {
+      // 第二次回车：去掉刚才的换行，另起一段
+      if (lastEnter && !emptyBlock) document.execCommand('delete');
+      const wasAligned = b0.classList.contains('lt-r') || b0.classList.contains('lt-c');
+      const top = topOf(b0);
+      if (emptyBlock && wasAligned) { b0.classList.remove('lt-r', 'lt-c'); }
+      else if (emptyBlock && top && top.tagName === 'BLOCKQUOTE' && b0 !== top) { const np = document.createElement('p'); np.innerHTML = '<br>'; b0.remove(); top.after(np); if (!top.textContent.trim()) top.remove(); setCaret(np, 0); }
+      else if (top && top.tagName === 'BLOCKQUOTE' && b0 !== top && lastEnter) { const np = document.createElement('p'); np.innerHTML = '<br>'; top.after(np); setCaret(np, 0); }
+      else {
+        document.execCommand('insertParagraph');
+        const nb = blockOf(getSelection().anchorNode);
+        if (nb && nb !== b0) { nb.classList.remove('lt-r', 'lt-c'); if (!nb.className) nb.removeAttribute('class'); }
+      }
+      lastEnter = false;
+    } else {
+      document.execCommand('insertLineBreak');
+      lastEnter = true;
+    }
+    normalizeEditor(); syncFromEditor(); typewriter();
+    return;
+  }
+  lastEnter = false;
+  if (e.shiftKey) return;
   const sel = getSelection(); if (!sel.rangeCount) return;
   const b = blockOf(sel.anchorNode); if (!b) return;
   const empty = !b.textContent.replace(ZW, '').trim();
@@ -1090,9 +1109,11 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
   docs.forEach(d => {
     if (!d.s || !d.s.v) { if (d.md === OLD_SAMPLE || !d.md.trim()) { d.md = ''; d.s = Object.assign({}, DEFAULTS); } }
     if (d.md === SAMPLE) d.md = '';   // 没动过的示例信也换成白纸
+    if (!d.md.trim() && d.s && d.s.font === 'kuaile' && !ui.v3) d.s.font = 'xiaolai';
     d.s = normalizeS(d.s);
   });
   if (!ui.v2) { ui.sound = 'vintage'; ui.vol = .7; ui.v2 = true; }
+  ui.v3 = true;
   buildPanel();
   if (!docs.length) { const d = newDoc(''); docs.push(d); }
   saveDocs();

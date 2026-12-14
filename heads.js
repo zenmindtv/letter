@@ -59,7 +59,7 @@
   };
 
   /* ---------- 立体化：给每款字头加厚度、高光、投影；导轨加圆柱明暗和两端的旋钮 ---------- */
-  const K = 1.25; // 整体放大
+  const K = .62; // 整体大小
   function pin3d(c) {
     const [c1, c2] = c && c.length ? c : ['#5d5a52', '#e4e0d4'];
     return `<defs><linearGradient id='pn' x1='0' x2='1'><stop offset='0' stop-color='${c1}'/><stop offset='.4' stop-color='${c2}'/><stop offset='.55' stop-color='#fff'/><stop offset='1' stop-color='${c1}'/></linearGradient><linearGradient id='sl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${c2}'/><stop offset='1' stop-color='${c1}'/></linearGradient></defs>`
@@ -89,7 +89,7 @@ ${pin}`;
   const CYL = uid => `<defs><linearGradient id='cy${uid}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='.55'/><stop offset='.1' stop-color='#000' stop-opacity='.12'/><stop offset='.24' stop-color='#fff' stop-opacity='.6'/><stop offset='.33' stop-color='#fff' stop-opacity='.12'/><stop offset='.55' stop-color='#000' stop-opacity='0'/><stop offset='.82' stop-color='#000' stop-opacity='.3'/><stop offset='1' stop-color='#000' stop-opacity='.62'/></linearGradient><linearGradient id='cs${uid}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='.28'/><stop offset='1' stop-color='#000' stop-opacity='0'/></linearGradient></defs>
 <rect y='37' width='100%' height='9' fill='url(#cs${uid})'/><rect y='23' width='100%' height='14' fill='url(#cy${uid})'/><rect y='26.2' width='100%' height='.8' fill='#fff' opacity='.55'/>`;
   function rail3d(H, uid) {
-    return H.rail.replace(/id='([a-zA-Z]+)'/g, `id='$1${uid}'`).replace(/url\(#([a-zA-Z]+)\)/g, `url(#$1${uid})`) + CYL(uid);
+    return H.rail.replace(/width='100%'/g, "width='8000'").replace(/H10000/g, 'H8000').replace(/id='([a-zA-Z]+)'/g, `id='$1${uid}'`).replace(/url\(#([a-zA-Z]+)\)/g, `url(#$1${uid})`) + CYL(uid).replace(/width='100%'/g, "width='8000'");
   }
   // 两端的滚筒旋钮（有滚花）
   const KNOB = side => `<svg class='knob ${side}' width='${34 * K}' height='${54 * K}' viewBox='0 0 34 54'><defs><linearGradient id='kn${side}' x1='0' x2='1'><stop offset='0' stop-color='#1a1916'/><stop offset='.3' stop-color='#55524a'/><stop offset='.45' stop-color='#a9a597'/><stop offset='.6' stop-color='#45423b'/><stop offset='1' stop-color='#121110'/></linearGradient><linearGradient id='kc${side}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#6e6a60'/><stop offset='1' stop-color='#2a2824'/></linearGradient></defs><ellipse cx='17' cy='48' rx='15' ry='3' fill='#000' opacity='.25'/><rect x='3' y='8' width='28' height='40' rx='5' fill='url(#kn${side})'/>${Array.from({ length: 11 }, (_, i) => `<rect x='${4.5 + i * 2.5}' y='10' width='.9' height='36' fill='#000' opacity='.35'/>`).join('')}<ellipse cx='17' cy='8' rx='14' ry='3.6' fill='url(#kc${side})'/><ellipse cx='17' cy='7.4' rx='9' ry='2' fill='#fff' opacity='.18'/></svg>`;

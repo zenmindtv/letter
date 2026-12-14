@@ -72,14 +72,6 @@
       const f = add(fbm(s, [32, 16, 8], R, [.022, .016, .012]), grain(s, R), .045); paint(ctx, s, f, 1.1, 1.1);
       fibers(ctx, s, R, 360, [4, 14], .07, ['#ffffff', '#5a4a36'], 1.4, .5);
     } },
-    watercolor: { n: '水彩纸', size: 256, vign: 1.1, make(ctx, s, R) {
-      const h = add(fbm(s, [22, 11, 5], R, [1, .6, .35]), grain(s, R), .12), f = new Float32Array(s * s);
-      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-        const a = h[((y + s - 1) % s) * s + (x + s - 1) % s], b = h[((y + 1) % s) * s + (x + 1) % s];
-        f[y * s + x] = (a - b) * .55 + h[y * s + x] * .05;
-      }
-      paint(ctx, s, f, .45, .5);
-    } },
     xuan: { n: '宣纸', size: 320, make(ctx, s, R) {
       const f = add(fbm(s, [160, 80, 40], R, [.05, .035, .02]), grain(s, R), .035); paint(ctx, s, f, 1.4, 1.2, [60, 50, 40]);
       fibers(ctx, s, R, 160, [24, 80], .09, ['#4a3e30', '#ffffff'], 2.2, .45);
