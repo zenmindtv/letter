@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.1';
+const VERSION = 'V3.1.1';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1633,11 +1633,26 @@ function keySound(e) {
   else if (k === ' ') what = 'space';
   else if (k.length === 1 || k === 'Process' || e.isComposing || e.keyCode === 229) what = 'key';
   if (!what) return;
-  soundArmed = true; LetterSound.play(what);
+  soundArmed = true; lastKeySnd = performance.now(); LetterSound.play(what);
   if (what !== 'back' && e.currentTarget === wy) LetterHeads.strike();
   setTimeout(() => { soundArmed = false; }, 300);
 }
 wy.addEventListener('keydown', keySound); ed.addEventListener('keydown', keySound);
+// 备用：有些环境（如 Windows 桌面版的 WebView2 + 中文输入法）打拼音时不发 keydown，
+// 就在输入法更新、或文字真的输入进来时补一声；keydown 已经响过就不重复
+let lastKeySnd = 0;
+function fallbackSound(el) {
+  if (performance.now() - lastKeySnd < 80) return;
+  lastKeySnd = performance.now(); LetterSound.play('key');
+  if (el === wy) LetterHeads.strike();
+}
+[wy, ed].forEach(el => {
+  el.addEventListener('compositionupdate', () => fallbackSound(el));
+  el.addEventListener('input', e => { if (/^insert(Text|CompositionText|FromComposition)/.test(e.inputType || '')) fallbackSound(el); });
+});
+// 声音解锁：点一下页面也算，不只靠按键
+document.addEventListener('pointerdown', () => LetterSound.init(), { passive: true });
+wy.addEventListener('compositionstart', () => LetterSound.init());
 ['click', 'keyup', 'focus'].forEach(ev => wy.addEventListener(ev, () => typewriter()));
 wy.addEventListener('blur', () => setTimeout(updateRail, 0));
 document.addEventListener('selectionchange', () => { if (mode === 'write' && wy.contains(getSelection().anchorNode)) { cancelAnimationFrame(twRaf); twRaf = requestAnimationFrame(updateRail); } });

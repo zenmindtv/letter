@@ -135,3 +135,4 @@
 - 不支持选文件夹的浏览器（Safari、Firefox、Mac 桌面版）：Ctrl/⌘+S 直接下载 .md。
 - 删除信件不会删文件夹里的文件；改标题不改已有文件名。
 - V3.1：新增 guide.html 使用说明页（暖纸色、霞鹜文楷标题、左侧目录跟随滚动、Mac 上快捷键显示 ⌘），顶栏品牌旁加「使用说明」按钮，新窗口打开。改了功能要同步改 guide.html。
+- V3.1.1：Windows 桌面版（WebView2）打拼音时不发 keydown，导致没声音。加了备用：compositionupdate 和 input（insertText / insertCompositionText / insertFromComposition）时，如果 80ms 内 keydown 没响过就补一声并让打字杆敲一下；点页面也会解锁声音。
