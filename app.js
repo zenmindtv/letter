@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.8';
+const VERSION = 'V3.9';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -106,6 +106,7 @@ function normalizeS(s) {
   }
   if (s.material === 'watercolor' || s.material === 'folded') s.material = s.material === 'folded' ? 'smooth' : 'cotton';
   if (['folded', 'grid', 'dots', 'aged', 'gaozhi'].includes(s.paper)) s.paper = '';
+  if (s.decor === 'cloud' || s.decor === 'opera') s.decor = 'none';   // V3.9：去掉祥云和悉尼歌剧院
   // V3.6：纸张缩成 24 款，下面这些不再单列，信的样子保持不变
   if (s.paper && !PRESETS.some(p => p.id === s.paper)) s.paper = ({ goldred: 'goldred' })[s.paper] || '';   // V3.2：这几款和线格 / 材质重复，去掉
   if (s.font === 'xiaowei') s.font = 'goround';   // V2.6：站酷小薇、庆科黄油换成昭源甜圆、霞鹜漫黑

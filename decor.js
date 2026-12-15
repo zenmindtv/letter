@@ -180,22 +180,6 @@
       },
     },
 
-    cloud: {
-      n: '祥云', draw(W, H, m, dark) {
-        const col = dark ? '#e0b48a' : '#b0533c';
-        const cloud = (sc, flip) => {
-          const g = (x, y, r) => `M${r1(x + r)} ${r1(y)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(-r * .5)} ${r1(r * .87)}a${r1(r * .55)} ${r1(r * .55)} 0 1 1 ${r1(-r * .2)} ${r1(-r * .9)}`;
-          let d = `<path d='${g(30, 30, 16)}${g(58, 22, 12)}${g(80, 34, 9)}' />`;
-          d += `<path d='M12 44C30 50 60 50 92 40C104 36 112 40 118 46M20 48C40 56 70 56 96 48' />`;
-          d += `<path d='M26 46c-6 4-8 10-4 14c4 3 9 0 8-4' />`;
-          return `<g transform='translate(${flip ? 130 * sc : 0} 0) scale(${flip ? -sc : sc} ${sc})' fill='none' stroke='${col}' stroke-width='${r1(1.4 / sc)}' stroke-linecap='round' opacity='.75'>${d}</g>`;
-        };
-        const sc = Math.min(W / 560, 1.2), w = 130 * sc, h = 66 * sc;
-        return { layers: [{ img: svgURL(w, h, cloud(sc, false)), w, h, pos: `left ${Math.round(m * .25)}px top ${Math.round(m * .2)}px` }, { img: svgURL(w, h, cloud(sc, true)), w, h, pos: `right ${Math.round(m * .25)}px bottom ${Math.round(m * .15)}px` }] };
-      },
-    },
-
-    /* ---------- 小动物（主图 + 另一个角的小点缀） ---------- */
     dog: { n: '小狗', draw(W, H, m, dark) {
       const c = dark ? '#d8cdb8' : '#6a5440', red = dark ? '#e39a8a' : '#c0503c';
       const body = `<g fill='none' stroke='${c}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>
@@ -239,14 +223,20 @@
     } },
     dragonfly: { n: '蜻蜓', draw(W, H, m, dark) {
       const c = dark ? '#b7d3cf' : '#3f6c69', g = dark ? '#c9d6a6' : '#5f7a3a';
-      const wing = (cx, cy, ry, a) => `<ellipse cx='${cx}' cy='${cy}' rx='6.5' ry='${ry}' transform='rotate(${a} ${cx} ${cy})' fill='${c}' fill-opacity='.09'/><path d='M${cx} ${cy - ry * .85}L${cx} ${cy + ry * .85}' transform='rotate(${a} ${cx} ${cy})' stroke-width='.5'/>`;
-      const body = `<g transform='rotate(-22 60 45)' fill='none' stroke='${c}' stroke-width='1.1' stroke-linecap='round'>
-        ${wing(30, 22, 22, 18)}${wing(30, 68, 22, -18)}${wing(41, 24, 20, 38)}${wing(41, 66, 20, -38)}
-        <circle cx='17' cy='45' r='5' fill='${c}' fill-opacity='.25'/><ellipse cx='30' cy='45' rx='8' ry='4.5' fill='${c}' fill-opacity='.2'/>
-        <path d='M38 45H112' stroke-width='2.2'/><path d='M50 42.5v5M60 42.5v5M70 42.5v5M80 42.5v5M90 42.5v5M100 42.5v5' stroke-width='.6'/></g>`;
+      // 身体沿横轴（头在左、尾巴在右），四片翅膀都从胸口（tx,ty）长出来，画布四周留足空间不会被切掉
+      const tx = 40, ty = 60;
+      const wing = (dx, dy, len, wd) => {
+        const a = Math.atan2(dy, dx) * 180 / Math.PI, cx = tx + Math.cos(a * Math.PI / 180) * len / 2, cy = ty + Math.sin(a * Math.PI / 180) * len / 2;
+        return `<g transform='rotate(${r1(a)} ${r1(cx)} ${r1(cy)})'><ellipse cx='${r1(cx)}' cy='${r1(cy)}' rx='${r1(len / 2)}' ry='${wd}' fill='${c}' fill-opacity='.1'/><path d='M${r1(cx - len / 2 + 2)} ${r1(cy)}H${r1(cx + len / 2 - 3)}M${r1(cx - len * .1)} ${r1(cy - wd * .55)}L${r1(cx + len * .3)} ${r1(cy - wd * .2)}' stroke-width='.5'/></g>`;
+      };
+      const body = `<g transform='rotate(-20 70 60)' fill='none' stroke='${c}' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'>
+        ${wing(-.28, -1, 40, 7)}${wing(.22, -1, 37, 7.5)}${wing(-.28, 1, 40, 7)}${wing(.22, 1, 37, 7.5)}
+        <circle cx='26' cy='60' r='5.2' fill='${c}' fill-opacity='.25'/><circle cx='24' cy='57.5' r='1.4' fill='${c}' stroke='none'/><circle cx='24' cy='62.5' r='1.4' fill='${c}' stroke='none'/>
+        <ellipse cx='39' cy='60' rx='8' ry='4.6' fill='${c}' fill-opacity='.2'/>
+        <path d='M47 60H122' stroke-width='2.3'/><path d='M57 57.6v4.8M67 57.6v4.8M77 57.6v4.8M87 57.6v4.8M97 57.6v4.8M107 57.6v4.8' stroke-width='.6'/><path d='M122 60l4 -2.2M122 60l4 2.2' stroke-width='.9'/></g>`;
       const reed = `<g fill='none' stroke='${g}' stroke-width='1.2' stroke-linecap='round'><path d='M20 110C22 80 18 50 26 20'/><path d='M40 110C40 84 44 60 40 36'/><path d='M58 110C56 90 62 74 70 58'/><path d='M8 110C14 96 6 86 0 80'/></g><g fill='${g}' fill-opacity='.35'><ellipse cx='26' cy='24' rx='3' ry='9'/><ellipse cx='40' cy='40' rx='3' ry='8'/></g>`;
-      const k = Math.min(W * .2, 140) / 120;
-      return { layers: [{ img: svgURL(120 * k, 90 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 120 * k, h: 90 * k, pos: `right ${Math.round(m * .35)}px top ${Math.round(m * .25)}px` }, { img: svgURL(76, 110, reed), w: 76, h: 110, pos: `left ${Math.round(m * .3)}px bottom 0` }] };
+      const k = Math.min(W * .22, 150) / 140;
+      return { layers: [{ img: svgURL(140 * k, 120 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 140 * k, h: 120 * k, pos: `right ${Math.round(m * .25)}px top ${Math.round(m * .1)}px` }, { img: svgURL(76, 110, reed), w: 76, h: 110, pos: `left ${Math.round(m * .3)}px bottom 0` }] };
     } },
     butterfly: { n: '蝴蝶', draw(W, H, m, dark) {
       const c = dark ? '#e0cfa8' : '#6b5232', o = dark ? '#f0b36a' : '#d98c3f', pk = dark ? '#eaa3b4' : '#c95a78';
@@ -261,12 +251,42 @@
       return { layers: [{ img: svgURL(110 * k, 90 * k, `<g transform='scale(${r1(k * 100) / 100}) rotate(-12 55 45)'>${fly(o)}</g>`), w: 110 * k, h: 90 * k, pos: `right ${Math.round(m * .35)}px top ${Math.round(m * .25)}px` }, { img: svgURL(124, 100, sm), w: 124, h: 100, pos: `left ${Math.round(m * .3)}px bottom ${Math.round(m * .1)}px` }] };
     } },
 
+    /* ---------- 名车：侧面线描，停在右下角 ---------- */
+    ae86: { n: 'AE86', draw(W, H, m, dark) {
+      const c = dark ? '#d6d9de' : '#3e434a', y = dark ? '#f0c95a' : '#d9a520';
+      // 掀背小车，上白下黑的熊猫配色，前面一只跳灯
+      const body = `<g fill='none' stroke='${c}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>
+        <path d='M8 52L10 40Q11 36 16 35L46 33L60 20Q62 18 66 18H100Q104 18 110 22.5L138 35Q143 37 144 41L144 52Z' fill='${c}' fill-opacity='.06'/>
+        <path d='M9 45H144V52H9Z' fill='${c}' fill-opacity='.32' stroke='none'/>
+        <path d='M63 33L72 22H91V33ZM95 22H101Q105 22 109 25.5L125 33H95Z' fill='${c}' fill-opacity='.14'/>
+        <path d='M93 22V45M62 33H128'/><path d='M136 34.5L142 37' stroke-width='.8'/><path d='M14 36h10l-1 3h-9z' fill='${y}' fill-opacity='.55'/><path d='M133 38h7v3h-8z' stroke-width='.9'/>
+        <circle cx='36' cy='52' r='9.5' fill='${dark ? '#2a2c30' : '#fbfaf6'}'/><circle cx='36' cy='52' r='4'/><circle cx='118' cy='52' r='9.5' fill='${dark ? '#2a2c30' : '#fbfaf6'}'/><circle cx='118' cy='52' r='4'/>
+        <path d='M2 62.5H150' stroke-width='.9' opacity='.6'/><path d='M150 30h10M152 38h12M150 46h8' stroke-width='.8' opacity='.5'/></g>`;
+      // 右上角：一块「前方弯道」的路牌
+      const acc = `<g fill='none' stroke='${c}' stroke-width='1.1' stroke-linejoin='round'><path d='M30 6L52 28L30 50L8 28Z' fill='${y}' fill-opacity='.22'/><path d='M24 40C24 30 36 32 36 22C36 18 34 16 33 15' stroke-width='1.6' stroke-linecap='round'/><path d='M29 15L33 13L35 17' stroke-width='1.3'/><path d='M30 50V60' /></g>`;
+      const k = Math.min(W * .3, 180) / 165;
+      return { layers: [{ img: svgURL(165 * k, 68 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 165 * k, h: 68 * k, pos: `right ${Math.round(m * .35)}px bottom ${Math.round(m * .3)}px` }, { img: svgURL(60, 62, acc), w: 60, h: 62, pos: `right ${Math.round(m * .45)}px top ${Math.round(m * .3)}px` }] };
+    } },
+    s2000: { n: 'S2000', draw(W, H, m, dark) {
+      const c = dark ? '#e6c8c4' : '#5a3434', r = dark ? '#f07a72' : '#c8352f';
+      // 低趴的敞篷跑车：长车头、短车尾，座椅后面两个防滚架
+      const body = `<g fill='none' stroke='${c}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>
+        <path d='M6 50L8 42Q9 38 16 37L52 33L70 28Q74 27 78 28L96 31H128Q140 32 146 38L148 50Z' fill='${r}' fill-opacity='.12'/>
+        <path d='M68 31L77 23.4H80' stroke-width='1.5'/><path d='M84 30Q90 24 96 30M98 31Q103 25 108 31' stroke-width='1.6'/><path d='M80 30V36' stroke-width='.9'/>
+        <path d='M16 41L40 39' stroke-width='.9'/><path d='M12 39h9l-1 2.4h-8.5z' fill='${r}' fill-opacity='.45'/><path d='M138 40h7v2.4h-7z' fill='${r}' fill-opacity='.55'/>
+        <path d='M54 36H136' stroke-width='.8' opacity='.7'/>
+        <circle cx='34' cy='50' r='9.5' fill='${dark ? '#2a2c30' : '#fbfaf6'}'/><circle cx='34' cy='50' r='4.2'/><path d='M34 41.5V58.5M25.5 50H42.5' stroke-width='.6'/>
+        <circle cx='122' cy='50' r='9.5' fill='${dark ? '#2a2c30' : '#fbfaf6'}'/><circle cx='122' cy='50' r='4.2'/><path d='M122 41.5V58.5M113.5 50H130.5' stroke-width='.6'/>
+        <path d='M2 60.5H152' stroke-width='.9' opacity='.6'/><path d='M154 34h10M156 42h12M154 50h8' stroke-width='.8' opacity='.5'/></g>`;
+      // 右上角：一面方格旗
+      let flag = '';
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) flag += `<rect x='${14 + i * 8}' y='${8 + j * 7 + i * 1.2}' width='8' height='7' fill='${c}' fill-opacity='.45'/>`;
+      const acc = `<g fill='none' stroke='${c}' stroke-width='1.1' stroke-linejoin='round'><path d='M14 8Q30 4 46 13V34Q30 26 14 30Z' fill='${c}' fill-opacity='.05'/>${flag}<path d='M14 4V58' stroke-width='1.5' stroke-linecap='round'/></g>`;
+      const k = Math.min(W * .3, 180) / 168;
+      return { layers: [{ img: svgURL(168 * k, 66 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 168 * k, h: 66 * k, pos: `right ${Math.round(m * .35)}px bottom ${Math.round(m * .3)}px` }, { img: svgURL(54, 60, acc), w: 54, h: 60, pos: `right ${Math.round(m * .45)}px top ${Math.round(m * .3)}px` }] };
+    } },
+
     /* ---------- 城市地标（页底一条线描 + 右上角太阳飞鸟） ---------- */
-    opera: { n: '悉尼歌剧院', draw: (W, H, m, dark) => landmark(W, H, m, dark, 160, `
-        <path d='M18 86C22 60 38 44 58 40C52 56 50 72 52 86' fill='C' fill-opacity='.08'/><path d='M46 86C50 58 66 40 90 33C84 52 82 70 84 86' fill='C' fill-opacity='.08'/>
-        <path d='M78 86C82 60 96 46 116 41C112 58 110 72 112 86' fill='C' fill-opacity='.08'/><path d='M104 86C108 66 120 56 136 53C132 66 131 76 132 86' fill='C' fill-opacity='.08'/>
-        <path d='M30 86C34 66 44 54 56 46M62 86C66 64 76 50 88 40M94 86C98 68 106 56 114 48M118 86C120 72 126 64 134 58' stroke-width='.5'/>
-        <path d='M4 86H156M10 92H150'/>`, 'gulls') },
     london: { n: '伦敦塔桥', draw: (W, H, m, dark) => landmark(W, H, m, dark, 176, `
         <path d='M36 88V34H54V88M122 88V34H140V88' fill='C' fill-opacity='.08'/><path d='M34 34L45 14L56 34M120 34L131 14L142 34'/><path d='M45 14V8M131 14V8'/>
         <path d='M36 34h-3v-6M54 34h3v-6M122 34h-3v-6M140 34h3v-6'/><path d='M42 50h6v10h-6zM128 50h6v10h-6z' stroke-width='.6'/>
