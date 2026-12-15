@@ -460,6 +460,74 @@
       const margin = `linear-gradient(to right,transparent ${ml - 10}px,rgba(205,70,70,.55) ${ml - 10}px,rgba(205,70,70,.55) ${ml - 9}px,transparent ${ml - 9}px)`;
       return { layers: [{ img: hole, w: hw, h: step, pos: '0 6px', rep: 'repeat-y' }, { img: margin, w: '100%', h: '100%', pos: '0 0', rep: 'no-repeat' }], padL: Math.round(ml + 2 - m) };
     }
+    /* ---------- 节日与派对纸：图案只在页边和四角 ---------- */
+    const full = body => ({ img: rawSVG(W, H, body), w: W, h: H, pos: 'left top' });
+    const heart = (x, y, k, fill, stroke, sw = 1) => `<path transform='translate(${r1(x)} ${r1(y)}) scale(${r1(k * 100) / 100})' d='M0 .32C-.12 .22 -.55 -.04 -.55 -.34C-.55 -.6 -.24 -.72 0 -.45C.24 -.72 .55 -.6 .55 -.34C.55 -.04 .12 .22 0 .32Z' fill='${fill}' stroke='${stroke}' stroke-width='${r1(sw / k * 100) / 100}'/>`;
+    const burst = (x, y, r, c, n = 18) => { let o = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + .2, c1 = Math.cos(a), s1 = Math.sin(a); o += `<path d='M${r1(x + c1 * r * .22)} ${r1(y + s1 * r * .22)}L${r1(x + c1 * r * .86)} ${r1(y + s1 * r * .86)}' stroke='${c}' stroke-width='1.1' stroke-linecap='round' opacity='.7'/><circle cx='${r1(x + c1 * r)}' cy='${r1(y + s1 * r)}' r='${r1(Math.max(1.2, r * .035))}' fill='${c}'/>`; if (i % 2) o += `<circle cx='${r1(x + c1 * r * .6)}' cy='${r1(y + s1 * r * .6)}' r='1.1' fill='${c}' opacity='.8'/>`; } return o + `<circle cx='${r1(x)}' cy='${r1(y)}' r='${r1(r * .06)}' fill='${c}' opacity='.9'/>`; };
+    const holly = (x, y, k, rot) => {
+      const leaf = a => { const L = 46, w = 13, pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([t * L, -w * Math.sin(Math.PI * t) * (i % 2 ? .72 : 1)]); } for (let i = 8; i >= 0; i--) { const t = i / 8; pts.push([t * L, w * Math.sin(Math.PI * t) * (i % 2 ? .72 : 1)]); } return `<g transform='rotate(${a})'><path d='M${pts.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L')}Z' fill='#3f7a4a' stroke='#c9e0b8' stroke-opacity='.35' stroke-width='.8'/><path d='M2 0H44' stroke='#cfe6c0' stroke-opacity='.45' stroke-width='.8'/></g>`; };
+      return `<g transform='translate(${r1(x)} ${r1(y)}) scale(${r1(k * 100) / 100}) rotate(${rot})'>${leaf(-18)}${leaf(52)}${leaf(118)}<circle cx='-2' cy='-4' r='6' fill='#d8342f'/><circle cx='7' cy='3' r='6' fill='#c62a27'/><circle cx='-5' cy='7' r='5.4' fill='#e0433c'/><circle cx='-4' cy='-6' r='1.6' fill='#fff' opacity='.7'/><circle cx='5' cy='1' r='1.5' fill='#fff' opacity='.6'/></g>`;
+    };
+    if (kind === 'cny') {
+      const g = '#e2bd66', b = r1(m * .3), lr = m * .25;
+      const lantern = x => { const y0 = b + m * .25, cy = y0 + m * .38; return `<path d='M${r1(x)} 0V${r1(y0)}' stroke='${g}' stroke-width='1.2'/><rect x='${r1(x - lr * .55)}' y='${r1(y0)}' width='${r1(lr * 1.1)}' height='${r1(lr * .25)}' rx='2' fill='${g}'/><ellipse cx='${r1(x)}' cy='${r1(cy)}' rx='${r1(lr)}' ry='${r1(lr * 1.1)}' fill='#e04a2e' stroke='${g}' stroke-width='1.3'/><ellipse cx='${r1(x)}' cy='${r1(cy)}' rx='${r1(lr * .55)}' ry='${r1(lr * 1.1)}' fill='none' stroke='${g}' stroke-width='.8' opacity='.7'/><path d='M${r1(x)} ${r1(cy - lr * 1.1)}V${r1(cy + lr * 1.1)}' stroke='${g}' stroke-width='.8' opacity='.7'/><ellipse cx='${r1(x - lr * .3)}' cy='${r1(cy - lr * .35)}' rx='${r1(lr * .22)}' ry='${r1(lr * .4)}' fill='#fff' opacity='.12'/><rect x='${r1(x - lr * .45)}' y='${r1(cy + lr * 1.05)}' width='${r1(lr * .9)}' height='${r1(lr * .22)}' rx='2' fill='${g}'/><path d='M${r1(x)} ${r1(cy + lr * 1.27)}v${r1(lr * .35)}M${r1(x - lr * .22)} ${r1(cy + lr * 1.45)}l${r1(-lr * .05)} ${r1(lr * .6)}M${r1(x)} ${r1(cy + lr * 1.6)}v${r1(lr * .55)}M${r1(x + lr * .22)} ${r1(cy + lr * 1.45)}l${r1(lr * .05)} ${r1(lr * .6)}' stroke='${g}' stroke-width='1.1' stroke-linecap='round'/>`; };
+      const fret = (x, y, sx, sy) => `<path transform='translate(${r1(x)} ${r1(y)}) scale(${sx} ${sy})' d='M0 22V0H22M5 22V5H17V12H10' fill='none' stroke='${g}' stroke-width='1.3' stroke-linecap='square'/>`;
+      const cloud = (x, y, k) => `<path transform='translate(${r1(x)} ${r1(y)}) scale(${k})' d='M0 10c0-6 8-8 11-3c2-6 12-6 13 1c5-2 9 3 6 7H2c-2 0-2-3-2-5zM8 10c2-2 5-2 6 0M19 8c2-2 5-1 5 1' fill='none' stroke='${g}' stroke-width='1.1' opacity='.85'/>`;
+      const body = `<rect x='${b}' y='${b}' width='${r1(W - b * 2)}' height='${r1(H - b * 2)}' fill='none' stroke='${g}' stroke-width='1.4' opacity='.85'/><rect x='${r1(b + 5)}' y='${r1(b + 5)}' width='${r1(W - b * 2 - 10)}' height='${r1(H - b * 2 - 10)}' fill='none' stroke='${g}' stroke-width='.6' opacity='.6'/>`
+        + fret(b + 10, b + 10, 1, 1) + fret(W - b - 10, b + 10, -1, 1) + fret(b + 10, H - b - 10, 1, -1) + fret(W - b - 10, H - b - 10, -1, -1)
+        + lantern(m * 1.15) + lantern(W - m * 1.15)
+        + cloud(m * .9, H - b - 26, 1.2) + cloud(W - m * .9 - 38, H - b - 26, 1.2);
+      return { layers: [full(body)], padT: Math.round(m * .65) };
+    }
+    if (kind === 'xmas') {
+      const g = '#e3c56f', b = r1(m * .3);
+      const bauble = (x, len, r, c) => `<path d='M${r1(x)} 0V${r1(len)}' stroke='${g}' stroke-width='.8' opacity='.8'/><rect x='${r1(x - r * .3)}' y='${r1(len - 2)}' width='${r1(r * .6)}' height='${r1(r * .35)}' rx='1' fill='${g}'/><circle cx='${r1(x)}' cy='${r1(len + r)}' r='${r1(r)}' fill='${c}'/><path d='M${r1(x - r * .85)} ${r1(len + r * .9)}q${r1(r * .85)} ${r1(r * .4)} ${r1(r * 1.7)} 0' stroke='${g}' stroke-width='.9' fill='none' opacity='.8'/><circle cx='${r1(x - r * .35)}' cy='${r1(len + r * .6)}' r='${r1(r * .22)}' fill='#fff' opacity='.55'/>`;
+      const star = (x, y, r) => `<path transform='translate(${r1(x)} ${r1(y)})' d='M0 ${-r}L${r1(r * .26)} ${r1(-r * .3)}L${r1(r * .95)} ${r1(-r * .3)}L${r1(r * .4)} ${r1(r * .12)}L${r1(r * .6)} ${r1(r * .82)}L0 ${r1(r * .4)}L${r1(-r * .6)} ${r1(r * .82)}L${r1(-r * .4)} ${r1(r * .12)}L${r1(-r * .95)} ${r1(-r * .3)}L${r1(-r * .26)} ${r1(-r * .3)}Z' fill='${g}'/>`;
+      const body = `<rect x='${b}' y='${b}' width='${r1(W - b * 2)}' height='${r1(H - b * 2)}' rx='10' fill='none' stroke='${g}' stroke-width='1.2' opacity='.75'/>`
+        + holly(b + m * .35, b + m * .35, m / 90, 0) + holly(W - b - m * .35, H - b - m * .35, m / 90, 180)
+        + bauble(W - m * 1.3, m * .34, m * .12, '#c8342f') + bauble(W - m * .92, m * .5, m * .14, g) + bauble(W - m * .55, m * .26, m * .11, '#f4efe2')
+        + star(W / 2, b, m * .14) + star(m * .9, H - b - m * .2, m * .07) + star(W - m * 2.4, m * .38, m * .06);
+      return { layers: [full(body)] };
+    }
+    if (kind === 'moonfest') {
+      const r = m * .58, cx = W - m * 1.05, cy = m * .95;
+      const flower = (x, y, k) => `<g transform='translate(${r1(x)} ${r1(y)}) scale(${k})' fill='#f2c14e'><circle cx='0' cy='-2.2' r='2'/><circle cx='2.2' cy='0' r='2'/><circle cx='0' cy='2.2' r='2'/><circle cx='-2.2' cy='0' r='2'/><circle r='1.2' fill='#e09a2a'/></g>`;
+      let osm = `<path d='M${r1(m * .15)} ${r1(H - m * .2)}C${r1(m * .6)} ${r1(H - m * .5)} ${r1(m * 1)} ${r1(H - m * .55)} ${r1(m * 1.7)} ${r1(H - m * .45)}M${r1(m * .8)} ${r1(H - m * .5)}C${r1(m * .95)} ${r1(H - m * .8)} ${r1(m * 1.2)} ${r1(H - m * .9)} ${r1(m * 1.45)} ${r1(H - m * .95)}' stroke='#b08a4a' stroke-width='1.6' fill='none' stroke-linecap='round'/>`;
+      [[.5, .48, 1], [.62, .4, .8], [1.05, .58, .9], [1.2, .82, .85], [1.4, .9, 1], [1.62, .5, .9], [.95, .72, .7], [1.75, .4, .7]].forEach(([fx, fy, k]) => { osm += flower(m * fx, H - m * fy, k * m / 80); });
+      [[.75, .62, -30], [1.3, .62, 25], [1.1, .95, -60]].forEach(([fx, fy, a]) => { osm += `<ellipse cx='${r1(m * fx)}' cy='${r1(H - m * fy)}' rx='${r1(m * .14)}' ry='${r1(m * .05)}' transform='rotate(${a} ${r1(m * fx)} ${r1(H - m * fy)})' fill='#5f7a46' opacity='.9'/>`; });
+      const cloud = (x, y, k) => `<path transform='translate(${r1(x)} ${r1(y)}) scale(${k})' d='M0 8c6 0 6-7 13-6c3-5 13-4 14 2c5-2 11 1 10 4H0z' fill='#2c3858' stroke='#e9d9a8' stroke-opacity='.45' stroke-width='.9'/>`;
+      const body = `<defs><radialGradient id='mf'><stop offset='0' stop-color='#fff4d2'/><stop offset='.75' stop-color='#f5dc98'/><stop offset='1' stop-color='#e6c272'/></radialGradient></defs>`
+        + `<circle cx='${r1(cx)}' cy='${r1(cy)}' r='${r1(r * 1.7)}' fill='#f8e6b0' opacity='.07'/><circle cx='${r1(cx)}' cy='${r1(cy)}' r='${r1(r * 1.25)}' fill='#f8e6b0' opacity='.08'/>`
+        + `<circle cx='${r1(cx)}' cy='${r1(cy)}' r='${r1(r)}' fill='url(#mf)'/>`
+        + `<g transform='translate(${r1(cx - r * .15)} ${r1(cy + r * .05)}) scale(${r1(r / 60 * 100) / 100})' fill='#c9a35a' opacity='.32'><ellipse cx='0' cy='8' rx='13' ry='10'/><circle cx='12' cy='-2' r='7'/><ellipse cx='12' cy='-16' rx='2.6' ry='9' transform='rotate(-12 12 -16)'/><ellipse cx='17' cy='-15' rx='2.4' ry='8' transform='rotate(14 17 -15)'/></g>`
+        + cloud(cx - r * 1.25, cy + r * .45, m / 70) + cloud(cx - r * .1, cy + r * .78, m / 95) + osm;
+      return { layers: [full(body)], padT: Math.round(m * .55) };
+    }
+    if (kind === 'birthday') {
+      const cols = ['#f07a8a', '#f5b83d', '#5cb8c9', '#8fc46e', '#a98be0', '#f59a5a'];
+      const swag = (x0, x1, y, sag, n, off) => { let o = `<path d='M${r1(x0)} ${r1(y)}Q${r1((x0 + x1) / 2)} ${r1(y + sag * 2)} ${r1(x1)} ${r1(y)}' stroke='#c9a27a' stroke-width='1' fill='none'/>`; for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, yy = y + sag * 2 * 2 * t * (1 - t) * 1, fw = (x1 - x0) / n * .62, fh = m * .3; o += `<path d='M${r1(x - fw / 2)} ${r1(yy)}L${r1(x + fw / 2)} ${r1(yy)}L${r1(x)} ${r1(yy + fh)}Z' fill='${cols[(i + off) % cols.length]}' opacity='.85'/>`; } return o; };
+      const balloon = (x, y, r, c, tx, ty) => `<path d='M${r1(x)} ${r1(y + r * 1.15)}C${r1(x - r * .3)} ${r1(y + r * 2)} ${r1(tx + r * .3)} ${r1(ty - r)} ${r1(tx)} ${r1(ty)}' stroke='#b49a86' stroke-width='.8' fill='none'/><ellipse cx='${r1(x)}' cy='${r1(y)}' rx='${r1(r)}' ry='${r1(r * 1.15)}' fill='${c}' opacity='.82'/><path d='M${r1(x - 3)} ${r1(y + r * 1.15 + 4)}L${r1(x)} ${r1(y + r * 1.15 - 1)}L${r1(x + 3)} ${r1(y + r * 1.15 + 4)}Z' fill='${c}'/><ellipse cx='${r1(x - r * .35)}' cy='${r1(y - r * .45)}' rx='${r1(r * .2)}' ry='${r1(r * .32)}' fill='#fff' opacity='.45' transform='rotate(-25 ${r1(x - r * .35)} ${r1(y - r * .45)})'/>`;
+      const br = m * .24, bx = W - m * .5, by = H - m * .3;
+      const curl = (x, y, c) => `<path d='M${r1(x)} ${r1(y)}c8-10 18 2 10 8s-14-6-2-12s20 4 14 12' stroke='${c}' stroke-width='1.6' fill='none' stroke-linecap='round' opacity='.75'/>`;
+      const body = swag(m * .25, W / 2, m * .22, m * .18, 7, 0) + swag(W / 2, W - m * .25, m * .22, m * .18, 7, 3)
+        + balloon(bx - br * .2, H - m * 2.5, br, cols[0], bx, by) + balloon(bx + br * .35, H - m * 1.95, br * .9, cols[2], bx, by) + balloon(bx - br * .45, H - m * 1.45, br * .85, cols[1], bx, by)
+        + curl(m * .4, H - m * .5, cols[4]) + curl(m * 1.2, H - m * .35, cols[3]) + curl(m * 2.1, H - m * .55, cols[5]);
+      return { layers: [full(body)] };
+    }
+    if (kind === 'love') {
+      const p = '#d9456a', b = r1(m * .3);
+      const body = `<rect x='${b}' y='${b}' width='${r1(W - b * 2)}' height='${r1(H - b * 2)}' rx='12' fill='none' stroke='${p}' stroke-width='1' opacity='.45'/><rect x='${r1(b + 5)}' y='${r1(b + 5)}' width='${r1(W - b * 2 - 10)}' height='${r1(H - b * 2 - 10)}' rx='9' fill='none' stroke='${p}' stroke-width='.6' opacity='.3' stroke-dasharray='2 4'/>`
+        + `<rect x='${r1(W / 2 - 14)}' y='${r1(b - 8)}' width='28' height='16' fill='#f8e4e6'/>` + heart(W / 2, b + 1, 18, p, 'none')
+        + heart(W - m * .62, m * .62, m * .42, p, 'none') + heart(W - m * 1.1, m * .42, m * .24, 'none', p, 1.2) + heart(W - m * .45, m * 1.12, m * .2, '#f08aa2', 'none') + heart(W - m * 1.32, m * .78, m * .12, p, 'none')
+        + heart(m * .62, H - m * .55, m * .38, '#f08aa2', 'none') + heart(m * 1.08, H - m * .38, m * .2, 'none', p, 1.2) + heart(m * .42, H - m * 1.05, m * .16, p, 'none');
+      return { layers: [full(body)] };
+    }
+    if (kind === 'fireworks') {
+      let body = burst(m * 1.25, m * .95, m * .78, '#f2c964', 20) + burst(W - m * 1.55, m * .8, m * .62, '#f39ac0', 18) + burst(W * .56, m * .55, m * .4, '#8fdcef', 14) + burst(W * .32, m * .4, m * .22, '#f4efe2', 10);
+      body += `<path d='M${r1(m * 1.25)} ${r1(m * 1.9)}q${r1(-m * .1)} ${r1(m * .5)} ${r1(m * .05)} ${r1(m * 1.1)}' stroke='#f2c964' stroke-width='1' stroke-dasharray='2 4' fill='none' opacity='.5'/>`;
+      [[.45, .6], [2.2, 1.3], [W / m - 2.6, .3], [W / m - .5, 1.5]].forEach(([fx, fy]) => { const x = m * fx, y = m * fy; body += `<path d='M${r1(x)} ${r1(y - 4)}V${r1(y + 4)}M${r1(x - 4)} ${r1(y)}H${r1(x + 4)}' stroke='#f4efe2' stroke-width='1' opacity='.6'/>`; });
+      return { layers: [full(body)], padT: Math.round(m * .85) };
+    }
     return { layers: [] };
   }
   window.LetterDecor = { DECORS, decorFor, mix, ornament };

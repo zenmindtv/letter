@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.1.1';
+const VERSION = 'V3.2';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -31,16 +31,12 @@ const PRESETS = [
   { id: 'kgray',    n: '暖灰',   c: '#eeebe5', mat: 'smooth',     rule: 'none' },
   { id: 'kivory',   n: '米白',   c: '#f6f2ea', mat: 'smooth',     rule: 'none' },
   { id: 'rose',     n: '胭脂',   c: '#f4e3dc', mat: 'cotton',     rule: 'lines' },
-  { id: 'grid',     n: '方格本',  c: '#f8f6f0', mat: 'smooth',     rule: 'grid' },
-  { id: 'dots',     n: '点阵本',  c: '#f7f5ef', mat: 'smooth',     rule: 'dots' },
   { id: 'linen',    n: '亚麻',   c: '#ece6d8', mat: 'linen',      rule: 'none' },
   { id: 'recycled', n: '再生纸',  c: '#e9e6dd', mat: 'recycled',   rule: 'lines' },
   { id: 'kraft',    n: '牛皮纸',  c: '#d6bd96', mat: 'kraft',      rule: 'none' },
   { id: 'parch',    n: '羊皮纸',  c: '#ead9b5', mat: 'parchment',  rule: 'none' },
-  { id: 'aged',     n: '做旧信纸', c: '#eadcbf', mat: 'aged',       rule: 'lines' },
   { id: 'night',    n: '夜色',   c: '#1c1e22', mat: 'smooth',     rule: 'lines' },
   { id: 'airmail',  n: '航空信纸', c: '#f3f0e7', mat: 'laid',       rule: 'none', orn: 'airmail' },
-  { id: 'gaozhi',   n: '方格稿纸', c: '#f8f4ea', mat: 'smooth',     rule: 'gaozhi' },
   { id: 'postcard', n: '明信片',  c: '#f1e8d6', mat: 'cotton',     rule: 'none', orn: 'postcard', landscape: true },
   { id: 'notebook', n: '笔记本',  c: '#fbfaf6', mat: 'smooth',     rule: 'lines', orn: 'notebook' },
   { id: 'onion',    n: '葱皮打字纸', c: '#eeebe2', mat: 'laid',     rule: 'none' },
@@ -50,6 +46,13 @@ const PRESETS = [
   { id: 'washi',    n: '和纸',   c: '#f0ebe0', mat: 'washi',      rule: 'none' },
   { id: 'mpink',    n: '灰粉',   c: '#e8d7d1', mat: 'cotton',     rule: 'none' },
   { id: 'mblue',    n: '雾蓝',   c: '#d6dee4', mat: 'cotton',     rule: 'none' },
+  // 节日与派对：纸自带图案，选的时候把装饰清掉，免得两层撞在一起
+  { id: 'cny',      n: '新春红笺', c: '#b3271f', mat: 'gold',      rule: 'none', orn: 'cny', decor: 'none' },
+  { id: 'xmas',     n: '圣诞夜',  c: '#1f4a3a', mat: 'snow',       rule: 'none', orn: 'xmas', decor: 'none' },
+  { id: 'moonfest', n: '中秋月夜', c: '#1f2a44', mat: 'stars',     rule: 'none', orn: 'moonfest', decor: 'none' },
+  { id: 'birthday', n: '生日派对', c: '#fdf1ec', mat: 'confetti',  rule: 'none', orn: 'birthday', decor: 'none' },
+  { id: 'love',     n: '情人节',  c: '#f8e4e6', mat: 'cotton',     rule: 'none', orn: 'love', decor: 'none' },
+  { id: 'newyear',  n: '新年烟花', c: '#151a2e', mat: 'stars',     rule: 'none', orn: 'fireworks', decor: 'none' },
 ];
 const PAPER_COLORS = ['#fbfaf6', '#f6f2ea', '#eeebe5', '#f6f0e1', '#ead9b5', '#d6bd96', '#e0e9de', '#e7ece3', '#e6ebf0', '#e4e2f0', '#f4e3dc', '#e8d7d1', '#d6dee4', '#e3dccf', '#d9dfd3', '#a8322a', '#2b3a4a', '#1c1e22'];
 const RULES = [['none', '无'], ['lines', '横线'], ['red', '红线'], ['grid', '方格'], ['dots', '点阵'], ['gaozhi', '稿纸']];
@@ -103,7 +106,7 @@ function normalizeS(s) {
     s.v = 2;
   }
   if (s.material === 'watercolor' || s.material === 'folded') s.material = s.material === 'folded' ? 'smooth' : 'cotton';
-  if (s.paper === 'folded') s.paper = '';
+  if (['folded', 'grid', 'dots', 'aged', 'gaozhi'].includes(s.paper)) s.paper = '';   // V3.2：这几款和线格 / 材质重复，去掉
   if (s.font === 'xiaowei') s.font = 'goround';   // V2.6：站酷小薇、庆科黄油换成昭源甜圆、霞鹜漫黑
   if (s.font === 'qingke') s.font = 'marker';
   if (s.paper === 'water' || s.paper === 'sky') s.paper = '';
@@ -1349,6 +1352,7 @@ function buildPanel() {
     const b = e.target.closest('button[data-v]'); if (!b) return;
     const p = PRESETS.find(x => x.id === b.dataset.v);
     Object.assign(cur.s, { paper: p.id, paperColor: p.c, material: p.mat, rule: p.rule, orn: p.orn || '' });
+    if (p.decor) cur.s.decor = p.decor;
     if (p.landscape) { const F = FORMATS[cur.s.format]; if (F && F.h > F.w) cur.s.format = 'a5l'; }
     if (p.rule === 'gaozhi') cur.s.align = 'left';
     fixInk(); touch(); applySettings('paper');

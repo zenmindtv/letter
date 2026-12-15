@@ -134,6 +134,24 @@
       });
       function i0(v) { return Math.floor(v * 13) % 97; }
     } },
+    snow: { n: '雪点', size: 300, make(ctx, s, R) {
+      paint(ctx, s, grain(s, R), .05, .05);
+      specks(ctx, s, R, 70, 1.6, .55, ['#ffffff']);
+      specks(ctx, s, R, 14, 3.2, .35, ['#ffffff']);
+    } },
+    stars: { n: '星点', size: 320, make(ctx, s, R) {
+      paint(ctx, s, grain(s, R), .04, .05);
+      specks(ctx, s, R, 60, .8, .6, ['#ffffff', '#f3dc9a']);
+      const st = []; for (let i = 0; i < 6; i++) st.push([R() * s, R() * s, 2.5 + R() * 3]);
+      wrapDraw(ctx, s, () => { ctx.fillStyle = 'rgba(250,232,170,.75)'; for (const [x, y, r] of st) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); } });
+    } },
+    confetti: { n: '彩纸屑', size: 340, make(ctx, s, R) {
+      paint(ctx, s, grain(s, R), .05, .05);
+      const cols = ['#f07a8a', '#f5b83d', '#5cb8c9', '#8fc46e', '#a98be0', '#f59a5a'], list = [];
+      for (let i = 0; i < 46; i++) list.push([R() * s, R() * s, R() * 6.3, cols[Math.floor(R() * cols.length)], R()]);
+      wrapDraw(ctx, s, () => { for (const [x, y, a, c, k] of list) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = c; ctx.globalAlpha = .38; if (k < .45) { ctx.fillRect(-3.2, -1.2, 6.4, 2.4); } else if (k < .8) { ctx.beginPath(); ctx.arc(0, 0, 1.9, 0, 7); ctx.fill(); } else { ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.lineTo(2.3, 1.6); ctx.lineTo(-2.3, 1.6); ctx.fill(); } ctx.restore(); } });
+      ctx.globalAlpha = 1;
+    } },
     washi: { n: '和纸', size: 360, make(ctx, s, R) {
       const f = add(fbm(s, [180, 90, 45], R, [.04, .03, .02]), grain(s, R), .035); paint(ctx, s, f, 1.3, 1.1, [70, 60, 45]);
       fibers(ctx, s, R, 110, [40, 130], .16, ['#ffffff', '#ffffff', '#8a7a60'], 3, .7);
