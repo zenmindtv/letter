@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.2';
+const VERSION = 'V3.3';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1618,6 +1618,19 @@ function typewriter() {
   });
 }
 let bellLine = -1, soundArmed = false;
+/** 格式栏放在导轨下方：有字头时让开字头，没有字头时贴在当前行下面 */
+function placeToolbar(c, pr, vis) {
+  const tb = $('.toolbar');
+  if (!c || !vis || mode !== 'write') { tb.classList.remove('float'); tb.style.top = tb.style.left = ''; return; }
+  const below = ui.head === 'none' ? 14 : 70;
+  const h = tb.offsetHeight || 40, d = $('#desk').getBoundingClientRect();
+  let top = c.bottom + below;
+  if (top + h > d.bottom - 8) top = Math.max(d.top + 8, c.mid - c.L.lh * scale / 2 - h - 14);   // 太靠下就放到当前行上面
+  tb.classList.add('float');
+  tb.style.top = Math.round(top) + 'px';
+  tb.style.left = Math.round(pr.left + pr.width / 2) + 'px';
+  tb.style.maxWidth = Math.round(Math.min(d.width - 40, pr.width + 200)) + 'px';
+}
 function updateRail() {
   if (!window.LetterHeads || !cur) return;
   if (mode !== 'write' || ui.head === 'none') { LetterHeads.place(0, 0, 0, 0, false); return; }
@@ -1626,6 +1639,7 @@ function updateRail() {
   const vis = c.bottom > d.top + 20 && c.bottom < d.bottom - 60;
   LetterHeads.place(c.x, c.bottom, d.left, d.width - 14, vis);
   const pr = $('#writePaper').getBoundingClientRect();
+  placeToolbar(c, pr, vis);
   const relX = (c.x - pr.left) / scale - c.L.m, line = Math.round((c.mid - pr.top) / scale / c.L.lh);
   if (relX > c.L.cw * .9 && bellLine !== line) { bellLine = line; if (soundArmed) LetterSound.play('bell'); }
 }
