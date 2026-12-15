@@ -111,6 +111,47 @@
   }
   function strum(t, notes, gain = .34, gap = .022) { notes.forEach((n, i) => pluck(t + i * gap * (.8 + Math.random() * .4), n, gain * (1 - i * .05), 2.2)); }
 
+  /* ---------- 钢琴：多变——大调、小调、爵士和弦都有，隔一阵会转调、换情绪 ---------- */
+  // 和弦用相对根音的半音表示；左手低音 + 右手和弦音
+  const PIANO_Q = { maj: [0, 4, 7, 12], m: [0, 3, 7, 12], maj7: [0, 4, 7, 11, 14], m7: [0, 3, 7, 10, 14], dom7: [0, 4, 7, 10], sus2: [0, 2, 7, 12], sus4: [0, 5, 7, 12], add9: [0, 4, 7, 14], m9: [0, 3, 10, 14], dim: [0, 3, 6, 9] };
+  // 三种情绪，每种是一组（级数根音, 和弦性质）的走向
+  const PIANO_MOODS = {
+    明亮: [[0, 'maj7'], [5, 'add9'], [7, 'sus4'], [9, 'm7'], [2, 'm7'], [7, 'dom7'], [4, 'm7']],
+    温柔: [[9, 'm9'], [5, 'maj7'], [0, 'add9'], [7, 'sus2'], [2, 'm7'], [4, 'm'], [11, 'dim']],
+    爵士: [[2, 'm7'], [7, 'dom7'], [0, 'maj7'], [9, 'm7'], [4, 'm7'], [5, 'maj7'], [10, 'dom7']],
+  };
+  const pianoState = { key: 60, mood: '明亮', idx: 0, left: 6, n: 0, keysSinceMod: 0 };
+  function pianoChord() { const [deg, q] = PIANO_MOODS[pianoState.mood][pianoState.idx]; return { root: pianoState.key - 12 + deg, tones: PIANO_Q[q] }; }
+  function pianoNext(force) {
+    if (!force && --pianoState.left > 0) return;
+    const prog = PIANO_MOODS[pianoState.mood];
+    // 多半往下一个走，偶尔跳着走
+    pianoState.idx = Math.random() < .7 ? (pianoState.idx + 1) % prog.length : Math.floor(Math.random() * prog.length);
+    pianoState.left = 4 + Math.floor(Math.random() * 6);
+    // 走了一阵就换情绪、转个调
+    if (++pianoState.keysSinceMod > 6 && Math.random() < .3) {
+      pianoState.keysSinceMod = 0;
+      pianoState.mood = pick(Object.keys(PIANO_MOODS).filter(m => m !== pianoState.mood));
+      pianoState.key = 57 + pick([0, 2, 3, 5, 7, 8]);
+      pianoState.idx = 0;
+    }
+  }
+  function pianoNote(t, midi, gain = .3, dur = 2.2) {
+    const f = mtof(midi), bright = Math.min(1, Math.max(.25, (midi - 36) / 60));
+    const out = ctx.createGain(); out.gain.value = 1;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1800 + f * 6 * bright, t); lp.frequency.exponentialRampToValueAtTime(700 + f * 1.5, t + dur * .7);
+    lp.connect(out); out.connect(master);
+    // 几个泛音 + 一点点走音，听起来像琴弦
+    [[1, 1, 0], [2, .45, 1.5], [3, .22, -2], [4, .12, 2.5], [5, .06, -3]].forEach(([h, k, det]) => {
+      const o = ctx.createOscillator(); o.type = h === 1 ? 'triangle' : 'sine'; o.frequency.value = f * h; o.detune.value = det;
+      const g = ctx.createGain(), d = dur / (1 + h * .35);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain * k, t + .006);
+      g.gain.setTargetAtTime(gain * k * .35, t + .01, .12); g.gain.setTargetAtTime(.0001, t + .25, d * .32);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t + dur + .4);
+    });
+    burst(t, { f: 1800 + f, q: .8, dur: .02, gain: gain * .25 });   // 琴槌碰到弦的那一下
+  }
+
   const PROFILES = {
     typewriter: { n: '打字机',
       key(t) { burst(t, { f: rnd(2600, 3600), q: 1.4, dur: .035, gain: rnd(.5, .7) }); thump(t, { f: rnd(130, 170), dur: .05, gain: .45 }); burst(t + rnd(.011, .016), { f: rnd(4200, 5200), q: 2, dur: .02, gain: .25 }); },
@@ -147,6 +188,20 @@
       back(t) { note(t, mtof(MARIMBA_CHORDS[mw.chord][1] - 12), .16, .2); },
       enter(t) { const c = MARIMBA_CHORDS[mw.change()]; c.slice(0, 4).forEach((n, i) => note(t + i * .07, mtof(n), .24)); note(t + .3, mtof(c[c.length - 1]), .2, .8); },
       bell(t) { note(t, mtof(MARIMBA_CHORDS[mw.chord][2] + 12), .18); },
+    },
+    piano: { n: '钢琴',
+      // 多变：右手弹和弦里的音（偶尔经过音），空格是左手低音，回车弹整个和弦并往下走
+      key(t) {
+        pianoNext(false); const c = pianoChord();
+        const pool = c.tones.map(x => c.root + 12 + x);
+        let n = pool[Math.floor(Math.random() * pool.length)];
+        if (Math.random() < .18) n += pick([2, -1, 5]);   // 偶尔一个经过音
+        pianoNote(t, n + (Math.random() < .25 ? 12 : 0), .26, 1.8);
+      },
+      space(t) { const c = pianoChord(); pianoNote(t, c.root - 12, .32, 2.6); pianoNote(t + .01, c.root - 5, .14, 2.2); },
+      back(t) { const c = pianoChord(); pianoNote(t, c.root + c.tones[1], .1, .3); },
+      enter(t) { pianoNext(true); const c = pianoChord(); pianoNote(t, c.root - 12, .3, 3); c.tones.forEach((x, i) => pianoNote(t + .03 + i * .035, c.root + 12 + x, .2, 3)); },
+      bell(t) { const c = pianoChord(); pianoNote(t, c.root + 24 + c.tones[2], .16, 2.4); },
     },
     guitar: { n: '吉他',
       // 忧郁：小调走向的分解和弦，空格是低音，回车扫一下整个和弦并换到下一个
