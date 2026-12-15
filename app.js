@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.3';
+const VERSION = 'V3.4';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1596,8 +1596,30 @@ function caretInfo() {
     const br = b.getBoundingClientRect(), cs = getComputedStyle(b);
     rect = { left: br.left + (parseFloat(cs.textIndent) || 0) * scale + (parseFloat(cs.paddingLeft) || 0) * scale, top: br.top, height: L.lh * scale };
   }
-  const mid = rect.top + rect.height / 2;
-  const bottom = mid + L.lh * scale / 2;
+  let mid = rect.top + rect.height / 2;
+  // 硬规则：字头永远不能跑到光标上面。另外两种算法各算一次，取最靠下的那个
+  const lhs = L.lh * scale;
+  // ① 浏览器自己的光标位置
+  try {
+    const rr = r0.cloneRange(); rr.collapse(false);
+    const ns = [...rr.getClientRects()].filter(x => x.width || x.height);
+    if (ns.length) mid = Math.max(mid, ns[ns.length - 1].top + ns[ns.length - 1].height / 2);
+  } catch {}
+  // ② 光标在这一段的最后（后面没有字、也没有换行）：一定是这一段的最后一行
+  const blk = blockOf(node);
+  if (blk && blk !== wy && blk.tagName !== 'FIGURE') {
+    try {
+      const post = document.createRange(); post.setStart(node, off); post.setEnd(blk, blk.childNodes.length);
+      const frag = post.cloneContents(), brs = frag.querySelectorAll('br').length;
+      const tailBr = blk.lastChild && blk.lastChild.nodeName === 'BR' ? 1 : 0;
+      const txt = post.toString().replace(ZW, '').replace(/\n$/, '');
+      if (!txt && brs <= tailBr) {
+        const br = blk.getBoundingClientRect(), pb = (parseFloat(getComputedStyle(blk).paddingBottom) || 0) * scale;
+        mid = Math.max(mid, br.bottom - pb - lhs / 2);
+      }
+    } catch {}
+  }
+  const bottom = mid + lhs / 2;
   // 光标这一行下面还有没有字
   const last = wy.lastElementChild, lb = last ? last.getBoundingClientRect().bottom : 0;
   const below = lb > bottom + L.lh * scale * .5;
@@ -1672,6 +1694,18 @@ function fallbackSound(el) {
 document.addEventListener('pointerdown', () => LetterSound.init(), { passive: true });
 wy.addEventListener('compositionstart', () => LetterSound.init());
 ['click', 'keyup', 'focus'].forEach(ev => wy.addEventListener(ev, () => typewriter()));
+// 保险：文字一变就重新对位；光标在信里时每 0.2 秒自己核对一次，字头永远跟在光标下面
+wy.addEventListener('input', () => typewriter());
+let railKey = '';
+setInterval(() => {
+  if (mode !== 'write' || document.activeElement !== wy || document.hidden) return;
+  const sel = getSelection(); if (!sel.rangeCount) return;
+  const c = caretInfo(); if (!c) return;
+  const k = Math.round(c.x) + ',' + Math.round(c.bottom);
+  const rail = document.getElementById('rail');
+  const off = rail && rail.classList.contains('show') ? Math.abs(rail.getBoundingClientRect().top - c.bottom) > 2 : false;
+  if (k !== railKey || off) { railKey = k; updateRail(); }
+}, 200);
 wy.addEventListener('blur', () => setTimeout(updateRail, 0));
 document.addEventListener('selectionchange', () => { if (mode === 'write' && wy.contains(getSelection().anchorNode)) { cancelAnimationFrame(twRaf); twRaf = requestAnimationFrame(updateRail); } });
 $('#desk').addEventListener('scroll', () => { if (mode === 'write') requestAnimationFrame(updateRail); }, { passive: true });
