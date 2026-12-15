@@ -77,7 +77,7 @@
       fibers(ctx, s, R, 160, [24, 80], .09, ['#4a3e30', '#ffffff'], 2.2, .45);
       specks(ctx, s, R, 12, .8, .1, ['#6d6152']);
     } },
-    kraft: { n: '牛皮纸', size: 256, vign: 1.05, mask: 'torn', make(ctx, s, R) {
+    kraft: { hidden: true, n: '牛皮纸', size: 256, vign: 1.05, make(ctx, s, R) {
       const f = add(fbm(s, [48, 24, 12], R, [.06, .04, .03]), grain(s, R), .08); paint(ctx, s, f, .9, 1, [80, 52, 24]);
       fibers(ctx, s, R, 1100, [3, 12], .1, ['#6a4622', '#f3e2c4', '#8a5e30'], 1.6, .55);
       specks(ctx, s, R, 40, .8, .14, ['#6a4622']);
@@ -95,12 +95,12 @@
       for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) f[y * s + x] = ((x + y) % 2 ? rr[y] : cc[x]) * .9 + g[y * s + x] * .25;
       paint(ctx, s, f, .1, .13);
     } },
-    recycled: { n: '再生纸', size: 256, make(ctx, s, R) {
+    recycled: { hidden: true, n: '再生纸', size: 256, make(ctx, s, R) {
       const f = add(fbm(s, [64, 32], R, [.05, .03]), grain(s, R), .07); paint(ctx, s, f, 1, 1.2);
       specks(ctx, s, R, 110, 1, .2, ['#8a8a8a', '#5f7fa8', '#a07a5a', '#b86a6a']);
       fibers(ctx, s, R, 200, [4, 10], .12, ['#7a7a7a', '#ffffff'], 1.5, .5);
     } },
-    aged: { n: '做旧', size: 512, vign: 1.7, folds: .38, make(ctx, s, R) {
+    aged: { hidden: true, n: '做旧', size: 512, vign: 1.7, folds: .38, make(ctx, s, R) {
       // 只有一点点旧：淡淡的黄、很柔的明暗，不要斑点和花纹；折痕在 paperStyle 里画
       const f = add(fbm(s, [256, 128, 64], R, [.06, .04, .02]), grain(s, R), .05); paint(ctx, s, f, .6, .8, [110, 75, 35]);
       softSpots(ctx, s, R, 5, 60, 140, '150,105,50', .035);
@@ -134,12 +134,12 @@
       });
       function i0(v) { return Math.floor(v * 13) % 97; }
     } },
-    snow: { n: '雪点', size: 300, make(ctx, s, R) {
+    snow: { hidden: true, n: '雪点', size: 300, make(ctx, s, R) {
       paint(ctx, s, grain(s, R), .05, .05);
       specks(ctx, s, R, 70, 1.6, .55, ['#ffffff']);
       specks(ctx, s, R, 14, 3.2, .35, ['#ffffff']);
     } },
-    stars: { n: '星点', size: 320, make(ctx, s, R) {
+    stars: { hidden: true, n: '星点', size: 320, make(ctx, s, R) {
       paint(ctx, s, grain(s, R), .04, .05);
       specks(ctx, s, R, 60, .8, .6, ['#ffffff', '#f3dc9a']);
       const st = []; for (let i = 0; i < 6; i++) st.push([R() * s, R() * s, 2.5 + R() * 3]);
@@ -152,7 +152,7 @@
       wrapDraw(ctx, s, () => { for (const [x, y, a, c, k] of list) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = c; ctx.globalAlpha = .38; if (k < .45) { ctx.fillRect(-3.2, -1.2, 6.4, 2.4); } else if (k < .8) { ctx.beginPath(); ctx.arc(0, 0, 1.9, 0, 7); ctx.fill(); } else { ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.lineTo(2.3, 1.6); ctx.lineTo(-2.3, 1.6); ctx.fill(); } ctx.restore(); } });
       ctx.globalAlpha = 1;
     } },
-    washi: { n: '和纸', size: 360, make(ctx, s, R) {
+    washi: { hidden: true, n: '和纸', size: 360, make(ctx, s, R) {
       const f = add(fbm(s, [180, 90, 45], R, [.04, .03, .02]), grain(s, R), .035); paint(ctx, s, f, 1.3, 1.1, [70, 60, 45]);
       fibers(ctx, s, R, 110, [40, 130], .16, ['#ffffff', '#ffffff', '#8a7a60'], 3, .7);
       fibers(ctx, s, R, 260, [10, 40], .1, ['#5d5140', '#ffffff'], 2.4, .45);

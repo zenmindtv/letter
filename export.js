@@ -98,17 +98,41 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
+  /* ---------- 存到哪里：能选的就让用户选文件夹和文件名（Chrome、Edge、Windows 桌面版），不能选就下载 ---------- */
+  const TYPES = { md: { description: 'Markdown', accept: { 'text/markdown': ['.md'] } }, png: { description: 'PNG 图片', accept: { 'image/png': ['.png'] } }, pdf: { description: 'PDF', accept: { 'application/pdf': ['.pdf'] } } };
+  let target = null;   // 这一次导出要写到的地方，在点按钮那一刻就选好（之后浏览器就不让弹窗了）
+  async function pickTarget(names) {
+    const start = (L.getDir && L.getDir()) || 'documents';
+    try {
+      if (names.length === 1 && window.showSaveFilePicker) {
+        const ext = names[0].split('.').pop();
+        const h = await window.showSaveFilePicker({ id: 'letter-export', suggestedName: names[0], types: TYPES[ext] ? [TYPES[ext]] : undefined, startIn: start });
+        return { label: h.name, write: async blob => { const w = await h.createWritable(); await w.write(blob); await w.close(); } };
+      }
+      if (names.length > 1 && window.showDirectoryPicker) {
+        const dir = await window.showDirectoryPicker({ id: 'letter-export', mode: 'readwrite', startIn: start });
+        return { label: dir.name, write: async (blob, name) => { const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(blob); await w.close(); } };
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return false; }
+    return null;   // 选不了：下载
+  }
+  async function save(blob, name) {
+    if (target) { await target.write(blob, name); return; }
+    download(blob, name);
+  }
+  const where = () => target ? `，存在「${target.label}」` : '';
   const toBlob = (c, type, q) => new Promise((res, rej) => {
     try { c.toBlob(b => b ? res(b) : rej(new Error('toBlob 失败')), type, q); } catch (e) { rej(e); }
   });
 
   /* ---------- 各种导出 ---------- */
-  function exportMd() {
+  async function exportMd() {
     const doc = L.cur;
     let md = window.LetterPhotos ? LetterPhotos.embed(doc.md) : doc.md;
     if (doc.title && !md.trimStart().startsWith('#')) md = `# ${doc.title}\n\n` + md;
-    download(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fileBase() + '.md');
-    L.toast('已导出 Markdown');
+    await save(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fileBase() + '.md');
+    if (L.markFileSaved) L.markFileSaved();
+    L.toast('已导出 Markdown' + where());
   }
   async function exportPng(long) {
     const F = L.FORMATS[L.cur.s.format];
@@ -117,10 +141,10 @@
     if (canvases.length === 1 || !long) {
       for (let i = 0; i < canvases.length; i++) {
         const b = await toBlob(canvases[i], 'image/png');
-        download(b, fileBase() + (canvases.length > 1 ? `-${i + 1}` : '') + '.png');
-        if (canvases.length > 1) await new Promise(r => setTimeout(r, 350));
+        await save(b, fileBase() + (canvases.length > 1 ? `-${i + 1}` : '') + '.png');
+        if (canvases.length > 1 && !target) await new Promise(r => setTimeout(r, 350));
       }
-      L.toast(canvases.length > 1 ? `已导出 ${canvases.length} 张 PNG（每页一张）` : '已导出 PNG');
+      L.toast((canvases.length > 1 ? `已导出 ${canvases.length} 张 PNG（每页一张）` : '已导出 PNG') + where());
       return;
     }
     // 长图：竖着拼起来，超过浏览器画布上限就缩小
@@ -129,8 +153,8 @@
     const big = document.createElement('canvas'); big.width = Math.round(W * f); big.height = Math.round(H * f);
     const x = big.getContext('2d'); let y = 0;
     for (const c of canvases) { x.drawImage(c, 0, y, c.width * f, c.height * f); y += c.height * f; }
-    download(await toBlob(big, 'image/png'), fileBase() + '-长图.png');
-    L.toast(`已导出长图（${canvases.length} 页拼成一张）`);
+    await save(await toBlob(big, 'image/png'), fileBase() + '-长图.png');
+    L.toast(`已导出长图（${canvases.length} 页拼成一张）` + where());
   }
   async function exportPdf() {
     const F = L.FORMATS[L.cur.s.format];
@@ -142,8 +166,8 @@
       const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(c0, 0, 0);
       pages.push({ jpg: new Uint8Array(await (await toBlob(c, 'image/jpeg', .92)).arrayBuffer()), pw: c.width, ph: c.height, w: F.w * .75, h: F.h * .75 });
     }
-    download(new Blob([makePdf(pages)], { type: 'application/pdf' }), fileBase() + '.pdf');
-    L.toast(`已导出 PDF（${pages.length} 页）`);
+    await save(new Blob([makePdf(pages)], { type: 'application/pdf' }), fileBase() + '.pdf');
+    L.toast(`已导出 PDF（${pages.length} 页）` + where());
   }
   /** 极简 PDF：每页一张 JPEG */
   function makePdf(pages) {
@@ -198,8 +222,20 @@
 
   async function run(kind) {
     $('#exportMenu').classList.remove('open');
+    target = null;
     try {
-      if (kind === 'md') return exportMd();
+      // 先问存到哪里（必须在点击的当下弹出），再慢慢生成
+      if (kind !== 'print') {
+        let names;
+        if (kind === 'md') names = [fileBase() + '.md'];
+        else if (kind === 'pdf') names = [fileBase() + '.pdf'];
+        else if (kind === 'png-long') names = [fileBase() + '-长图.png'];
+        else { const n = L.paginate(L.cur.md, L.cur.s).pages.length; names = n > 1 ? Array.from({ length: n }, (_, i) => `${fileBase()}-${i + 1}.png`) : [fileBase() + '.png']; }
+        const t = await pickTarget(names);
+        if (t === false) return;   // 用户取消了
+        target = t;
+      }
+      if (kind === 'md') return await exportMd();
       if (kind === 'print') return doPrint();
       if (location.protocol === 'file:') L.toast('本地直接打开时，图片里的字体可能无法嵌入；部署到网站上就正常。', 4000);
       L.busy(true, '正在排版…');
@@ -213,5 +249,33 @@
     } finally { L.busy(false); }
   }
   $('#exportMenu .pop').addEventListener('click', e => { const b = e.target.closest('button[data-ex]'); if (b) run(b.dataset.ex); });
-  window.LetterExport = { run, makePdf };
+
+  /* ---------- 复制成图片：整封信（多页竖着拼成一张）放进剪贴板 ---------- */
+  async function copyImage() {
+    if (!navigator.clipboard || !window.ClipboardItem) { L.toast('这个浏览器不支持把图片放进剪贴板，请用「导出 → PNG」。', 4000); return; }
+    const make = (async () => {
+      await document.fonts.ready;
+      const F = L.FORMATS[L.cur.s.format];
+      const { canvases } = await buildCanvases(Math.min(2, exportScale(F)));
+      let c = canvases[0];
+      if (canvases.length > 1) {
+        const W = canvases[0].width, H = canvases.reduce((n, x) => n + x.height, 0), f = Math.min(1, 16000 / H);
+        c = document.createElement('canvas'); c.width = Math.round(W * f); c.height = Math.round(H * f);
+        const x = c.getContext('2d'); let y = 0; for (const p of canvases) { x.drawImage(p, 0, y, p.width * f, p.height * f); y += p.height * f; }
+      }
+      return toBlob(c, 'image/png');
+    })();
+    try {
+      L.busy(true, '正在生成图片…');
+      // 把「生成中的图片」直接交给剪贴板，Safari 也认
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': make })]);
+      const n = L.paginate(L.cur.md, L.cur.s).pages.length;
+      L.toast(n > 1 ? `已复制成图片（${n} 页拼成一张），可以直接粘贴` : '已复制成图片，可以直接粘贴到微信、邮件或文档里');
+    } catch (e) {
+      console.error(e);
+      L.toast('复制失败：' + (e && e.message || e) + '。可以改用「导出 → PNG」。', 5000);
+    } finally { L.busy(false); }
+  }
+  $('#btnCopyImg').addEventListener('click', copyImage);
+  window.LetterExport = { run, makePdf, copyImage };
 })();

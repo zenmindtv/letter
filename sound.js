@@ -67,6 +67,50 @@
     src.connect(flt); flt.connect(g); g.connect(master); src.start(t, Math.random() * .1); src.stop(t + dur + .02);
   }
 
+  /* ---------- 和弦：吉他忧郁（小调为主），木琴欢快（大调为主） ---------- */
+  const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+  // 吉他的六弦按法（MIDI 音高，从低到高）
+  const GUITAR_CHORDS = {
+    Am: [45, 52, 57, 60, 64], Em: [40, 47, 52, 55, 59, 64], Dm: [50, 57, 62, 65], F: [41, 48, 53, 57, 60, 65],
+    C: [48, 52, 55, 60, 64], G: [43, 47, 50, 55, 59, 67], E7: [40, 47, 50, 56, 59, 64], Am7: [45, 52, 55, 60, 64], Fmaj7: [41, 48, 52, 57, 60, 64],
+  };
+  // 走向：每个和弦后面接哪些比较好听（偏小调、带一点叹息）
+  const GUITAR_NEXT = { Am: ['F', 'Dm', 'Em', 'Fmaj7', 'Am7'], Am7: ['Dm', 'F', 'Fmaj7'], Dm: ['Am', 'E7', 'G', 'Em'], Em: ['Am', 'F', 'Am7'], F: ['C', 'G', 'Em', 'Dm'], Fmaj7: ['Em', 'Am', 'G'], C: ['Am', 'G', 'Fmaj7'], G: ['Am', 'Em', 'C'], E7: ['Am', 'Am7'] };
+  const MARIMBA_CHORDS = { C: [60, 64, 67, 72, 76, 79], F: [65, 69, 72, 77, 81, 84], G: [67, 71, 74, 79, 83, 86], Am: [69, 72, 76, 81, 84], D: [62, 66, 69, 74, 78, 81], Em: [64, 67, 71, 76, 79] };
+  const MARIMBA_NEXT = { C: ['G', 'F', 'Am', 'D'], G: ['C', 'Em', 'F', 'Am'], F: ['C', 'G', 'D'], Am: ['F', 'G', 'C'], D: ['G', 'C'], Em: ['F', 'C', 'Am'] };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function chordWalker(next, first) {
+    let cur = first, left = 6 + Math.floor(Math.random() * 6), idx = 0;
+    return {
+      get chord() { return cur; },
+      step() { if (--left <= 0) { cur = pick(next[cur]); left = 6 + Math.floor(Math.random() * 7); idx = 0; } return cur; },
+      change() { cur = pick(next[cur]); left = 6 + Math.floor(Math.random() * 7); idx = 0; return cur; },
+      // 分解和弦：大致往上走，偶尔跳一下，听起来像在弹而不是乱按
+      nextIdx(n) { idx = Math.random() < .25 ? Math.floor(Math.random() * n) : (idx + 1 + (Math.random() < .3 ? 1 : 0)) % n; return idx; },
+    };
+  }
+  const gw = chordWalker(GUITAR_NEXT, 'Am'), mw = chordWalker(MARIMBA_NEXT, 'C');
+  // 吉他：Karplus–Strong 拨弦（一段短噪声在延迟线里来回、慢慢变软）
+  const ksCache = new Map();
+  function pluckBuf(f, bright) {
+    const key = Math.round(f * 10) + ':' + bright; if (ksCache.has(key)) return ksCache.get(key);
+    const sr = ctx.sampleRate, len = Math.floor(sr * 2.2), buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    const N = Math.max(2, Math.round(sr / f)), line = new Float32Array(N);
+    for (let i = 0; i < N; i++) line[i] = (Math.random() * 2 - 1) * (.6 + .4 * Math.sin(Math.PI * i / N));
+    const decay = .9965 - Math.max(0, (f - 300) / 9000), mix = bright ? .5 : .62;
+    let p = 0, prev = 0;
+    for (let i = 0; i < len; i++) { const cur = line[p], nx = line[(p + 1) % N]; const v = (cur * (1 - mix) + nx * mix) * decay; line[p] = v; d[i] = cur * .8 + prev * .2; prev = cur; p = (p + 1) % N; }
+    if (ksCache.size > 80) ksCache.clear();
+    ksCache.set(key, buf); return buf;
+  }
+  function pluck(t, midi, gain = .5, dur = 1.8, bright = 0) {
+    const src = ctx.createBufferSource(); src.buffer = pluckBuf(mtof(midi), bright);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600 + midi * 20; lp.Q.value = .4;
+    const g = ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.setTargetAtTime(.0001, t + dur * .55, dur * .25);
+    src.connect(lp); lp.connect(g); g.connect(master); src.start(t); src.stop(t + dur + .3);
+  }
+  function strum(t, notes, gain = .34, gap = .022) { notes.forEach((n, i) => pluck(t + i * gap * (.8 + Math.random() * .4), n, gain * (1 - i * .05), 2.2)); }
+
   const PROFILES = {
     typewriter: { n: '打字机',
       key(t) { burst(t, { f: rnd(2600, 3600), q: 1.4, dur: .035, gain: rnd(.5, .7) }); thump(t, { f: rnd(130, 170), dur: .05, gain: .45 }); burst(t + rnd(.011, .016), { f: rnd(4200, 5200), q: 2, dur: .02, gain: .25 }); },
@@ -97,11 +141,20 @@
       bell(t) { bell(t, .14); },
     },
     marimba: { n: '木琴',
-      key(t) { note(t, PENTA[Math.floor(Math.random() * PENTA.length)], .28); },
-      space(t) { note(t, PENTA[0] / 2, .3); },
-      back(t) { note(t, PENTA[2] / 2, .18, .2); },
-      enter(t) { [0, 2, 4].forEach((k, i) => note(t + i * .09, PENTA[k] * 2, .26)); },
-      bell(t) { note(t, PENTA[4] * 2, .2); },
+      // 欢快：大调和弦里的音，一个字一个音，几个字换一个和弦
+      key(t) { const c = MARIMBA_CHORDS[mw.step()]; note(t, mtof(c[mw.nextIdx(c.length)]), .27); },
+      space(t) { const c = MARIMBA_CHORDS[mw.chord]; note(t, mtof(c[0] - 12), .3, .7); },
+      back(t) { note(t, mtof(MARIMBA_CHORDS[mw.chord][1] - 12), .16, .2); },
+      enter(t) { const c = MARIMBA_CHORDS[mw.change()]; c.slice(0, 4).forEach((n, i) => note(t + i * .07, mtof(n), .24)); note(t + .3, mtof(c[c.length - 1]), .2, .8); },
+      bell(t) { note(t, mtof(MARIMBA_CHORDS[mw.chord][2] + 12), .18); },
+    },
+    guitar: { n: '吉他',
+      // 忧郁：小调走向的分解和弦，空格是低音，回车扫一下整个和弦并换到下一个
+      key(t) { const c = GUITAR_CHORDS[gw.step()]; const hi = c.slice(1); pluck(t, hi[gw.nextIdx(hi.length)], .42, 1.9); },
+      space(t) { pluck(t, GUITAR_CHORDS[gw.chord][0], .5, 2.4); },
+      back(t) { pluck(t, GUITAR_CHORDS[gw.chord][1], .2, .35); },
+      enter(t) { strum(t, GUITAR_CHORDS[gw.change()]); },
+      bell(t) { const c = GUITAR_CHORDS[gw.chord]; pluck(t, c[c.length - 1] + 12, .22, 2.2, 1); },
     },
   };
 

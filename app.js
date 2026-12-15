@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.5';
+const VERSION = 'V3.6';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -21,44 +21,43 @@ const MARGINS = { s: .075, m: .105, l: .14 };   // × 短边
 
 /* ---------- 纸张：底色 × 材质 × 线格 ---------- */
 const PRESETS = [
-  { id: 'sage',     n: '青瓷',   c: '#e0e9de', mat: 'cotton',     rule: 'none' },
-  { id: 'plain',    n: '素白',   c: '#fbfaf6', mat: 'smooth',     rule: 'none' },
-  { id: 'cream',    n: '米色信笺', c: '#f6f0e1', mat: 'cotton',     rule: 'lines' },
-  { id: 'red',      n: '红线信笺', c: '#f8f3e8', mat: 'xuan',       rule: 'red' },
-  { id: 'xuan',     n: '宣纸',   c: '#f3eee0', mat: 'xuan',       rule: 'none' },
-  { id: 'kblue',    n: '素蓝',   c: '#e6ebf0', mat: 'smooth',     rule: 'none' },
-  { id: 'kgreen',   n: '素绿',   c: '#e7ece3', mat: 'smooth',     rule: 'none' },
-  { id: 'kgray',    n: '暖灰',   c: '#eeebe5', mat: 'smooth',     rule: 'none' },
-  { id: 'kivory',   n: '米白',   c: '#f6f2ea', mat: 'smooth',     rule: 'none' },
-  { id: 'rose',     n: '胭脂',   c: '#f4e3dc', mat: 'cotton',     rule: 'lines' },
-  { id: 'linen',    n: '亚麻',   c: '#ece6d8', mat: 'linen',      rule: 'none' },
-  { id: 'recycled', n: '再生纸',  c: '#e9e6dd', mat: 'recycled',   rule: 'lines' },
-  { id: 'kraft',    n: '牛皮纸',  c: '#d6bd96', mat: 'kraft',      rule: 'none' },
-  { id: 'parch',    n: '羊皮纸',  c: '#ead9b5', mat: 'parchment',  rule: 'none' },
-  { id: 'night',    n: '夜色',   c: '#1c1e22', mat: 'smooth',     rule: 'lines' },
-  { id: 'airmail',  n: '航空信纸', c: '#f3f0e7', mat: 'laid',       rule: 'none', orn: 'airmail' },
-  { id: 'postcard', n: '明信片',  c: '#f1e8d6', mat: 'cotton',     rule: 'none', orn: 'postcard', landscape: true },
-  { id: 'notebook', n: '笔记本',  c: '#fbfaf6', mat: 'smooth',     rule: 'lines', orn: 'notebook' },
-  { id: 'onion',    n: '葱皮打字纸', c: '#eeebe2', mat: 'laid',     rule: 'none' },
-  { id: 'laid',     n: '直纹信纸', c: '#f5f0e4', mat: 'laid',       rule: 'none' },
-  { id: 'deckle',   n: '毛边手工纸', c: '#f2ecdf', mat: 'deckle',   rule: 'none' },
-  { id: 'goldred',  n: '洒金红笺', c: '#a8322a', mat: 'gold',       rule: 'none' },
-  { id: 'washi',    n: '和纸',   c: '#f0ebe0', mat: 'washi',      rule: 'none' },
-  { id: 'mpink',    n: '灰粉',   c: '#e8d7d1', mat: 'cotton',     rule: 'none' },
-  { id: 'mblue',    n: '雾蓝',   c: '#d6dee4', mat: 'cotton',     rule: 'none' },
+  // 纯色
+  { id: 'sage',     g: '纯色', n: '青瓷',   c: '#e0e9de', mat: 'cotton',  rule: 'none' },
+  { id: 'plain',    g: '纯色', n: '素白',   c: '#fbfaf6', mat: 'smooth',  rule: 'none' },
+  { id: 'kblue',    g: '纯色', n: '素蓝',   c: '#e6ebf0', mat: 'smooth',  rule: 'none' },
+  { id: 'kgray',    g: '纯色', n: '暖灰',   c: '#eeebe5', mat: 'smooth',  rule: 'none' },
+  { id: 'kraft',    g: '纯色', n: '牛皮纸',  c: '#d6bd96', mat: 'kraft',   rule: 'none' },
+  { id: 'kivory',   g: '纯色', n: '米白',   c: '#f6f2ea', mat: 'smooth',  rule: 'none' },
+  { id: 'xgreen',   g: '纯色', n: '圣诞绿',  c: '#1f4a3a', mat: 'cotton',  rule: 'none' },
+  { id: 'goldred',  g: '纯色', n: '洒金红',  c: '#a8322a', mat: 'gold',    rule: 'none' },
+  // 带纹理
+  { id: 'airmail',  g: '纹理', n: '航空信纸', c: '#f3f0e7', mat: 'laid',    rule: 'none', orn: 'airmail' },
+  { id: 'night',    g: '纹理', n: '夜色',   c: '#1c1e22', mat: 'smooth',  rule: 'lines' },
+  { id: 'linen',    g: '纹理', n: '亚麻',   c: '#ece6d8', mat: 'linen',   rule: 'none' },
+  { id: 'laid',     g: '纹理', n: '直纹信纸', c: '#f5f0e4', mat: 'laid',    rule: 'none' },
+  { id: 'notebook', g: '纹理', n: '笔记本',  c: '#fbfaf6', mat: 'smooth',  rule: 'lines', orn: 'notebook' },
+  { id: 'red',      g: '纹理', n: '红线信笺', c: '#f8f3e8', mat: 'xuan',    rule: 'red' },
+  { id: 'deckle',   g: '纹理', n: '毛边手工纸', c: '#f2ecdf', mat: 'deckle', rule: 'none' },
+  { id: 'parch',    g: '纹理', n: '羊皮纸',  c: '#ead9b5', mat: 'parchment', rule: 'none' },
   // 节日与派对：纸自带图案，选的时候把装饰清掉，免得两层撞在一起
-  { id: 'cny',      n: '新春红笺', c: '#b3271f', mat: 'gold',      rule: 'none', orn: 'cny', decor: 'none' },
-  { id: 'xmas',     n: '圣诞夜',  c: '#1f4a3a', mat: 'snow',       rule: 'none', orn: 'xmas', decor: 'none' },
-  { id: 'moonfest', n: '中秋月夜', c: '#1f2a44', mat: 'stars',     rule: 'none', orn: 'moonfest', decor: 'none' },
-  { id: 'birthday', n: '生日派对', c: '#fdf1ec', mat: 'confetti',  rule: 'none', orn: 'birthday', decor: 'none' },
-  { id: 'love',     n: '情人节',  c: '#f8e4e6', mat: 'cotton',     rule: 'none', orn: 'love', decor: 'none' },
-  { id: 'newyear',  n: '新年烟花', c: '#151a2e', mat: 'stars',     rule: 'none', orn: 'fireworks', decor: 'none' },
+  { id: 'goldnote', g: '节日', n: '洒金信笺', c: '#f5ead3', mat: 'gold',     rule: 'none', orn: 'goldframe', decor: 'none' },
+  { id: 'cny',      g: '节日', n: '新春信笺', c: '#b3271f', mat: 'gold',     rule: 'none', orn: 'cny', decor: 'none' },
+  { id: 'xmas',     g: '节日', n: '圣诞夜',  c: '#1f4a3a', mat: 'snow',     rule: 'none', orn: 'xmas', decor: 'none' },
+  { id: 'moonfest', g: '节日', n: '中秋月明', c: '#1f2a44', mat: 'stars',    rule: 'none', orn: 'moonfest', decor: 'none' },
+  { id: 'birthday', g: '节日', n: '生日派对', c: '#fdf1ec', mat: 'confetti', rule: 'none', orn: 'birthday', decor: 'none' },
+  { id: 'love',     g: '节日', n: '情人节',  c: '#f8e4e6', mat: 'cotton',   rule: 'none', orn: 'love', decor: 'none' },
+  { id: 'newyear',  g: '节日', n: '新年烟花', c: '#151a2e', mat: 'stars',    rule: 'none', orn: 'fireworks', decor: 'none' },
+  { id: 'starry',   g: '节日', n: '蓝色星空', c: '#132450', mat: 'stars',    rule: 'none', orn: 'starry', decor: 'none' },
 ];
 const PAPER_COLORS = ['#fbfaf6', '#f6f2ea', '#eeebe5', '#f6f0e1', '#ead9b5', '#d6bd96', '#e0e9de', '#e7ece3', '#e6ebf0', '#e4e2f0', '#f4e3dc', '#e8d7d1', '#d6dee4', '#e3dccf', '#d9dfd3', '#a8322a', '#2b3a4a', '#1c1e22'];
 const RULES = [['none', '无'], ['lines', '横线'], ['red', '红线'], ['grid', '方格'], ['dots', '点阵'], ['gaozhi', '稿纸']];
 const INKS = [
+  // 深色七种（浅色纸用）
   { n: '海军蓝', c: '#2b4c8c' }, { n: '墨黑', c: '#1d1b18' }, { n: '褐', c: '#4b3324' }, { n: '绛红', c: '#7b2430' },
-  { n: '松绿', c: '#23453a' }, { n: '黛紫', c: '#3d2f55' }, { n: '月白', c: '#f1ece0' },
+  { n: '松绿', c: '#23453a' }, { n: '黛紫', c: '#3d2f55' }, { n: '石板灰', c: '#3c4654' },
+  // 浅色七种（深色纸用）
+  { n: '月白', c: '#f1ece0' }, { n: '象牙', c: '#f3e4c4' }, { n: '浅金', c: '#e6cb84' }, { n: '樱粉', c: '#f2c3cc' },
+  { n: '天青', c: '#bcdbe6' }, { n: '薄荷', c: '#c6e3cc' }, { n: '薰衣草', c: '#d8cdef' },
 ];
 function lum(hex) { const n = parseInt(hex.slice(1), 16); const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
 const isDark = hex => lum(hex) < .18;
@@ -106,7 +105,9 @@ function normalizeS(s) {
     s.v = 2;
   }
   if (s.material === 'watercolor' || s.material === 'folded') s.material = s.material === 'folded' ? 'smooth' : 'cotton';
-  if (['folded', 'grid', 'dots', 'aged', 'gaozhi'].includes(s.paper)) s.paper = '';   // V3.2：这几款和线格 / 材质重复，去掉
+  if (['folded', 'grid', 'dots', 'aged', 'gaozhi'].includes(s.paper)) s.paper = '';
+  // V3.6：纸张缩成 24 款，下面这些不再单列，信的样子保持不变
+  if (s.paper && !PRESETS.some(p => p.id === s.paper)) s.paper = ({ goldred: 'goldred' })[s.paper] || '';   // V3.2：这几款和线格 / 材质重复，去掉
   if (s.font === 'xiaowei') s.font = 'goround';   // V2.6：站酷小薇、庆科黄油换成昭源甜圆、霞鹜漫黑
   if (s.font === 'qingke') s.font = 'marker';
   if (s.paper === 'water' || s.paper === 'sky') s.paper = '';
@@ -180,8 +181,9 @@ function saveDocs() {
   $('#saveState').textContent = ok ? '已自动保存' : '保存失败（浏览器存储已满？）';
 }
 let saveT = 0;
+let fileDirty = false;
 function touch() {
-  cur.updated = Date.now();
+  cur.updated = Date.now(); fileDirty = true;
   $('#saveState').textContent = '保存中…';
   clearTimeout(saveT); saveT = setTimeout(() => { saveDocs(); renderDocs(); fsAuto(); }, 400);
 }
@@ -1309,10 +1311,12 @@ function textureSwatch(color, mat, extra = '') {
   return `background-color:${color};background-image:url(&quot;${LetterTextures.textureURL(mat)}&quot;);background-size:${Math.round(M.size * .6)}px;${extra}`;
 }
 function buildPanel() {
+  let lastG = '';
   $('#papers').innerHTML = PRESETS.map(p => {
+    const head = p.g !== lastG ? `<div class="pg">${(lastG = p.g)}</div>` : '';
     const rl = p.rule === 'none' ? '' : p.rule === 'grid' ? `,linear-gradient(${hexA('#2b4c8c', .12)} 1px,transparent 1px),linear-gradient(90deg,${hexA('#2b4c8c', .12)} 1px,transparent 1px)` : p.rule === 'dots' ? `,radial-gradient(circle at 1px 1px,${hexA('#2b4c8c', .3)} 1px,transparent 1.4px)` : `,linear-gradient(transparent 9px,${p.rule === 'red' ? 'rgba(196,66,44,.45)' : hexA(isDark(p.c) ? '#ffffff' : '#2b4c8c', .2)} 9px,transparent 10px)`;
     const st = `background-color:${p.c};background-image:url(&quot;${LetterTextures.textureURL(p.mat)}&quot;)${rl};background-size:${Math.round((LetterTextures.MATERIALS[p.mat].size) * .6)}px${p.rule !== 'none' ? ',10px 10px' + (p.rule === 'grid' ? ',10px 10px' : '') : ''}`;
-    return `<button data-v="${p.id}"><div class="sw" style="${st}"></div>${p.n}</button>`;
+    return head + `<button data-v="${p.id}"><div class="sw" style="${st}"></div>${p.n}</button>`;
   }).join('');
   $('#paperColors').innerHTML = PAPER_COLORS.map(c => `<button data-c="${c}" style="background:${c}" title="${c}"></button>`).join('') + `<label class="pick" title="自选颜色"><input type="color" id="paperPick"><span>自选</span></label>`;
   $('#rules').innerHTML = RULES.map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('');
@@ -1380,6 +1384,7 @@ function buildPanel() {
 function fixInk() {
   const s = cur.s;
   if (isDark(s.paperColor) && isDark(s.ink)) s.ink = '#f1ece0';
+  else if (!isDark(s.paperColor) && lum(s.ink) > .5) s.ink = '#2b4c8c';
   else if (!isDark(s.paperColor) && lum(s.ink) > .6) s.ink = '#2b4c8c';
 }
 function syncPanel() {
@@ -1389,8 +1394,9 @@ function syncPanel() {
   on('#segMargin', s.margin); on('#segAlign', s.align); on('#segPara', s.para);
   $$('#paperColors button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === s.paperColor.toLowerCase()));
   $$('#inks button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === s.ink.toLowerCase()));
+  { const ik = INKS.find(i => i.c.toLowerCase() === s.ink.toLowerCase()); if ($('#vInk')) $('#vInk').textContent = ik ? ik.n : '自选'; }
   $('#paperPick').value = s.paperColor; $('#inkPick').value = s.ink;
-  $('#materials').innerHTML = Object.entries(LetterTextures.MATERIALS).map(([k, M]) => `<button data-v="${k}" class="${k === s.material ? 'on' : ''}"><div class="sw" style="${textureSwatch(s.paperColor, k)}"></div>${M.n}</button>`).join('');
+  $('#materials').innerHTML = Object.entries(LetterTextures.MATERIALS).filter(([k, M]) => !M.hidden).map(([k, M]) => `<button data-v="${k}" class="${k === s.material ? 'on' : ''}"><div class="sw" style="${textureSwatch(s.paperColor, k)}"></div>${M.n}</button>`).join('');
   $('#size').value = s.size; $('#vSize').textContent = s.size + ' px';
   if ($('#tbSize')) $('#tbSize').textContent = s.size;
   $('#lh').value = s.lh; $('#vLh').textContent = (+s.lh).toFixed(2);
@@ -1503,7 +1509,7 @@ function fsWrite(d, ask) {
     const name = await fsFileName(d), text = await fsMd(d);
     const fh = await dirH.getFileHandle(name, { create: true }), w = await fh.createWritable();
     await w.write(text); await w.close();
-    if (d === cur) { $('#saveState').textContent = '已存到文件夹'; fsUI(name); }
+    if (d === cur) { $('#saveState').textContent = '已存到文件夹'; fsUI(name); fileDirty = false; }
     return true;
   }).catch(e => { console.error(e); toast('存进文件夹失败：' + (e.message || e)); return false; });
   return fsChain;
@@ -1822,7 +1828,11 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', () => { fitStage(); updateRail(); scheduleMarkers(); placeNav(); });
 addEventListener('mousemove', () => document.body.classList.remove('typing'), { passive: true });
-addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(true); clearTimeout(saveT); saveDocs(); });
+addEventListener('beforeunload', e => {
+  if (mode === 'write') syncFromEditor(true); clearTimeout(saveT); saveDocs();
+  // 有改动还没存进文件（保存文件夹或导出 .md）：浏览器会弹出「确定离开吗」
+  if (fileDirty && cur && cur.md.trim()) { e.preventDefault(); e.returnValue = ''; return ''; }
+});
 
 /* ---------- 启动 ---------- */
 (function init() {
@@ -1860,4 +1870,4 @@ addEventListener('beforeunload', () => { if (mode === 'write') syncFromEditor(tr
 })();
 
 /* 给 export.js 用 */
-window.Letter = { get cur() { if (mode === 'write') syncFromEditor(true); return cur; }, paginate, layout, fontById, FORMATS, docTitle, toast, busy, VERSION, get mode() { return mode; } };
+window.Letter = { markFileSaved: () => { fileDirty = false; }, getDir: () => dirH, get cur() { if (mode === 'write') syncFromEditor(true); return cur; }, paginate, layout, fontById, FORMATS, docTitle, toast, busy, VERSION, get mode() { return mode; } };

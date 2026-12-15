@@ -431,8 +431,9 @@
       const hz = `<rect width='${r1(t * 2)}' height='${b}' fill='#fbf8f1'/><path d='M0 ${b}L${r1(t * .35)} 0H${r1(t * .85)}L${r1(t * .5)} ${b}Z' fill='${red}'/><path d='M${r1(t)} ${b}L${r1(t * 1.35)} 0H${r1(t * 1.85)}L${r1(t * 1.5)} ${b}Z' fill='${blue}'/>`;
       const vt = `<rect width='${b}' height='${r1(t * 2)}' fill='#fbf8f1'/><path d='M0 0L${b} ${r1(t * .35)}V${r1(t * .85)}L0 ${r1(t * .5)}Z' fill='${red}'/><path d='M0 ${r1(t)}L${b} ${r1(t * 1.35)}V${r1(t * 1.85)}L0 ${r1(t * 1.5)}Z' fill='${blue}'/>`;
       const H1 = rawSVG(t * 2, b, hz), V1 = rawSVG(b, t * 2, vt);
-      const bw = 96, bh = 30;
-      const badge = rawSVG(bw, bh, `<rect x='1' y='1' width='${bw - 2}' height='${bh - 2}' rx='4' fill='none' stroke='${blue}' stroke-width='1.4'/><text x='${bw / 2}' y='13' text-anchor='middle' font-family='Georgia,serif' font-size='10' font-weight='700' letter-spacing='1.5' fill='${blue}'>PAR AVION</text><text x='${bw / 2}' y='24' text-anchor='middle' font-family='sans-serif' font-size='8.5' letter-spacing='3' fill='${red}'>航 空 信</text>`);
+      // 左上角：一架小飞机和一条虚线航迹（代替 PAR AVION 字样）
+      const bw = 104, bh = 40;
+      const badge = rawSVG(bw, bh, `<path d='M4 32C22 34 40 30 56 20' fill='none' stroke='${red}' stroke-width='1.3' stroke-dasharray='3 3.5' stroke-linecap='round' opacity='.85'/><g transform='translate(76 15) rotate(-24)' fill='${blue}'><path d='M-17 0Q-17 -2.6 -13 -2.6H13Q19 -2.6 21 0Q19 2.6 13 2.6H-13Q-17 2.6 -17 0Z'/><path d='M-1 -2L-9 -14H-4.5L7 -2ZM-1 2L-9 14H-4.5L7 2Z'/><path d='M-13 -2L-17 -8H-14L-9 -2ZM-13 2L-17 8H-14L-9 2Z'/><circle cx='15' cy='-0.6' r='1.1' fill='#fbf8f1'/><circle cx='10.5' cy='-0.6' r='1.1' fill='#fbf8f1'/><circle cx='6' cy='-0.6' r='1.1' fill='#fbf8f1'/></g>`);
       return { layers: [
         { img: badge, w: bw, h: bh, pos: `left ${Math.round(b + m * .45)}px top ${Math.round(b + m * .22)}px` },
         { img: H1, w: t * 2, h: b, pos: 'left top', rep: 'repeat-x' },
@@ -478,6 +479,32 @@
         + lantern(m * 1.15) + lantern(W - m * 1.15)
         + cloud(m * .9, H - b - 26, 1.2) + cloud(W - m * .9 - 38, H - b - 26, 1.2);
       return { layers: [full(body)], padT: Math.round(m * .65) };
+    }
+    if (kind === 'goldframe') {
+      // 洒金信笺：细金双框，四角回纹，上下居中各一朵小祥云
+      const g = '#c9a24e', b = r1(m * .32);
+      const fret = (x, y, sx, sy) => `<path transform='translate(${r1(x)} ${r1(y)}) scale(${sx} ${sy})' d='M0 20V0H20M5 20V5H15V11H9' fill='none' stroke='${g}' stroke-width='1.2' stroke-linecap='square'/>`;
+      const cloud = (x, y) => `<path transform='translate(${r1(x - 18)} ${r1(y - 6)})' d='M0 10c0-6 8-8 11-3c2-6 12-6 13 1c5-2 9 3 6 7H2c-2 0-2-3-2-5zM8 10c2-2 5-2 6 0M19 8c2-2 5-1 5 1' fill='none' stroke='${g}' stroke-width='1.1'/>`;
+      const body = `<rect x='${b}' y='${b}' width='${r1(W - b * 2)}' height='${r1(H - b * 2)}' fill='none' stroke='${g}' stroke-width='1.3' opacity='.8'/><rect x='${r1(b + 5)}' y='${r1(b + 5)}' width='${r1(W - b * 2 - 10)}' height='${r1(H - b * 2 - 10)}' fill='none' stroke='${g}' stroke-width='.6' opacity='.55'/>`
+        + fret(b + 10, b + 10, 1, 1) + fret(W - b - 10, b + 10, -1, 1) + fret(b + 10, H - b - 10, 1, -1) + fret(W - b - 10, H - b - 10, -1, -1)
+        + `<rect x='${r1(W / 2 - 26)}' y='${r1(b - 8)}' width='52' height='16' fill='#f5ead3'/>` + cloud(W / 2, b) + `<rect x='${r1(W / 2 - 26)}' y='${r1(H - b - 8)}' width='52' height='16' fill='#f5ead3'/>` + cloud(W / 2, H - b);
+      return { layers: [full(body)] };
+    }
+    if (kind === 'starry') {
+      // 蓝色星空：一道淡淡的银河、右上一组星座、一颗流星、左上一弯新月
+      const w = '#f4f1e6', gd = '#f2d98a';
+      let body = `<defs><linearGradient id='mw' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#9fb6ff' stop-opacity='0'/><stop offset='.5' stop-color='#c9d6ff' stop-opacity='.13'/><stop offset='1' stop-color='#9fb6ff' stop-opacity='0'/></linearGradient><filter id='bl'><feGaussianBlur stdDeviation='${r1(m * .25)}'/></filter></defs>`;
+      body += `<path d='M${r1(-m)} ${r1(H * .62)}C${r1(W * .3)} ${r1(H * .48)} ${r1(W * .55)} ${r1(H * .3)} ${r1(W + m)} ${r1(H * .06)}' stroke='url(#mw)' stroke-width='${r1(m * 1.6)}' fill='none' filter='url(#bl)'/>`;
+      const stars = [[.66, .22], [.74, .14], [.83, .2], [.9, .1], [.79, .32], [.92, .28]];
+      const P = stars.map(([fx, fy]) => [W - m * 2.6 + fx * m * 2.3, fy * m * 4.2 + m * .2]);
+      body += `<path d='M${P.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L')}' stroke='${w}' stroke-width='.7' fill='none' opacity='.45'/>`;
+      P.forEach(([x, y], i) => { body += `<circle cx='${r1(x)}' cy='${r1(y)}' r='${i % 2 ? 1.8 : 2.4}' fill='${w}'/><circle cx='${r1(x)}' cy='${r1(y)}' r='5' fill='${w}' opacity='.12'/>`; });
+      const mx = m * .85, my = m * .8, mr = m * .32;
+      body += `<path d='M${r1(mx)} ${r1(my - mr)}A${r1(mr)} ${r1(mr)} 0 1 0 ${r1(mx)} ${r1(my + mr)}A${r1(mr * .78)} ${r1(mr * .9)} 0 1 1 ${r1(mx)} ${r1(my - mr)}Z' fill='${gd}' opacity='.9'/>`;
+      const sx = W * .42, sy = m * .55;
+      body += `<path d='M${r1(sx)} ${r1(sy)}L${r1(sx - m * 1.2)} ${r1(sy + m * .45)}' stroke='${w}' stroke-width='1.2' stroke-linecap='round' opacity='.55'/><circle cx='${r1(sx)}' cy='${r1(sy)}' r='2' fill='${w}'/>`;
+      [[.35, 1.25], [1.8, .35], [W / m - .6, 1.6], [.5, H / m - .7], [W / m - .8, H / m - 1.1]].forEach(([fx, fy]) => { const x = m * fx, y = m * fy; body += `<path d='M${r1(x)} ${r1(y - 5)}Q${r1(x)} ${r1(y)} ${r1(x + 5)} ${r1(y)}Q${r1(x)} ${r1(y)} ${r1(x)} ${r1(y + 5)}Q${r1(x)} ${r1(y)} ${r1(x - 5)} ${r1(y)}Q${r1(x)} ${r1(y)} ${r1(x)} ${r1(y - 5)}Z' fill='${gd}' opacity='.75'/>`; });
+      return { layers: [full(body)], padT: Math.round(m * .35) };
     }
     if (kind === 'xmas') {
       const g = '#e3c56f', b = r1(m * .3);
