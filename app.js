@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.9';
+const VERSION = 'V4.0';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -283,7 +283,15 @@ function paperStyle(s, L, fixedHeight) {
     layers.unshift(`linear-gradient(to bottom,transparent 0,transparent ${r2(fh / 3)}px,${dark ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.18)'} ${r2(fh / 3)}px,${dark ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.18)'} ${r2(fh * 2 / 3)}px,transparent ${r2(fh * 2 / 3)}px)`);
     sizes.unshift(`100% ${fh}px`); pos.unshift('0 0'); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift('no-repeat');
   }
-  // 纸张自带的版式（航空信纸边框、明信片、笔记本孔）
+  // 水印纸：页面正中一个淡淡的水印徽记（羽毛笔 + 月桂环），像对着光才看得见
+  if (M.watermark) {
+    const wd = Math.round(F.w * .42), hi = dark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.75)', lo = dark ? 'rgba(0,0,0,.25)' : 'rgba(90,70,40,.06)';
+    const leafs = Array.from({ length: 9 }, (_, i) => { const a = (200 + i * 15) * Math.PI / 180, x = 100 + Math.cos(a) * 74, y = 100 - Math.sin(a) * 74; return `<ellipse cx='${r2(x)}' cy='${r2(y)}' rx='7' ry='3' transform='rotate(${r2(-(200 + i * 15) + 90 + 35)} ${r2(x)} ${r2(y)})'/><ellipse cx='${r2(200 - x)}' cy='${r2(y)}' rx='7' ry='3' transform='rotate(${r2((200 + i * 15) - 90 - 35)} ${r2(200 - x)} ${r2(y)})'/>`; }).join('');
+    const mark = (col, dx, dy) => `<g transform='translate(${dx} ${dy})' fill='none' stroke='${col}' stroke-width='2.2'><circle cx='100' cy='100' r='88'/><circle cx='100' cy='100' r='81' stroke-width='1'/><g fill='${col}' stroke='none'>${leafs}</g><path d='M128 52C104 66 86 96 76 136L82 138C92 104 108 76 128 52Z' fill='${col}' stroke='none'/><path d='M76 136L72 150' stroke-width='2.6' stroke-linecap='round'/><path d='M84 116C96 106 106 92 114 76M90 104L102 98M96 92L108 86' stroke-width='1.2'/><path d='M60 158H140' stroke-width='1.4'/></g>`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${wd}' height='${wd}' viewBox='0 0 200 200'>${mark(lo, .8, .8)}${mark(hi, 0, 0)}</svg>`;
+    layers.unshift(`url("data:image/svg+xml,${encodeURIComponent(svg)}")`); sizes.unshift(`${wd}px ${wd}px`); pos.unshift('center 46%'); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift('no-repeat');
+  }
+    // 纸张自带的版式（航空信纸边框、明信片、笔记本孔）
   const ol = (L.orn && L.orn.layers) || [];
   for (let i = ol.length - 1; i >= 0; i--) {
     const d = ol[i];

@@ -82,6 +82,44 @@
       fibers(ctx, s, R, 1100, [3, 12], .1, ['#6a4622', '#f3e2c4', '#8a5e30'], 1.6, .55);
       specks(ctx, s, R, 40, .8, .14, ['#6a4622']);
     } },
+    watermark: { n: '水印纸', size: 256, watermark: true, make(ctx, s, R) {
+      // 细细的棉纹底；页面正中的水印徽记在 paperStyle 里画（只有一个，不平铺）
+      const f = add(fbm(s, [32, 16, 8], R, [.016, .012, .009]), grain(s, R), .035); paint(ctx, s, f, 1.05, 1);
+      fibers(ctx, s, R, 260, [4, 12], .05, ['#ffffff', '#6a5a46'], 1.2, .45);
+    } },
+    unryu: { n: '云龙纸', size: 380, make(ctx, s, R) {
+      // 日本楮皮纸：一缕缕弯曲的长纤维，浅色、半透光
+      const f = add(fbm(s, [64, 32, 16], R, [.03, .02, .012]), grain(s, R), .04); paint(ctx, s, f, 1.15, .9);
+      fibers(ctx, s, R, 80, [50, 150], .6, ['#ffffff', '#fffaf0'], 2.6, 1.3);
+      fibers(ctx, s, R, 60, [30, 100], .24, ['#8a7a62'], 2.2, .8);
+      fibers(ctx, s, R, 300, [6, 18], .12, ['#ffffff'], 1.6, .5);
+    } },
+    floral: { n: '花草纸', size: 640, make(ctx, s, R) {
+      // 手抄纸里夹着压干的花瓣、叶片和草茎，颜色都很淡
+      const f = add(fbm(s, [48, 24, 12], R, [.024, .016, .01]), grain(s, R), .045); paint(ctx, s, f, 1.05, 1.05);
+      fibers(ctx, s, R, 220, [5, 16], .07, ['#ffffff', '#6b5a40'], 1.4, .5);
+      const petals = ['#e9a7b0', '#f1c27a', '#c9a6d8', '#f0b49a', '#efd27e'], leaves = ['#9bb27a', '#7f9e6a', '#b3c48e'];
+      const items = []; for (let i = 0; i < 26; i++) items.push([R() * s, R() * s, R() * 6.3, R(), R(), Math.floor(R() * 5)]);
+      wrapDraw(ctx, s, () => {
+        for (const [x, y, a, k, kk, ci] of items) {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+          if (k < .5) {            // 一片花瓣（有时是一朵压扁的小花）
+            ctx.fillStyle = petals[ci]; ctx.globalAlpha = .26 + kk * .14;
+            const n = kk < .45 ? 1 : 5, r = 3.2 + kk * 3;
+            for (let j = 0; j < n; j++) { ctx.save(); ctx.rotate(j * 1.2566); ctx.beginPath(); ctx.ellipse(0, n > 1 ? -r * .7 : 0, r * .55, r, 0, 0, 7); ctx.fill(); ctx.restore(); }
+            if (n > 1) { ctx.fillStyle = '#d9a640'; ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(0, 0, 1.3, 0, 7); ctx.fill(); }
+          } else if (k < .82) {    // 一片叶子
+            ctx.fillStyle = leaves[ci % 3]; ctx.globalAlpha = .22 + kk * .12;
+            const L = 7 + kk * 6; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.quadraticCurveTo(0, -L * .42, L, 0); ctx.quadraticCurveTo(0, L * .42, -L, 0); ctx.fill();
+            ctx.strokeStyle = '#5f7a46'; ctx.globalAlpha = .18; ctx.lineWidth = .5; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(L, 0); ctx.stroke();
+          } else {                 // 一根草茎
+            ctx.strokeStyle = leaves[ci % 3]; ctx.globalAlpha = .3; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-12, 3); ctx.quadraticCurveTo(0, -5, 13, 1); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      });
+      ctx.globalAlpha = 1;
+    } },
     parchment: { n: '羊皮纸', size: 512, vign: 1.5, mask: 'torn', make(ctx, s, R) {
       const f = add(fbm(s, [256, 128, 64, 32], R, [.09, .06, .035, .02]), grain(s, R), .045); paint(ctx, s, f, .7, 1, [110, 75, 35]);
       softSpots(ctx, s, R, 6, 50, 120, '140,100,50', .04);
