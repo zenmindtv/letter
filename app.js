@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.4';
+const VERSION = 'V3.5';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1368,6 +1368,11 @@ function buildPanel() {
   $('#inks').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) setInk(b.dataset.c); });
   $('#inkPick').addEventListener('input', e => setInk(e.target.value));
   $('#size').addEventListener('input', e => { cur.s.size = +e.target.value; touch(); applySettings('size'); });
+  // 格式栏里的字号：A− / A+，每次 1px，和左栏滑杆同步
+  const bumpSize = d => { const v = Math.max(10, Math.min(32, (cur.s.size || 16) + d)); if (v === cur.s.size) return; cur.s.size = v; touch(); applySettings('size'); typewriter(); };
+  $('#tbSizeBox').addEventListener('mousedown', e => e.preventDefault());
+  $('#tbSizeBox').addEventListener('click', e => { const b = e.target.closest('button[data-sz]'); if (b) bumpSize(+b.dataset.sz); });
+  window.__bumpSize = bumpSize;
   $('#lh').addEventListener('input', e => { cur.s.lh = +e.target.value; touch(); applySettings('lh'); });
   $('#pno').addEventListener('change', e => { cur.s.pno = e.target.checked; touch(); applySettings('pno'); });
 }
@@ -1387,6 +1392,7 @@ function syncPanel() {
   $('#paperPick').value = s.paperColor; $('#inkPick').value = s.ink;
   $('#materials').innerHTML = Object.entries(LetterTextures.MATERIALS).map(([k, M]) => `<button data-v="${k}" class="${k === s.material ? 'on' : ''}"><div class="sw" style="${textureSwatch(s.paperColor, k)}"></div>${M.n}</button>`).join('');
   $('#size').value = s.size; $('#vSize').textContent = s.size + ' px';
+  if ($('#tbSize')) $('#tbSize').textContent = s.size;
   $('#lh').value = s.lh; $('#vLh').textContent = (+s.lh).toFixed(2);
   $('#pno').checked = !!s.pno;
 }
@@ -1651,7 +1657,7 @@ function placeToolbar(c, pr, vis) {
   tb.classList.add('float');
   tb.style.top = Math.round(top) + 'px';
   tb.style.left = Math.round(pr.left + pr.width / 2) + 'px';
-  tb.style.maxWidth = Math.round(Math.min(d.width - 40, pr.width + 200)) + 'px';
+  tb.style.maxWidth = Math.round(Math.min(d.width - 16, pr.width + 200)) + 'px';
 }
 function updateRail() {
   if (!window.LetterHeads || !cur) return;
@@ -1803,6 +1809,7 @@ document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (mod && k === '.') { e.preventDefault(); setZen(!zen); return; }
   if (mod && k === 'e') { e.preventDefault(); setMode(mode === 'write' ? 'md' : 'write'); }
+  else if (mod && e.shiftKey && (e.code === 'Comma' || e.code === 'Period')) { e.preventDefault(); window.__bumpSize(e.code === 'Period' ? 1 : -1); }
   else if (mod && k === 's') { e.preventDefault(); saveNow(); }
   else if (mod && k === 'd' && !e.shiftKey) { e.preventDefault(); importNow(); }
   else if ((mod && k === 'n') || (e.altKey && e.code === 'KeyN' && !mod)) { e.preventDefault(); newLetter(); }

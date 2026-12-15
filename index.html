@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V3.4</title>
+<title>写信 · Letter V3.5</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -88,6 +88,10 @@ body.panel-open .panel{margin-right:0}
 .toolbar button{height:30px;min-width:32px;padding:0 8px;border:0;background:none;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);display:grid;place-items:center}
 .toolbar button:hover{background:var(--well);color:var(--ink)}
 .toolbar .sep{width:1px;background:var(--line);margin:5px 3px}
+.toolbar .tsz{display:flex;align-items:center;gap:0}
+.toolbar .tsz button{min-width:30px;padding:0 6px;font-weight:600;gap:1px;display:flex;align-items:baseline;justify-content:center}
+.toolbar .tsz .a1{font-size:11px}.toolbar .tsz .a2{font-size:15px}
+.toolbar .tsz #tbSize{min-width:24px;text-align:center;font:600 12.5px/30px -apple-system,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .toolbar svg.ti{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .toolbar button{min-width:30px;padding:0 7px}
 .hlwrap{position:relative;display:flex}
@@ -101,6 +105,7 @@ body.panel-open .panel{margin-right:0}
 .hlpop .hlnone{white-space:nowrap;width:auto!important;border-radius:999px!important;padding:0 8px!important;font-size:11px;background:var(--well)!important;box-shadow:none}
 body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
 /* V3.3：格式栏跟着导轨，停在字头下方，不挡已经写好的字 */
+.toolbar.float .bar{gap:1px;padding:3px}.toolbar.float button{min-width:27px;padding:0 5px}.toolbar.float .sep{margin:5px 2px}
 .toolbar.float{position:fixed;margin:0;z-index:7;width:max-content;transform:translateX(-50%);transition:opacity .4s,top .14s ease-out,left .14s ease-out}
 
 
@@ -366,7 +371,7 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹 · 字与墨 · 大纲"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V3.4</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V3.5</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <div class="doc"><input id="title" placeholder="未命名信件" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="md">Markdown</button></div>
@@ -415,6 +420,8 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
     <div class="toolbar"><div class="bar" id="tools">
       <button data-t="undo" title="撤销 Ctrl+Z"><svg class="ti" viewBox="0 0 20 20"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button>
       <button data-t="redo" title="重做 Ctrl+Shift+Z"><svg class="ti" viewBox="0 0 20 20"><path d="M13 5l4 4-4 4"/><path d="M17 9H8a5 5 0 000 10h2"/></svg></button>
+      <span class="sep"></span>
+      <div class="tsz" id="tbSizeBox"><button data-sz="-1" title="字号变小（Ctrl+Shift+,）"><span class="a1">A</span>−</button><span id="tbSize" title="字号（像素）">16</span><button data-sz="1" title="字号变大（Ctrl+Shift+.）"><span class="a2">A</span>+</button></div>
       <span class="sep"></span>
       <button data-t="h1" title="大标题（行首打 # 加空格）"><b>H1</b></button>
       <button data-t="h2" title="小标题（## 加空格）">H2</button>
@@ -493,6 +500,7 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
         <kbd>Ctrl S</kbd><span>存进保存文件夹（.md）</span>
         <kbd>Ctrl D</kbd><span>导入 .md</span>
         <kbd>Ctrl N</kbd><span>新信（网页里用 Alt N）</span>
+        <kbd>Ctrl Shift , / .</kbd><span>字号变小 / 变大</span>
         <kbd>Ctrl E</kbd><span>写作 ⇄ Markdown</span>
         <kbd>Ctrl P</kbd><span>打印</span>
         <kbd>Ctrl .</kbd><span>进入 / 退出禅定模式</span>
@@ -534,13 +542,13 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="vendor/marked.min.js?v=3.4"></script>
-<script src="textures.js?v=3.4"></script>
-<script src="decor.js?v=3.4"></script>
-<script src="heads.js?v=3.4"></script>
-<script src="sound.js?v=3.4"></script>
-<script src="photos.js?v=3.4"></script>
-<script src="app.js?v=3.4"></script>
-<script src="export.js?v=3.4"></script>
+<script src="vendor/marked.min.js?v=3.5"></script>
+<script src="textures.js?v=3.5"></script>
+<script src="decor.js?v=3.5"></script>
+<script src="heads.js?v=3.5"></script>
+<script src="sound.js?v=3.5"></script>
+<script src="photos.js?v=3.5"></script>
+<script src="app.js?v=3.5"></script>
+<script src="export.js?v=3.5"></script>
 </body>
 </html>
