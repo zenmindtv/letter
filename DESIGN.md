@@ -149,3 +149,4 @@
 - 材质列表 9 种；牛皮纸、再生纸、做旧、雪点、星点、和纸改成 hidden（预设和老信件还能用，不在列表里）。
 - 墨色 14 种（深七浅七），放在左栏「字与墨」最上面；浅纸配浅墨也会自动换回海军蓝。右栏顺序：纸色、尺寸、纸张、材质、线格、装饰。
 - 打字声：吉他（Karplus–Strong 拨弦，小调和弦走向 Am/F/Dm/Em/E7…，按字分解、回车扫弦换和弦）；木琴改成大调和弦（C/G/F/Am/D…）。
+- V3.6.1：rasterize 不再用 SVG viewBox 放大（WebKit / Safari / Mac 桌面版不缩放 foreignObject，复制和导出的图只画在左上角）。改成 svg 和 foreignObject 直接用放大后的尺寸，里面的 div 用 CSS transform:scale(k) 放大。

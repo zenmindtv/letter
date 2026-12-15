@@ -56,9 +56,11 @@
     const css = $('#paper-css').textContent;
     const clone = page.cloneNode(true);
     const xhtml = new XMLSerializer().serializeToString(clone);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * k}" height="${h * k}" viewBox="0 0 ${w} ${h}">` +
-      `<foreignObject x="0" y="0" width="${w}" height="${h}">` +
-      `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;margin:0;padding:0"><style>${escXml(faceCSS + '\n' + css)}</style>${xhtml}</div>` +
+    // 不用 viewBox 缩放（Safari / Mac 桌面版不认，会只画在左上角）：外框直接是放大后的尺寸，里面用 CSS transform 放大
+    const W = Math.round(w * k), H = Math.round(h * k);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">` +
+      `<foreignObject x="0" y="0" width="${W}" height="${H}">` +
+      `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;margin:0;padding:0;transform:scale(${k});transform-origin:0 0"><style>${escXml(faceCSS + '\n' + css)}</style>${xhtml}</div>` +
       `</foreignObject></svg>`;
     const img = new Image();
     img.decoding = 'sync';
