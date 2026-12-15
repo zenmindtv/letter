@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V3.7';
+const VERSION = 'V3.8';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1329,7 +1329,12 @@ function buildPanel() {
     return `<button data-v="${k}"><div class="sw" style="${bg ? `background-image:${bg};background-size:${sz};background-position:${ps}`.replace(/"/g, '&quot;') : ''}"></div>${D.n}</button>`;
   }).join('');
   // 字头
-  $('#heads').innerHTML = Object.entries(LetterHeads.HEADS).map(([k, H]) => `<button data-v="${k}" title="${H.artist || ''}">${LetterHeads.preview(k)}${H.n}${H.artist ? `<em>${H.artist}</em>` : ''}</button>`).join('');
+  // 字头分两列：左边带光，右边不带光；「不显示」放最后
+  const hbtn = ([k, H]) => `<button data-v="${k}" title="${H.artist || ''}">${LetterHeads.preview(k)}${H.n}${H.artist ? `<em>${H.artist}</em>` : ''}</button>`;
+  const HE = Object.entries(LetterHeads.HEADS);
+  $('#heads').innerHTML = `<div class="hcol"><div class="hct">带光</div>${HE.filter(([k, H]) => H.light).map(hbtn).join('')}</div>`
+    + `<div class="hcol"><div class="hct">不带光</div>${HE.filter(([k, H]) => H.rail && !H.light).map(hbtn).join('')}</div>`
+    + `<div class="hnone">${HE.filter(([k, H]) => !H.rail).map(hbtn).join('')}</div>`;
   $('#heads').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; ui.head = b.dataset.v; setUI(); wy.focus(); updateRail(); });
   $('#segSound').innerHTML = `<button data-v="off">关</button>` + Object.entries(LetterSound.PROFILES).map(([k, P]) => `<button data-v="${k}">${P.n}</button>`).join('');
   $('#segSound').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; ui.sound = b.dataset.v; setUI(); LetterSound.play('key'); });
