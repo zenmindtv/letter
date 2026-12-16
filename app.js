@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.1';
+const VERSION = 'V5.2';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -228,7 +228,7 @@ function plainTitle(md) {
   }
   return '';
 }
-function docTitle(d) { return d.title || plainTitle(d.md) || '未命名信件'; }
+function docTitle(d) { return d.title || plainTitle(d.md) || t('未命名信件'); }
 function countWords(md) {
   const t = md.replace(PH_LINE, '$1').replace(/```[\s\S]*?```/g, m => m.replace(/`/g, ''))
     .replace(/^\s*(#{1,6}|>|->|[-*+]\s|\d+\.\s)/gm, '').replace(/<-\s*$/gm, '')
@@ -1469,7 +1469,7 @@ function renderDocs() {
   $('#docCount').textContent = list.length + ' 封';
   $('#docs').innerHTML = list.map(d => {
     const snip = d.md.replace(PH_LINE, ' ').replace(/^\s*#.*$/m, '').replace(/[#>*_~=`\\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
-    return `<div class="it${d.id === cur.id ? ' on' : ''}" data-id="${d.id}"><b>${esc(docTitle(d))}</b><p>${esc(snip) || '（空白）'}</p><time>${fmtDate(d.updated)}</time><button class="x" data-del="${d.id}" title="删除">×</button></div>`;
+    return `<div class="it${d.id === cur.id ? ' on' : ''}" data-id="${d.id}"><b>${esc(docTitle(d))}</b><p>${esc(snip) || t('（空白）')}</p><time>${fmtDate(d.updated)}</time><button class="x" data-del="${d.id}" title="删除">×</button></div>`;
   }).join('');
 }
 function openDoc(d) {
@@ -1542,7 +1542,7 @@ async function fsExists(dir, name) { try { await dir.getFileHandle(name); return
 async function fsFileName(d) {
   if (d.file) return d.file;
   const dt = new Date(d.created || Date.now()), p = n => String(n).padStart(2, '0');
-  const base = (safeName(docTitle(d)) || '信') + ` ${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+  const base = (safeName(docTitle(d)) || t('信')) + ` ${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
   let name = base + '.md', i = 2;
   while (docs.some(x => x !== d && x.file === name) || await fsExists(dirH, name)) name = `${base} (${i++}).md`;
   d.file = name; saveDocs(); return name;
@@ -1997,7 +1997,7 @@ function setPromptLang(l) {
   PROMPTS = l === 'en' ? P_EN : l === 'mix' ? P_ZH.concat(P_EN) : P_ZH; promptBag = [];
   $$('#pcLang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
 }
-setPromptLang(ui.promptLang || 'zh');
+setPromptLang(ui.promptLang || (LetterI18n.lang === 'en' ? 'en' : 'zh'));
 $('#pcLang').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; setPromptLang(b.dataset.l); nextPrompt(); });
 function nextPrompt() {
   if (!promptBag.length) {  // 洗一副牌，全部出完前不会重复
@@ -2110,7 +2110,7 @@ async function aiOpen(site) {
   const text = aiEdited ? $('#aiText').value : buildAIText(), S = AI_SITES[site];
   const copied = await aiCopyText(text), fits = text.length <= S.max;
   const link = document.createElement('a'); link.href = S.url(fits ? text : ''); link.target = '_blank'; link.rel = 'noopener'; document.body.appendChild(link); link.click(); link.remove();
-  toast(fits ? `已打开 ${S.n}，信和提示词已经填好${copied ? '（也复制了一份）' : ''}` : `${S.max ? '信比较长，' : ''}已复制到剪贴板。在 ${S.n} 的对话框里按 Ctrl+V（Mac 是 ⌘V）粘贴`, 4200);
+  toast(fits ? t(copied ? '已打开 {}，信和提示词已经填好（也复制了一份）' : '已打开 {}，信和提示词已经填好', S.n) : t(S.max ? '信比较长，已复制到剪贴板。在 {} 的对话框里按 Ctrl+V（Mac 是 ⌘V）粘贴' : '已复制到剪贴板。在 {} 的对话框里按 Ctrl+V（Mac 是 ⌘V）粘贴', S.n), 4200);
 }
 $('#aiClaude').addEventListener('click', () => aiOpen('claude'));
 $('#aiGPT').addEventListener('click', () => aiOpen('gpt'));
@@ -2197,6 +2197,11 @@ applyNight(); buildScenes(); drawScene(); updateMix();
   PH.ready.then(() => { PH.gc(docs.map(x => x.md).join('\n')); if (mode === 'write') { phRefill(); scheduleMarkers(); } });
   requestAnimationFrame(() => { fitStage(); if (innerWidth > 860) { wy.focus({ preventScroll: true }); typewriter(); } });
 })();
+
+/* 界面语言：右上角 EN / 中 切换（切换前先把信存好） */
+$('#btnLang').textContent = LetterI18n.lang === 'zh' ? 'EN' : '中';
+$('#btnLang').addEventListener('click', () => { if (mode === 'write') syncFromEditor(true); saveDocs(); LetterI18n.setLang(LetterI18n.lang === 'zh' ? 'en' : 'zh'); });
+LetterI18n.start();
 
 /* 给 export.js 用 */
 window.Letter = { setCopySize: v => { ui.copySize = v; store.set(KEY_UI, ui); }, markFileSaved: () => { fileDirty = false; }, getDir: () => dirH, get cur() { if (mode === 'write') syncFromEditor(true); return cur; }, paginate, layout, fontById, FORMATS, docTitle, toast, busy, VERSION, get mode() { return mode; } };

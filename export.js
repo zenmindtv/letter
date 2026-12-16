@@ -134,7 +134,7 @@
     if (target) { await target.write(blob, name); return; }
     download(blob, name);
   }
-  const where = () => target ? `，存在「${target.label}」` : '';
+  const where = () => target ? t('，存在「{}」', target.label) : '';
   const toBlob = (c, type, q) => new Promise((res, rej) => {
     try { c.toBlob(b => b ? res(b) : rej(new Error('toBlob 失败')), type, q); } catch (e) { rej(e); }
   });
@@ -146,7 +146,7 @@
     if (doc.title && !md.trimStart().startsWith('#')) md = `# ${doc.title}\n\n` + md;
     await save(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fileBase() + '.md');
     if (L.markFileSaved) L.markFileSaved();
-    L.toast('已导出 Markdown' + where());
+    L.toast(t('已导出 Markdown{}', where()));
   }
   async function exportPng(long) {
     const F = L.FORMATS[L.cur.s.format];
@@ -158,7 +158,7 @@
         await save(b, fileBase() + (canvases.length > 1 ? `-${i + 1}` : '') + '.png');
         if (canvases.length > 1 && !target) await new Promise(r => setTimeout(r, 350));
       }
-      L.toast((canvases.length > 1 ? `已导出 ${canvases.length} 张 PNG（每页一张）` : '已导出 PNG') + where());
+      L.toast(canvases.length > 1 ? t('已导出 {} 张 PNG（每页一张）{}', canvases.length, where()) : t('已导出 PNG{}', where()));
       return;
     }
     // 长图：竖着拼起来，超过浏览器画布上限就缩小
@@ -168,7 +168,7 @@
     const x = big.getContext('2d'); let y = 0;
     for (const c of canvases) { x.drawImage(c, 0, y, c.width * f, c.height * f); y += c.height * f; }
     await save(await toBlob(big, 'image/png'), fileBase() + '-长图.png');
-    L.toast(`已导出长图（${canvases.length} 页拼成一张）` + where());
+    L.toast(t('已导出长图（{} 页拼成一张）{}', canvases.length, where()));
   }
   // 小图：每页约 1000px 宽。WebP 用 0.85 的质量，体积通常是 PNG 的十分之一左右；浏览器不会编码 WebP 时改存 JPG
   async function exportSmall(kind) {
@@ -186,7 +186,7 @@
       if (canvases.length > 1 && !target) await new Promise(r => setTimeout(r, 350));
     }
     const sz = total > 1048576 ? (total / 1048576).toFixed(1) + ' MB' : Math.round(total / 1024) + ' KB';
-    L.toast(`已导出 ${canvases.length > 1 ? canvases.length + ' 张' : ''}${ext.toUpperCase()} 小图（${canvases[0].width}px 宽，共 ${sz}）${fell ? '。这个浏览器不能存 WebP，已改成 JPG' : ''}` + where(), 4500);
+    L.toast(t('已导出 {} 张 {} 小图（{}px 宽，共 {}）', canvases.length, ext.toUpperCase(), canvases[0].width, sz) + (fell ? t('。这个浏览器不能存 WebP，已改成 JPG') : '') + where(), 4500);
   }
   async function exportPdf() {
     const F = L.FORMATS[L.cur.s.format];
@@ -199,7 +199,7 @@
       pages.push({ jpg: new Uint8Array(await (await toBlob(c, 'image/jpeg', .92)).arrayBuffer()), pw: c.width, ph: c.height, w: F.w * .75, h: F.h * .75 });
     }
     await save(new Blob([makePdf(pages)], { type: 'application/pdf' }), fileBase() + '.pdf');
-    L.toast(`已导出 PDF（${pages.length} 页）` + where());
+    L.toast(t('已导出 PDF（{} 页）{}', pages.length, where()));
   }
   /** 极简 PDF：每页一张 JPEG */
   function makePdf(pages) {
@@ -335,8 +335,8 @@
       L.busy(true, '正在生成图片…');
       // 把「生成中的图片」直接交给剪贴板，Safari 也认
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': make })]);
-      const n = L.paginate(L.cur.md, L.cur.s).pages.length, mb = bytes ? `，${w}px 宽 · ${bytes > 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.round(bytes / 1024) + ' KB'}` : '';
-      L.toast((n > 1 ? `已复制成图片（${n} 页拼成一张${mb}）` : `已复制成图片${mb}`) + '，可以直接粘贴');
+      const n = L.paginate(L.cur.md, L.cur.s).pages.length, sz = bytes > 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.round(bytes / 1024) + ' KB';
+      L.toast(n > 1 ? t('已复制成图片（{} 页拼成一张，{}px 宽 · {}），可以直接粘贴', n, w, sz) : t('已复制成图片，{}px 宽 · {}，可以直接粘贴', w, sz));
     } catch (e) {
       console.error(e);
       L.toast('复制失败：' + (e && e.message || e) + '。可以改用「导出 → PNG」。', 5000);
