@@ -24,6 +24,18 @@
     'LT EBGaramond': [{ u: 'fonts/EBGaramond.woff', w: '400 800' }, { u: 'fonts/EBGaramond-Italic.woff', w: '400 800', st: 'italic' }],
     'LT Playfair': [{ u: 'fonts/Playfair.woff', w: '400 900' }, { u: 'fonts/Playfair-Italic.woff', w: '400 900', st: 'italic' }],
     'LT SpecialElite': [{ u: 'fonts/SpecialElite.woff' }],
+    'LT SmileySans': [{ u: 'fonts/SmileySans.woff2' }],
+    'LT ChillRound': [{ u: 'fonts/ChillRound.woff2' }],
+    'LT MaoKen': [{ u: 'fonts/MaoKenTangYuan.woff2' }],
+    'LT YouShe': [{ u: 'fonts/YouSheBiaoTiHei.woff2' }],
+    'LT QianTu': [{ u: 'fonts/QianTuBiFeng.woff2' }],
+    'LT ZiZhi': [{ u: 'fonts/ZiZhiXiHuan.woff2' }],
+    'LT YouRan': [{ u: 'fonts/YanShiYouRan.woff2' }],
+    'LT Xuandong': [{ u: 'fonts/XuandongKaishu.woff2' }],
+    'LT CourierPrime': [{ u: 'fonts/CourierPrime.woff2' }, { u: 'fonts/CourierPrime-Bold.woff2', w: '700' }, { u: 'fonts/CourierPrime-Italic.woff2', st: 'italic' }],
+    'LT Cormorant': [{ u: 'fonts/CormorantGaramond.woff2', w: '300 700' }, { u: 'fonts/CormorantGaramond-Italic.woff2', w: '300 700', st: 'italic' }],
+    'LT Baskerville': [{ u: 'fonts/LibreBaskerville.woff2', w: '400 700' }, { u: 'fonts/LibreBaskerville-Italic.woff2', w: '400 700', st: 'italic' }],
+    'LT Dancing': [{ u: 'fonts/DancingScript.woff2', w: '400 700' }],
   };
   const dataCache = {};
   function toDataURL(url) {
