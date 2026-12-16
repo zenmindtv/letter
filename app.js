@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.1';
+const VERSION = 'V4.2';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1778,13 +1778,13 @@ function setZen(on) {
     document.body.classList.add('zen');
     ui._twBefore = ui.tw; ui.tw = true;
     try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch {}
-    LetterSound.ambient(zenAmb === 'off' ? null : zenAmb);
+    LetterSound.ambient(zenAmb === 'off' ? null : zenAmb); LetterSound.scenePause(true);
     zenHud(); wy.focus(); setTimeout(() => { fitStage(); typewriter(); zenMark(); }, 250);
   } else {
     document.body.classList.remove('zen', 'zen-show');
     [...wy.children].forEach(el => el.classList.remove('zen-cur'));
     ui.tw = ui._twBefore !== false; delete ui._twBefore;
-    LetterSound.ambient(null);
+    LetterSound.ambient(null); LetterSound.scenePause(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     setTimeout(() => { fitStage(); typewriter(); }, 250);
   }
@@ -1857,12 +1857,19 @@ function applyNight() {
 }
 $('#dayNight').addEventListener('click', e => {
   const b = e.target.closest('button[data-dn]'); if (!b) return;
-  ui.night = b.dataset.dn === 'night'; store.set(KEY_UI, ui); applyNight();
+  ui.night = b.dataset.dn === 'night'; applyNight();
+  // 夜晚自动换成配对的深色风景，回到白天再换回来
+  if (ui.sceneAuto !== false && window.LetterScenes) {
+    const S = LetterScenes.SCENES;
+    if (ui.night && S[ui.scene] && S[ui.scene].night) { ui.dayScene = ui.scene; ui.scene = S[ui.scene].night; sceneChanged(); }
+    else if (!ui.night && ui.dayScene && S[ui.dayScene] && ui.scene === S[ui.dayScene].night) { ui.scene = ui.dayScene; ui.dayScene = null; sceneChanged(); }
+  }
+  store.set(KEY_UI, ui);
 });
 
 /* ---------- 桌面背景（纸张后面的风景） ---------- */
 const SC = window.LetterScenes;
-const SCENE_GROUPS = [['', ['none']], ['深色', ['starry', 'lilies', 'aurora', 'marble']], ['浅色', ['pines', 'hills', 'dunes', 'clouds']]];
+const SCENE_GROUPS = [['', ['none']], ['深色', ['starry', 'lilies', 'aurora', 'marble', 'moonsea', 'fireflies']], ['浅色', ['pines', 'hills', 'dunes', 'clouds', 'sakura', 'lake']]];
 if (!ui.scene || !SC.SCENES[ui.scene]) ui.scene = 'none';
 if (ui.grain === undefined) ui.grain = true;
 let sceneKey = '';
@@ -1870,6 +1877,7 @@ function drawScene(force) {
   const id = ui.scene, has = id !== 'none';
   document.body.classList.toggle('has-scene', has);
   document.body.classList.toggle('grain', has && !!ui.grain);
+  document.body.classList.toggle('scene-light', has && !SC.SCENES[id].dark);
   $('#vScene').textContent = SC.SCENES[id].n;
   if (!has) { sceneKey = ''; return; }
   const m = $('.main'), k = Math.min(devicePixelRatio || 1, 1.5);
@@ -1892,18 +1900,55 @@ function buildScenes() {
 }
 $('#scenes').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
-  ui.scene = b.dataset.v; store.set(KEY_UI, ui);
-  $$('#scenes button').forEach(x => x.classList.toggle('on', x === b));
-  drawScene(true);
+  ui.scene = b.dataset.v; ui.dayScene = null; store.set(KEY_UI, ui);
+  sceneChanged();
 });
+function sceneChanged() {
+  $$('#scenes button').forEach(x => x.classList.toggle('on', x.dataset.v === ui.scene));
+  drawScene(true); updateMix();
+}
+
+/* ---------- 风景环境声 ---------- */
+if (ui.ambOn === undefined) ui.ambOn = true;
+if (ui.ambVol === undefined) ui.ambVol = .5;
+if (!Array.isArray(ui.ambAdd)) ui.ambAdd = [];
+let audioReady = false;
+function updateMix() {
+  const S = SC.SCENES[ui.scene] || {}, own = ui.ambOn && S.snd ? S.snd : [];
+  $('#vAmb').textContent = [ui.ambOn && S.sn, ...ui.ambAdd.map(k => ({ rain: '雨声', fire: '篝火', brown: '褐噪音', waves: '海浪' })[k])].filter(Boolean).join(' · ') || '关';
+  $$('#ambAdd button').forEach(x => x.classList.toggle('on', ui.ambAdd.includes(x.dataset.a)));
+  if (!audioReady) return;   // 浏览器要求先有一次点击或按键才能出声
+  LetterSound.sceneVolume(ui.ambVol);
+  LetterSound.sceneMix([...own, ...ui.ambAdd.filter(k => !own.some(o => o[0] === k)).map(k => [k, 1])]);
+}
+const unlockAudio = () => { if (audioReady) return; audioReady = true; removeEventListener('pointerdown', unlockAudio, true); removeEventListener('keydown', unlockAudio, true); updateMix(); };
+addEventListener('pointerdown', unlockAudio, true); addEventListener('keydown', unlockAudio, true);
+$('#ambOn').checked = !!ui.ambOn; $('#ambVol').value = ui.ambVol;
+$('#ambOn').addEventListener('change', e => { ui.ambOn = e.target.checked; store.set(KEY_UI, ui); updateMix(); });
+$('#ambVol').addEventListener('input', e => { ui.ambVol = +e.target.value; store.set(KEY_UI, ui); LetterSound.sceneVolume(ui.ambVol); });
+$('#ambAdd').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const k = b.dataset.a; ui.ambAdd = ui.ambAdd.includes(k) ? ui.ambAdd.filter(x => x !== k) : [...ui.ambAdd, k];
+  store.set(KEY_UI, ui); updateMix();
+});
+$('#sceneAuto').checked = ui.sceneAuto !== false;
+$('#sceneAuto').addEventListener('change', e => { ui.sceneAuto = e.target.checked; store.set(KEY_UI, ui); });
 $('#sceneGrainChk').addEventListener('change', e => { ui.grain = e.target.checked; store.set(KEY_UI, ui); drawScene(); });
 $('#sceneGrain').style.backgroundImage = `url(${SC.grain()})`;
 let sceneRT = 0;
 addEventListener('resize', () => { clearTimeout(sceneRT); sceneRT = setTimeout(() => drawScene(), 250); });
 
 /* ---------- 灵感题目 ---------- */
-const PROMPTS = (window.LETTER_PROMPTS || []).flatMap(([c, list]) => list.map(t => ({ c, t })));
-let promptBag = [], promptNow = null;
+const P_ZH = (window.LETTER_PROMPTS || []).flatMap(([c, list]) => list.map(t => ({ c, t })));
+const P_EN = (window.LETTER_PROMPTS_EN || []).flatMap(([c, list]) => list.map(t => ({ c, t, en: true })));
+let PROMPTS = [], promptBag = [], promptNow = null;
+function setPromptLang(l) {
+  ui.promptLang = l; store.set(KEY_UI, ui);
+  PROMPTS = l === 'en' ? P_EN : l === 'mix' ? P_ZH.concat(P_EN) : P_ZH; promptBag = [];
+  $$('#pcLang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+}
+setPromptLang(ui.promptLang || 'zh');
+$('#pcLang').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; setPromptLang(b.dataset.l); nextPrompt(); });
 function nextPrompt() {
   if (!promptBag.length) {  // 洗一副牌，全部出完前不会重复
     promptBag = PROMPTS.map((_, i) => i);
@@ -1911,7 +1956,7 @@ function nextPrompt() {
   }
   promptNow = PROMPTS[promptBag.pop()];
   const tx = $('#pcText'); tx.style.opacity = 0;
-  setTimeout(() => { $('#pcCat').textContent = '灵感 · ' + promptNow.c; tx.textContent = promptNow.t; tx.style.opacity = 1; }, 120);
+  setTimeout(() => { $('#pcCat').textContent = (promptNow.en ? 'Prompt · ' : '灵感 · ') + promptNow.c; tx.textContent = promptNow.t; tx.classList.toggle('en', !!promptNow.en); tx.style.opacity = 1; }, 120);
 }
 function promptShow(on) {
   $('#promptCard').classList.toggle('show', on); $('#btnPrompt').classList.toggle('on', on);
@@ -1939,9 +1984,9 @@ $('#pcUse').addEventListener('click', () => {
       document.execCommand('insertText', false, p);
     }
   }
-  promptShow(false); toast('已放进信里');
+  promptShow(false); toast(promptNow && promptNow.en ? 'Added to your letter' : '已放进信里');
 });
-applyNight(); buildScenes(); drawScene();
+applyNight(); buildScenes(); drawScene(); updateMix();
 
 /* ---------- 启动 ---------- */
 (function init() {

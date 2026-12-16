@@ -41,14 +41,34 @@
     ctx.closePath(); ctx.fill();
   }
 
+
+  function milky(ctx, W, H, R) {   // 斜穿天空的银河：一条淡淡的光带 + 密一点的小星
+    ctx.save(); ctx.translate(W * .5, H * .3); ctx.rotate(-.42);
+    const g = ctx.createLinearGradient(0, -H * .12, 0, H * .12); g.addColorStop(0, 'rgba(190,180,255,0)'); g.addColorStop(.5, 'rgba(200,190,255,.12)'); g.addColorStop(1, 'rgba(190,180,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(-W, -H * .12, W * 2, H * .24);
+    for (let i = 0; i < W * H / 1800; i++) { const x = (R() - .5) * W * 2, y = (R() + R() + R() - 1.5) * H * .07; ctx.fillStyle = `rgba(255,250,240,${.15 + R() * .45})`; ctx.fillRect(x, y, 1, 1); }
+    ctx.restore();
+  }
+  function meteor(ctx, x, y, len, a) {
+    const g = ctx.createLinearGradient(x, y, x - len * Math.cos(a), y - len * Math.sin(a)); g.addColorStop(0, 'rgba(255,250,235,.9)'); g.addColorStop(1, 'rgba(255,250,235,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = Math.max(1.2, len / 120); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len * Math.cos(a), y - len * Math.sin(a)); ctx.stroke();
+  }
+  function birds(ctx, W, H, R, n, x0, y0, spread, c) {   // 远处的一小群鸟，「︶」形
+    ctx.strokeStyle = c; ctx.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const s = Math.min(W, H) * (.006 + R() * .008), x = x0 + (R() - .3) * spread * W, y = y0 + (R() - .5) * spread * H * .5;
+      ctx.lineWidth = Math.max(1, s / 4); ctx.beginPath(); ctx.moveTo(x - s, y - s * .3); ctx.quadraticCurveTo(x - s * .4, y - s * .7, x, y); ctx.quadraticCurveTo(x + s * .4, y - s * .7, x + s, y - s * .3); ctx.stroke();
+    }
+  }
+
   const SCENES = {
     none: { n: '无', dark: false },
 
     /* —— 深色 —— */
-    starry: { lift: 0.1, n: '星夜山峦', dark: true, draw(ctx, W, H, R) {
+    starry: { snd: [['crickets',.8],['breeze',.6]], sn: '虫鸣 · 微风', lift: 0.1, n: '星夜山峦', dark: true, draw(ctx, W, H, R) {
       sky(ctx, W, H, [[0, '#070b1f'], [.55, '#18204a'], [.8, '#35345e'], [1, '#4a3f62']]);
       glow(ctx, W * .5, H * .78, W * .55, '120,110,170', .22);
-      stars(ctx, W, H, R, (W * H) / 2600, .75);
+      milky(ctx, W, H, R); stars(ctx, W, H, R, (W * H) / 2600, .75); meteor(ctx, W * .3, H * .16, W * .09, .5);
       const mx = W * .74, my = H * .2, mr = Math.min(W, H) * .045;
       glow(ctx, mx, my, mr * 7, '255,236,200', .16);
       // 月牙：在小画布上挖掉一块，再贴回来（不会留下深色圆盘）
@@ -60,7 +80,7 @@
       L.forEach(([c, b, a], i) => { range(ctx, W, H, ridge(R, [[3 + i, .6], [9 + i * 3, .3], [26, .1]]), b, a, c); if (i < 3) mist(ctx, W, H, b - .02, .05, '150,140,200', .12); });
     } },
 
-    lilies: { n: '暗夜花影', dark: true, draw(ctx, W, H, R) {
+    lilies: { snd: [['crickets',.6],['pad',.8]], sn: '虫鸣 · 低吟', n: '暗夜花影', dark: true, draw(ctx, W, H, R) {
       ctx.fillStyle = '#100c16'; ctx.fillRect(0, 0, W, H);
       glow(ctx, W * .3, H * .35, W * .5, '70,30,70', .5); glow(ctx, W * .8, H * .7, W * .45, '30,40,70', .5);
       const S = Math.min(W, H);
@@ -90,7 +110,7 @@
       const v = ctx.createRadialGradient(W / 2, H / 2, S * .2, W / 2, H / 2, Math.max(W, H) * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
     } },
 
-    aurora: { lift: 0.12, n: '极光雪原', dark: true, draw(ctx, W, H, R) {
+    aurora: { snd: [['wind',1]], sn: '风', lift: 0.12, n: '极光雪原', dark: true, draw(ctx, W, H, R) {
       sky(ctx, W, H, [[0, '#03101a'], [.6, '#0b2332'], [1, '#123544']]);
       stars(ctx, W, H, R, (W * H) / 3200, .7);
       // 极光帘：一条条竖线，高度和亮度随噪声起伏
@@ -111,7 +131,7 @@
       for (let i = 0; i < 46; i++) { const x = R() * W, h = H * (.05 + R() * .1); pine(ctx, x, yb + R() * H * .05, h, 'rgba(6,18,24,.95)'); }
     } },
 
-    marble: { n: '流光', dark: true, draw(ctx, W, H, R) {
+    marble: { snd: [['pad',1]], sn: '低吟', n: '流光', dark: true, draw(ctx, W, H, R) {
       // 低分辨率逐像素算「域扭曲」噪声，再放大，像墨在水上流动
       const w = 360, h = Math.round(360 * H / W), c = document.createElement('canvas'); c.width = w; c.height = h;
       const cx = c.getContext('2d'), im = cx.createImageData(w, h), d = im.data;
@@ -131,8 +151,50 @@
       for (let i = 0; i < 5; i++) { const x = R() * W, y = R() * H * .6, r = Math.min(W, H) * (.008 + R() * .012); ctx.beginPath(); ctx.moveTo(x, y - r * 3); ctx.quadraticCurveTo(x, y, x + r * 3, y); ctx.quadraticCurveTo(x, y, x, y + r * 3); ctx.quadraticCurveTo(x, y, x - r * 3, y); ctx.quadraticCurveTo(x, y, x, y - r * 3); ctx.fill(); }
     } },
 
+
+    moonsea: { snd: [['waves',1]], sn: '海浪', lift: .05, n: '月夜海面', dark: true, draw(ctx, W, H, R) {
+      const hz = .58;
+      sky(ctx, W, H * hz, [[0, '#060a1c'], [.7, '#16234a'], [1, '#2c3a66']]);
+      stars(ctx, W, H * hz, R, (W * H) / 3600, .9);
+      const mx = W * .42, my = H * .26, mr = Math.min(W, H) * .06;
+      glow(ctx, mx, my, mr * 9, '230,235,255', .14); glow(ctx, mx, my, mr * 2.2, '255,250,235', .3);
+      ctx.fillStyle = '#f6f1e2'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(200,195,180,.16)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(mx + (R() - .5) * mr, my + (R() - .5) * mr, mr * (.1 + R() * .18), 0, 7); ctx.fill(); }
+      // 远处的海岛：只画在海平线以上
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * hz); ctx.clip(); range(ctx, W, H * hz, ridge(R, [[3, .7], [9, .3]]), 1.002, .06, '#0b1230'); ctx.restore();
+      ctx.fillStyle = lin(ctx, H * hz, H, [[0, '#1a2a52'], [1, '#050914']]); ctx.fillRect(0, H * hz, W, H * (1 - hz));
+      // 月光在海面上碎成一条光路
+      for (let y = H * hz; y < H; y += Math.max(2, H / 300)) {
+        const k = (y - H * hz) / (H * (1 - hz)), n = 2 + Math.floor(R() * 3);
+        for (let j = 0; j < n; j++) { const w = (W * .02 + W * .12 * k) * (.3 + R()), x = mx + (R() - .5) * W * (.05 + .25 * k); ctx.fillStyle = `rgba(255,245,220,${(.5 - k * .35) * R()})`; ctx.fillRect(x - w / 2, y, w, Math.max(1, H / 500)); }
+      }
+      ctx.strokeStyle = 'rgba(150,170,220,.08)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 120; i++) { const y = H * (hz + Math.pow(R(), 1.6) * (1 - hz)), x = R() * W, w = W * (.02 + R() * .06); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke(); }
+    } },
+
+    fireflies: { snd: [['crickets',1],['stream',.8]], sn: '虫鸣 · 溪流', lift: .08, n: '萤火森林', dark: true, draw(ctx, W, H, R) {
+      sky(ctx, W, H, [[0, '#04100d'], [.5, '#0b1f1a'], [1, '#132a20']]);
+      glow(ctx, W * .5, H * .45, W * .45, '60,110,80', .25);
+      // 前后几层树干和树冠的剪影
+      [['#0d2019', .35, 18], ['#091812', .6, 12], ['#050d0a', 1, 7]].forEach(([c, s, n]) => {
+        ctx.fillStyle = c;
+        for (let i = 0; i < n; i++) {
+          const x = R() * W, w = W * (.006 + R() * .012) * (1 + s * 1.5);
+          ctx.fillRect(x - w / 2, 0, w, H);
+          ctx.beginPath(); ctx.ellipse(x + (R() - .5) * w * 6, H * (.05 + R() * .2), W * .08 * s + W * .03, H * .14 * (s + .3), 0, 0, 7); ctx.fill();
+        }
+        mist(ctx, W, H, .8, .12, '40,80,60', .18);
+      });
+      ctx.fillStyle = lin(ctx, H * .82, H, [[0, 'rgba(5,14,10,0)'], [1, '#030806']]); ctx.fillRect(0, H * .8, W, H * .2);
+      for (let i = 0; i < 90; i++) {
+        const x = R() * W, y = H * (.3 + R() * .65), r = Math.min(W, H) * (.002 + R() * .004);
+        glow(ctx, x, y, r * 7, '220,255,140', .25 + R() * .3);
+        ctx.fillStyle = 'rgba(245,255,200,.95)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      }
+    } },
+
     /* —— 浅色 —— */
-    pines: { lift: 0.22, n: '晨雾松林', dark: false, draw(ctx, W, H, R) {
+    pines: { snd: [['birds',.8],['wind',.6]], sn: '鸟鸣 · 风', night: 'fireflies', lift: 0.22, n: '晨雾松林', dark: false, draw(ctx, W, H, R) {
       sky(ctx, W, H, [[0, '#c9d6d9'], [.5, '#e4e9e6'], [1, '#f1efe8']]);
       glow(ctx, W * .62, H * .3, W * .4, '255,250,235', .6);
       const L = [['rgba(150,170,170,.55)', .62, .06], ['rgba(110,135,135,.65)', .74, .07], ['rgba(70,95,95,.75)', .88, .08], ['rgba(40,60,58,.9)', 1.04, .1]];
@@ -142,15 +204,21 @@
         for (let k = 0; k < n * 1.6; k++) pine(ctx, R() * W, H * (yb - .01 + R() * .03), H * sz * (1.1 + R() * 1.6), c);
         mist(ctx, W, H, yb - .03, .07, '240,242,238', .7);
       });
+      birds(ctx, W, H, R, 7, .58, .28, .14, 'rgba(70,85,85,.55)');
     } },
 
-    hills: { lift: 0.32, n: '麦田丘陵', dark: false, draw(ctx, W, H, R) {
+    hills: { snd: [['birds',1],['breeze',.8]], sn: '鸟鸣 · 微风', night: 'starry', lift: 0.32, n: '麦田丘陵', dark: false, draw(ctx, W, H, R) {
       sky(ctx, W, H, [[0, '#b9d3df'], [.5, '#f2e4cf'], [.75, '#f7dcb8']]);
       glow(ctx, W * .3, H * .42, W * .35, '255,236,200', .7);
       const L = [['#c9c49a', .58, .1], ['#b7b27a', .68, .12], ['#d1b36a', .8, .14], ['#a9a45c', .92, .13], ['#c6a35a', 1.05, .14]];
       L.forEach(([c, b, a], i) => {
         const f = ridge(R, [[2 + i % 2, .8], [5, .2]]);
         range(ctx, W, H, f, b, a, c);
+        // 田垄：顺着坡面的细条纹
+        ctx.save(); ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += Math.max(2, W / 400)) ctx.lineTo(x, H * (b - a * f(x / W))); ctx.lineTo(W, H); ctx.closePath(); ctx.clip();
+        ctx.strokeStyle = `rgba(${i % 2 ? '255,245,210' : '90,90,40'},.12)`; ctx.lineWidth = Math.max(1, H / 500);
+        for (let k = 1; k < 9; k++) { ctx.beginPath(); for (let x = 0; x <= W; x += Math.max(4, W / 200)) { const y = H * (b - a * f(x / W)) + H * .012 * k * k * .35; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+        ctx.restore();
         if (i % 2) { // 一排柏树站在坡顶
           for (let k = 0; k < 5; k++) {
             const t = R(), x = t * W, y = H * (b - a * f(t)), h = H * (.04 + .03 * i);
@@ -161,7 +229,7 @@
       });
     } },
 
-    dunes: { lift: 0.3, n: '沙丘', dark: false, draw(ctx, W, H, R) {
+    dunes: { snd: [['wind',1]], sn: '风', night: 'starry', lift: 0.3, n: '沙丘', dark: false, draw(ctx, W, H, R) {
       sky(ctx, W, H, [[0, '#e9d6bd'], [.55, '#f6e7cf'], [1, '#f2d5ae']]);
       const sx = W * .7, sy = H * .46, sr = Math.min(W, H) * .05;
       glow(ctx, sx, sy, sr * 8, '255,232,190', .55); ctx.fillStyle = '#fff3dc'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.fill();
@@ -180,7 +248,7 @@
       });
     } },
 
-    clouds: { lift: 0.3, n: '云海', dark: false, draw(ctx, W, H, R) {
+    clouds: { snd: [['wind',.7],['birds',.4]], sn: '风 · 鸟鸣', night: 'aurora', lift: 0.3, n: '云海', dark: false, draw(ctx, W, H, R) {
       sky(ctx, W, H, [[0, '#a9c4dc'], [.45, '#d9dfe8'], [.75, '#f3dfd8'], [1, '#f6e6dc']]);
       glow(ctx, W * .5, H * .62, W * .5, '255,230,210', .5);
       range(ctx, W, H, ridge(R, [[3, .6], [10, .3], [25, .1]]), .7, .3, 'rgba(120,135,160,.55)');
@@ -192,6 +260,49 @@
         ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
       }
       mist(ctx, W, H, .7, .06, '255,250,246', .6);
+      glow(ctx, W * .22, H * .58, Math.min(W, H) * .35, '255,214,170', .45);
+      birds(ctx, W, H, R, 5, .7, .45, .1, 'rgba(90,100,130,.45)');
+    } },
+
+    sakura: { snd: [['birds',1],['breeze',.6]], sn: '鸟鸣 · 微风', night: 'lilies', lift: .0, n: '樱花', dark: false, draw(ctx, W, H, R) {
+      sky(ctx, W, H, [[0, '#f6dfe3'], [.55, '#fbeeee'], [1, '#f4e8e6']]);
+      glow(ctx, W * .7, H * .3, W * .45, '255,255,250', .6);
+      const S = Math.min(W, H);
+      // 从画面边上伸进来的樱花枝
+      const branch = (x, y, a, len, w, d) => {
+        if (d > 5 || len < S * .02) return;
+        const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+        ctx.strokeStyle = 'rgba(78,52,48,.85)'; ctx.lineWidth = w; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + x2) / 2 + (R() - .5) * len * .3, (y + y2) / 2 + (R() - .5) * len * .3, x2, y2); ctx.stroke();
+        const n = 2 + (R() < .5);
+        for (let i = 0; i < n; i++) branch(x2, y2, a + (R() - .5) * 1.1, len * (.6 + R() * .2), w * .62, d + 1);
+        if (d >= 2) for (let i = 0; i < 4; i++) {
+          const fx = x2 + (R() - .5) * S * .05, fy = y2 + (R() - .5) * S * .05, r = S * (.008 + R() * .008);
+          for (let k = 0; k < 5; k++) { const pa = k * 1.2566 + R(); ctx.fillStyle = `rgba(${245 - R() * 10 | 0},${185 + R() * 25 | 0},${200 + R() * 15 | 0},.85)`; ctx.beginPath(); ctx.ellipse(fx + Math.cos(pa) * r * .8, fy + Math.sin(pa) * r * .8, r * .7, r * .5, pa, 0, 7); ctx.fill(); }
+          ctx.fillStyle = 'rgba(200,90,110,.8)'; ctx.beginPath(); ctx.arc(fx, fy, r * .25, 0, 7); ctx.fill();
+        }
+      };
+      branch(-W * .02, H * .12, .25, S * .32, S * .022, 0);
+      branch(W * 1.02, H * .05, Math.PI - .35, S * .28, S * .02, 0);
+      branch(W * 1.02, H * .7, Math.PI + .3, S * .22, S * .016, 1);
+      for (let i = 0; i < 70; i++) { const x = R() * W, y = R() * H, r = S * (.004 + R() * .005), a = R() * 6; ctx.fillStyle = `rgba(242,${180 + R() * 30 | 0},${195 + R() * 20 | 0},${.4 + R() * .4})`; ctx.beginPath(); ctx.ellipse(x, y, r, r * .6, a, 0, 7); ctx.fill(); }
+    } },
+
+    lake: { snd: [['lapping',1],['birds',.6]], sn: '湖水 · 鸟鸣', night: 'moonsea', lift: .25, n: '湖光山色', dark: false, draw(ctx, W, H, R) {
+      const hz = .62;
+      sky(ctx, W, H * hz, [[0, '#a9c8dc'], [.7, '#dde8ea'], [1, '#eef0e8']]);
+      glow(ctx, W * .3, H * .3, W * .3, '255,250,235', .6);
+      const m1 = ridge(R, [[3, .6], [10, .3], [24, .1]]), m2 = ridge(R, [[4, .7], [12, .3]]);
+      range(ctx, W, H, m1, hz, .28, '#9fb2bf'); range(ctx, W, H, m2, hz, .14, '#6f8a86');
+      mist(ctx, W, H, hz - .01, .03, '240,244,242', .7);
+      // 湖面：把上半部翻转过来、压暗一点当倒影
+      const up = ctx.getImageData(0, 0, W, Math.round(H * hz));
+      const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = up.height; tmp.getContext('2d').putImageData(up, 0, 0);
+      ctx.save(); ctx.translate(0, H * hz * 2); ctx.scale(1, -1); ctx.globalAlpha = .55; ctx.drawImage(tmp, 0, 0); ctx.restore(); ctx.globalAlpha = 1;
+      ctx.fillStyle = lin(ctx, H * hz, H, [[0, 'rgba(150,180,190,.35)'], [1, 'rgba(90,120,130,.7)']]); ctx.fillRect(0, H * hz, W, H * (1 - hz));
+      ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 160; i++) { const y = H * (hz + .005 + Math.pow(R(), 1.3) * (1 - hz)), x = R() * W, w = W * (.01 + R() * .05); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke(); }
+      birds(ctx, W, H, R, 4, .65, .22, .1, 'rgba(70,90,100,.5)');
     } },
   };
 

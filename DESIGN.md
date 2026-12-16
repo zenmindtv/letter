@@ -158,3 +158,8 @@
   - 白天 / 夜晚（ui.night）：body.night 只改界面变量（--bg/--panel/--ink/--card/--on-ink/--glass…），主样式表里写死的 #fff 全改成 var(--card)、var(--on-ink)，信纸和导出不受影响。
   - 桌面背景（ui.scene、ui.grain）：scenes.js 用 canvas 现场画 8 幅风景（深色：星夜山峦、暗夜花影、极光雪原、流光；浅色：晨雾松林、麦田丘陵、沙丘、云海），固定种子，按 200px 一档缓存。画在 .main 里的 #sceneBg（z 0），桌面透明，有背景时桌面上边距加到 26vh，让风景露在纸张上方。每幅有 lift 参数把地平线往上提，因为纸会盖住画面中下部。夜晚时背景 brightness .62。胶片颗粒是 160px 噪点图平铺 + overlay。不用 ctx.filter（Safari/WKWebView 不支持）。禅定时隐藏。
   - 灵感（prompts.js）：8 类 100+ 个中文写信题目，洗牌出题、出完前不重复。「放进信里」：空信放成 H1，否则在光标处 insertText（按钮 mousedown preventDefault 保住光标）；Markdown 模式插入 textarea。Esc 关闭。
+- V4.2：
+  - 风景 12 幅：新增月夜海面（月光碎成光路）、萤火森林、樱花（递归画枝）、湖光山色（上半部翻转当倒影）。星夜加银河和流星，松林、云海、湖光加远处飞鸟，麦田加田垄纹。
+  - 浅色风景有 night 字段指向配对的深色风景。ui.sceneAuto（默认开）：切夜晚时记下 ui.dayScene 再换过去；回白天时，如果用户没手动换过，就换回来。手动选风景会清掉 dayScene。夜晚只把浅色风景压到 brightness .62，深色风景 .9。
+  - 环境声：sound.js 新增 wind / breeze / crickets / birds / stream / lapping / pad / brown，全部合成；sceneMix(list) 是独立于禅定 ambient 的混音台（同一组合不会重启），sceneVolume / scenePause。每幅风景 snd 字段列出层和比例。ui.ambOn、ui.ambVol、ui.ambAdd（叠加雨声 / 篝火 / 褐噪音 / 海浪）。浏览器要求先有点击或按键，所以第一次 pointerdown/keydown 后才开始出声。进禅定时 scenePause(true)。
+  - 灵感：prompts.js 加 LETTER_PROMPTS_EN（约 100 个英文题目），卡片右上角 中文 / English / 混合（ui.promptLang），英文题目用 EB Garamond 显示。

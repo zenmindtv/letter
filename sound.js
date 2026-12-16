@@ -278,7 +278,113 @@
       };
       return { nodes: [src], t: setInterval(() => { if (Math.random() < .42) crack(); }, 140), level: .32 };
     } },
+    /* —— 下面这些给桌面风景配环境声 —— */
+    wind: { n: '风', start(g) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf(6, 'pink'); src.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = .8;
+      const sw = ctx.createGain(); sw.gain.value = .55;
+      // 两个很慢、周期不同的起伏：风一阵紧一阵松，音色也跟着变
+      const l1 = ctx.createOscillator(); l1.frequency.value = 1 / 7.3; const g1 = ctx.createGain(); g1.gain.value = 260; l1.connect(g1); g1.connect(bp.frequency);
+      const l2 = ctx.createOscillator(); l2.frequency.value = 1 / 11.7; const g2 = ctx.createGain(); g2.gain.value = .4; l2.connect(g2); g2.connect(sw.gain);
+      src.connect(bp); bp.connect(sw); sw.connect(g); src.start(); l1.start(); l2.start();
+      return { nodes: [src, l1, l2], t: 0, level: .5 };
+    } },
+    breeze: { n: '微风', start(g) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf(6, 'pink'); src.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+      const sw = ctx.createGain(); sw.gain.value = .35;
+      const l = ctx.createOscillator(); l.frequency.value = 1 / 6.1; const lg = ctx.createGain(); lg.gain.value = .3; l.connect(lg); lg.connect(sw.gain);
+      src.connect(hp); hp.connect(lp); lp.connect(sw); sw.connect(g); src.start(); l.start();
+      return { nodes: [src, l], t: 0, level: .28 };
+    } },
+    crickets: { n: '虫鸣', start(g) {
+      // 两三只蟋蟀：每声是 3～4 个极短的高音脉冲
+      const bugs = [4300, 4700, 3900].map(f => ({ f, pan: Math.random() * 1.6 - .8, next: 0 }));
+      const chirp = b => {
+        const t = ctx.currentTime + .02, n = 3 + (Math.random() < .5), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        if (p) { p.pan.value = b.pan; p.connect(g); }
+        for (let i = 0; i < n; i++) {
+          const o = ctx.createOscillator(), og = ctx.createGain(), tt = t + i * .045;
+          o.type = 'sine'; o.frequency.value = b.f + Math.random() * 60;
+          og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(.05, tt + .006); og.gain.linearRampToValueAtTime(0, tt + .03);
+          o.connect(og); og.connect(p || g); o.start(tt); o.stop(tt + .04);
+        }
+      };
+      let k = 0;
+      return { nodes: [], t: setInterval(() => { k++; bugs.forEach((b, i) => { if (k >= b.next) { chirp(b); b.next = k + 3 + Math.floor(Math.random() * (i ? 6 : 3)); } }); }, 180), level: .5 };
+    } },
+    birds: { n: '鸟鸣', start(g) {
+      // 偶尔一只鸟叫：几个快速滑音或颤音，位置随机
+      const sing = () => {
+        const t = ctx.currentTime + .02, n = 2 + Math.floor(Math.random() * 5), base = 2200 + Math.random() * 1800, p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        if (p) { p.pan.value = Math.random() * 1.6 - .8; p.connect(g); }
+        const trill = Math.random() < .35;
+        for (let i = 0; i < n; i++) {
+          const o = ctx.createOscillator(), og = ctx.createGain(), tt = t + i * (trill ? .06 : .13 + Math.random() * .08), d = trill ? .05 : .08 + Math.random() * .07;
+          const f0 = base * (1 + (Math.random() - .5) * .25), f1 = f0 * (trill ? 1.1 : (Math.random() < .5 ? 1.35 : .75));
+          o.type = 'sine'; o.frequency.setValueAtTime(f0, tt); o.frequency.exponentialRampToValueAtTime(f1, tt + d);
+          og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(.06, tt + .01); og.gain.exponentialRampToValueAtTime(.0005, tt + d);
+          o.connect(og); og.connect(p || g); o.start(tt); o.stop(tt + d + .02);
+        }
+      };
+      return { nodes: [], t: setInterval(() => { if (Math.random() < .28) sing(); }, 900), level: .6 };
+    } },
+    stream: { n: '溪流', start(g) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf(5, 'pink'); src.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+      const bp = ctx.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 2400; bp.gain.value = 6;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+      const bg = ctx.createGain(); bg.gain.value = .5;
+      src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(bg); bg.connect(g); src.start();
+      // 水流的「咕噜」：音色中心不停地小幅跳动
+      return { nodes: [src], t: setInterval(() => { bp.frequency.setTargetAtTime(1600 + Math.random() * 2200, ctx.currentTime, .05); bg.gain.setTargetAtTime(.38 + Math.random() * .22, ctx.currentTime, .08); }, 110), level: .3 };
+    } },
+    lapping: { n: '湖水', start(g) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf(5, 'brown'); src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+      const sw = ctx.createGain(); sw.gain.value = .45;
+      const l = ctx.createOscillator(); l.frequency.value = 1 / 3.6; const lg = ctx.createGain(); lg.gain.value = .3; l.connect(lg); lg.connect(sw.gain);
+      src.connect(lp); lp.connect(sw); sw.connect(g); src.start(); l.start();
+      return { nodes: [src, l], t: 0, level: .45 };
+    } },
+    pad: { n: '低吟', start(g) {
+      // 很轻的持续和弦，慢慢地呼吸
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(g);
+      const sw = ctx.createGain(); sw.gain.value = .5; sw.connect(lp);
+      const l = ctx.createOscillator(); l.frequency.value = 1 / 13; const lg = ctx.createGain(); lg.gain.value = .3; l.connect(lg); lg.connect(sw.gain); l.start();
+      const nodes = [l];
+      [110, 164.8, 220.5, 277.2, 329.6].forEach((f, i) => { const o = ctx.createOscillator(); o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (Math.random() - .5) * 8; const og = ctx.createGain(); og.gain.value = .05 / (1 + i * .3); o.connect(og); og.connect(sw); o.start(); nodes.push(o); });
+      return { nodes, t: 0, level: .5 };
+    } },
+    brown: { n: '褐噪音', start(g) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf(5, 'brown'); src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+      src.connect(lp); lp.connect(g); src.start();
+      return { nodes: [src], t: 0, level: .35 };
+    } },
   };
+  /* 桌面风景的混音台：风景自带的声音 + 叠加的雨声、篝火、褐噪音，和禅定的环境声互不干扰 */
+  let mix = null, mixVol = .6, mixPaused = false;
+  function mixStop(fast) {
+    if (!mix) return; const m = mix; mix = null;
+    m.out.gain.setTargetAtTime(0, ctx.currentTime, fast ? .2 : .6);
+    setTimeout(() => { m.layers.forEach(l => { l.nodes.forEach(n => { try { n.stop(); } catch {} }); clearInterval(l.t); }); m.out.disconnect(); }, fast ? 900 : 2500);
+  }
+  function sceneMix(list) {
+    init(); if (!ctx) return;
+    const key = (list || []).map(x => x.join(':')).join(',');
+    if (mix && mix.key === key) return;
+    mixStop(true);
+    if (!list || !list.length) return;
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
+    const layers = list.filter(([k]) => AMBIENTS[k]).map(([k, m]) => { const g = ctx.createGain(); g.connect(out); const r = AMBIENTS[k].start(g); g.gain.value = r.level * (m || 1); return { nodes: r.nodes, t: r.t }; });
+    mix = { out, layers, key };
+    if (!mixPaused) out.gain.setTargetAtTime(mixVol, ctx.currentTime, 1.2);
+  }
+  function sceneVolume(v) { mixVol = v; if (mix && !mixPaused) mix.out.gain.setTargetAtTime(v, ctx.currentTime, .1); }
+  function scenePause(p) { mixPaused = p; if (mix) mix.out.gain.setTargetAtTime(p ? 0 : mixVol, ctx.currentTime, .5); }
+
   function ambient(kind) {
     init(); if (!ctx) return;
     if (kind === true) kind = 'rain';
@@ -297,5 +403,5 @@
   }
   function setKind(k) { kind = k; }
   function setVolume(v) { vol = v; if (master) master.gain.value = v; }
-  window.LetterSound = { PROFILES, AMBIENTS, play, setKind, setVolume, init, ambient, get kind() { return kind; } };
+  window.LetterSound = { PROFILES, AMBIENTS, play, setKind, setVolume, init, ambient, sceneMix, sceneVolume, scenePause, get kind() { return kind; } };
 })();
