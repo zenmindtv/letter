@@ -207,7 +207,7 @@ ${pin}`;
 #rail{position:fixed;left:0;top:0;height:${GAP + 60 * KH + IME_DROP}px;pointer-events:none;z-index:4;display:none}
 #rail.show{display:block}
 #rail .rail-bar{position:absolute;left:0;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K) * 10) / 10}px;overflow:hidden}
-#rail .knob{position:absolute;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K + 10 * K + 10 * K) * 10) / 10}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+#rail .knob{position:absolute;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K + 12 * K) * 10) / 10}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
 #rail .arm{position:absolute;top:-4px;width:${AW}px;height:${GAP + 8}px;overflow:hidden}
 #rail .arm-in{display:block;transform:translateY(${REST}px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 #rail .arm.hit .arm-in{animation:lt-arm .09s linear}
