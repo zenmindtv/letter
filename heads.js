@@ -192,7 +192,8 @@ ${pin}`;
     return H.rail.replace(/width='100%'/g, "width='8000'").replace(/H10000/g, 'H8000').replace(/id='([a-zA-Z]+)'/g, `id='$1${uid}'`).replace(/url\(#([a-zA-Z]+)\)/g, `url(#$1${uid})`) + CYL(uid).replace(/width='100%'/g, "width='8000'");
   }
   // 两端的滚筒旋钮（有滚花）
-  const KNOB = side => `<svg class='knob ${side}' width='${34 * K}' height='${54 * K}' viewBox='0 0 34 54'><defs><linearGradient id='kn${side}' x1='0' x2='1'><stop offset='0' stop-color='#1a1916'/><stop offset='.3' stop-color='#55524a'/><stop offset='.45' stop-color='#a9a597'/><stop offset='.6' stop-color='#45423b'/><stop offset='1' stop-color='#121110'/></linearGradient><linearGradient id='kc${side}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#6e6a60'/><stop offset='1' stop-color='#2a2824'/></linearGradient></defs><ellipse cx='17' cy='48' rx='15' ry='3' fill='#000' opacity='.25'/><rect x='3' y='8' width='28' height='40' rx='5' fill='url(#kn${side})'/>${Array.from({ length: 11 }, (_, i) => `<rect x='${4.5 + i * 2.5}' y='10' width='.9' height='36' fill='#000' opacity='.35'/>`).join('')}<ellipse cx='17' cy='8' rx='14' ry='3.6' fill='url(#kc${side})'/><ellipse cx='17' cy='7.4' rx='9' ry='2' fill='#fff' opacity='.18'/></svg>`;
+  // 导轨两端的滑轮：平视正面，像一截压了花纹的金属圆柱（V4.5 缩小、去掉俯视的顶面）
+  const KNOB = side => `<svg class='knob ${side}' width='${24 * K}' height='${36 * K}' viewBox='0 0 24 36'><defs><linearGradient id='kn${side}' x1='0' x2='1'><stop offset='0' stop-color='#141310'/><stop offset='.22' stop-color='#4a4740'/><stop offset='.42' stop-color='#b3ae9f'/><stop offset='.55' stop-color='#6a665c'/><stop offset='.8' stop-color='#2c2a26'/><stop offset='1' stop-color='#0f0e0c'/></linearGradient></defs><rect x='2' y='3' width='20' height='30' rx='2.2' fill='url(#kn${side})'/>${Array.from({ length: 8 }, (_, i) => `<rect x='${4.1 + i * 2.25}' y='6.5' width='.7' height='23' fill='#000' opacity='.32'/>`).join('')}<rect x='1.2' y='2' width='21.6' height='4.2' rx='1.4' fill='url(#kn${side})'/><rect x='1.2' y='29.8' width='21.6' height='4.2' rx='1.4' fill='url(#kn${side})'/><rect x='1.2' y='2' width='21.6' height='.9' rx='.45' fill='#fff' opacity='.14'/><rect x='1.2' y='33.1' width='21.6' height='.9' rx='.45' fill='#000' opacity='.35'/></svg>`;
 
   const el = document.createElement('div');
   el.id = 'rail';
@@ -206,12 +207,12 @@ ${pin}`;
 #rail{position:fixed;left:0;top:0;height:${GAP + 60 * KH + IME_DROP}px;pointer-events:none;z-index:4;display:none}
 #rail.show{display:block}
 #rail .rail-bar{position:absolute;left:0;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K) * 10) / 10}px;overflow:hidden}
-#rail .knob{position:absolute;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K + 10 * K) * 10) / 10}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+#rail .knob{position:absolute;top:${Math.round((GAP - 14 * KH + 30 * KH - 30 * K + 10 * K + 10 * K) * 10) / 10}px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
 #rail .arm{position:absolute;top:-4px;width:${AW}px;height:${GAP + 8}px;overflow:hidden}
 #rail .arm-in{display:block;transform:translateY(${REST}px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 #rail .arm.hit .arm-in{animation:lt-arm .09s linear}
 @keyframes lt-arm{0%{transform:translateY(${REST}px)}40%{transform:translateY(0)}100%{transform:translateY(${REST}px)}}
-#rail .knob.l{left:-${8 * K}px}#rail .knob.r{right:-${8 * K}px}
+#rail .knob.l{left:-${5 * K}px}#rail .knob.r{right:-${5 * K}px}
 #rail .rail-bar,#rail .knob,#rail .arm,#rail .rail-head{transition:transform .22s cubic-bezier(.3,.7,.3,1),left .09s cubic-bezier(.3,.7,.3,1)}
 #rail .rail-head{position:absolute;top:${Math.round((GAP - 14 * KH) * 10) / 10}px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(30,20,10,.28))}
 #rail .rail-head.strike{animation:lt-strike .12s ease-out}
