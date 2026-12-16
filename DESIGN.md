@@ -170,3 +170,4 @@
 - V4.4.3：滑轮居中修正。导轨条中线在 rail-bar 的 top + 30K，滑轮主体中心在自身 18K，所以 knob top = rail-bar top + 12K（V4.4.2 误算成 +20K，偏下 8K）。
 - V4.5：滚筒式滚动条 #platen。隐藏 .desk 原生滚动条（scrollbar-width:none + ::-webkit-scrollbar），在 .main 里叠一根压花金属杆 + 上下端盖 + 14 齿齿轮（齿轮位置 = 滚动比例，rotate = scrollTop×0.9°）。拖齿轮 / 点杆子跳转（平滑滚动）。ResizeObserver 盯 desk 和 #sheetBox，body class 变化时重新布局，禅定隐藏。棘轮声 LetterSound.ratchet(dir)：每滚过 18px 一声、最快 32ms 一声，往上滚音高略高；跟随打字声开关和音量。滚动条出现时打字机导轨右端缩短 46px，免得滑轮压在滚动条上。
 - V4.6：FORMATS 加 g 分组（信纸 / 卡片与便签 / 社交分享）和 7 个小尺寸：明信片 559×378、明信片竖、A6 397×559、卡片 3×5 480×288、便签方 288×288、便签长 384×576、书签 189×567（都是 96dpi 换算）。尺寸图标按真实大小等比（34px = A4 长边）。导出倍率 exportScale = clamp(1300/宽, 2, 4)，便签导出 1152px 宽。浮动工具栏最大宽度至少 820px，小卡片时不折行。
+- V4.7：纹理组加 4 款纸（共 28 款）。贴纸 sticky（#f7e77d + ornament sticky：顶部半透明胶带、左上高光、右下翘角阴影）；大理石 stone（#717270，深色纸自动白字；新材质 stone：低频云斑 + 颗粒 + 黑白细点 + 4 道淡石纹，显示在材质面板）；折纸 poster（隐藏材质 poster，folds .9 + 新增 foldX：页面正中竖折痕）；口袋本 pocket（cotton + ornament pocket：左侧书脊阴影 + 右侧书口发暗 + 四周泛黄暗角，padL）。

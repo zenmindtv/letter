@@ -120,6 +120,22 @@
       });
       ctx.globalAlpha = 1;
     } },
+    stone: { n: '大理石', size: 384, make(ctx, s, R) {
+      // 灰色石材：大块的明暗云斑 + 细颗粒 + 几道很淡的石纹
+      const f = add(fbm(s, [4, 8, 16], R, [.08, .05, .025]), grain(s, R), .07); paint(ctx, s, f, 1.1, 1.2, [18, 18, 18]);
+      specks(ctx, s, R, 260, .9, .16, ['#ffffff', '#1a1a1a']);
+      wrapDraw(ctx, s, () => {
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {
+          let x = R() * s, y = R() * s, a = R() * 6.3; ctx.strokeStyle = `rgba(${R() < .5 ? '255,255,255' : '20,20,20'},${.06 + R() * .07})`; ctx.lineWidth = .5 + R() * .9;
+          ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 40; k++) { a += (R() - .5) * .5; x += Math.cos(a) * 5; y += Math.sin(a) * 5; ctx.lineTo(x, y); } ctx.stroke();
+        }
+      });
+    } },
+    poster: { n: '折纸', size: 256, hidden: true, folds: .9, foldX: true, make(ctx, s, R) {
+      const f = add(fbm(s, [24, 12, 6], R, [.018, .014, .012]), grain(s, R), .04); paint(ctx, s, f, 1.1, 1.1);
+      fibers(ctx, s, R, 160, [4, 12], .05, ['#ffffff', '#6b5a44'], 1.2, .45);
+    } },
     parchment: { n: '羊皮纸', size: 512, vign: 1.5, mask: 'torn', make(ctx, s, R) {
       const f = add(fbm(s, [256, 128, 64, 32], R, [.09, .06, .035, .02]), grain(s, R), .045); paint(ctx, s, f, .7, 1, [110, 75, 35]);
       softSpots(ctx, s, R, 6, 50, 120, '140,100,50', .04);

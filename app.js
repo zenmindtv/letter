@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.6';
+const VERSION = 'V4.7';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -47,6 +47,10 @@ const PRESETS = [
   { id: 'red',      g: '纹理', n: '红线信笺', c: '#f8f3e8', mat: 'xuan',    rule: 'red' },
   { id: 'deckle',   g: '纹理', n: '毛边手工纸', c: '#f2ecdf', mat: 'deckle', rule: 'none' },
   { id: 'parch',    g: '纹理', n: '羊皮纸',  c: '#ead9b5', mat: 'parchment', rule: 'none' },
+  { id: 'sticky',   g: '纹理', n: '贴纸',   c: '#f7e77d', mat: 'smooth',  rule: 'none', orn: 'sticky' },
+  { id: 'stone',    g: '纹理', n: '大理石',  c: '#717270', mat: 'stone',   rule: 'none' },
+  { id: 'poster',   g: '纹理', n: '折纸',   c: '#f1ede3', mat: 'poster',  rule: 'none' },
+  { id: 'pocket',   g: '纹理', n: '口袋本',  c: '#f2e8d4', mat: 'cotton',  rule: 'none', orn: 'pocket' },
   // 节日与派对：纸自带图案，选的时候把装饰清掉，免得两层撞在一起
   { id: 'goldnote', g: '节日', n: '洒金信笺', c: '#f5ead3', mat: 'gold',     rule: 'none', orn: 'goldframe', decor: 'none' },
   { id: 'cny',      g: '节日', n: '新春信笺', c: '#b3271f', mat: 'gold',     rule: 'none', orn: 'cny', decor: 'none' },
@@ -287,6 +291,11 @@ function paperStyle(s, L, fixedHeight) {
     for (const fy of [fh / 3, fh * 2 / 3]) {
       layers.unshift(`linear-gradient(to bottom,transparent ${r2(fy - 14)}px,${sh} ${r2(fy - .5)}px,${hi} ${r2(fy + .5)}px,${dark ? 'rgba(0,0,0,.12)' : 'rgba(80,60,30,.04)'} ${r2(fy + 6)}px,transparent ${r2(fy + 16)}px)`);
       sizes.unshift(`100% ${fh}px`); pos.unshift('0 0'); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift('no-repeat');
+    }
+    if (M.foldX) {   // 再对折一次：页面正中一道竖折痕
+      const fx = F.w / 2;
+      layers.unshift(`linear-gradient(to right,transparent ${r2(fx - 14)}px,${sh} ${r2(fx - .5)}px,${hi} ${r2(fx + .5)}px,${dark ? 'rgba(0,0,0,.12)' : 'rgba(80,60,30,.04)'} ${r2(fx + 6)}px,transparent ${r2(fx + 16)}px)`);
+      sizes.unshift(`${F.w}px 100%`); pos.unshift('0 0'); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift('no-repeat');
     }
     layers.unshift(`linear-gradient(to bottom,transparent 0,transparent ${r2(fh / 3)}px,${dark ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.18)'} ${r2(fh / 3)}px,${dark ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.18)'} ${r2(fh * 2 / 3)}px,transparent ${r2(fh * 2 / 3)}px)`);
     sizes.unshift(`100% ${fh}px`); pos.unshift('0 0'); origin.unshift('border-box'); clip.unshift('border-box'); rep.unshift('no-repeat');

@@ -462,6 +462,21 @@
         { img: V1, w: b, h: t * 2, pos: 'right top', rep: 'repeat-y' },
       ], padT: Math.round(b * .6) };
     }
+    if (kind === 'sticky') {
+      // 便利贴：顶上一条半透明胶带，右下角微微翘起
+      const tw = Math.min(W * .34, 150), th = Math.max(22, Math.min(34, H * .05));
+      const tape = rawSVG(tw, th + 6, `<g transform='rotate(-2 ${r1(tw / 2)} ${r1(th / 2 + 3)})'><path d='M3 3L${r1(tw - 3)} 4L${r1(tw - 6)} ${r1(th / 2)}L${r1(tw - 2)} ${r1(th)}L4 ${r1(th + 2)}L7 ${r1(th / 2)}Z' fill='rgba(252,250,244,.72)' stroke='rgba(190,180,150,.35)' stroke-width='.6'/><path d='M8 7H${r1(tw - 10)}' stroke='rgba(255,255,255,.55)' stroke-width='1.2'/></g>`);
+      const curl = rawSVG(W, H, `<defs><linearGradient id='stc' x1='1' y1='1' x2='.55' y2='.55'><stop offset='0' stop-color='#8a6d10' stop-opacity='.28'/><stop offset='.35' stop-color='#8a6d10' stop-opacity='.07'/><stop offset='1' stop-color='#8a6d10' stop-opacity='0'/></linearGradient><linearGradient id='stt' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.35'/><stop offset='.25' stop-color='#fff' stop-opacity='0'/></linearGradient></defs><rect width='${W}' height='${H}' fill='url(#stt)'/><rect width='${W}' height='${H}' fill='url(#stc)'/>`);
+      return { layers: [{ img: tape, w: tw, h: th + 6, pos: `center top ${Math.round(Math.max(4, m * .12))}px` }, { img: curl, w: W, h: H, pos: 'left top' }], padT: Math.round(th * .6) };
+    }
+    if (kind === 'pocket') {
+      // 口袋本：左边书脊的阴影，右边书口一点点发暗，像摊开的一页小书
+      const g = Math.max(18, W * .07);
+      const body = `<defs><linearGradient id='pks' x1='0' x2='1'><stop offset='0' stop-color='#3a2a14' stop-opacity='.32'/><stop offset='.35' stop-color='#3a2a14' stop-opacity='.1'/><stop offset='1' stop-color='#3a2a14' stop-opacity='0'/></linearGradient><linearGradient id='pke' x1='1' x2='0'><stop offset='0' stop-color='#6a5230' stop-opacity='.16'/><stop offset='1' stop-color='#6a5230' stop-opacity='0'/></linearGradient><radialGradient id='pkv' cx='.55' cy='.5' r='.75'><stop offset='.6' stop-color='#7a5c30' stop-opacity='0'/><stop offset='1' stop-color='#7a5c30' stop-opacity='.16'/></radialGradient></defs>`
+        + `<rect width='${W}' height='${H}' fill='url(#pkv)'/><rect width='${r1(g)}' height='${H}' fill='url(#pks)'/><rect x='${r1(W - g * .5)}' width='${r1(g * .5)}' height='${H}' fill='url(#pke)'/>`
+        + `<path d='M${r1(g * .12)} 0V${H}' stroke='#3a2a14' stroke-opacity='.18' stroke-width='1'/>`;
+      return { layers: [{ img: rawSVG(W, H, body), w: W, h: H, pos: 'left top' }], padL: Math.round(g * .35) };
+    }
     if (kind === 'postcard') {
       const ink = dark ? '#d9d2c2' : '#6b5e4a', half = W / 2;
       const sw = Math.round(Math.min(W * .13, 110)), sh = Math.round(sw * 1.2);
