@@ -462,6 +462,32 @@
         { img: V1, w: b, h: t * 2, pos: 'right top', rep: 'repeat-y' },
       ], padT: Math.round(b * .6) };
     }
+    if (kind === 'stele') {
+      // 石碑：四周凿出的双线边框，上下各一排刻出来的象形符号；刻痕 = 下方暗线 + 右下亮线，看起来是凹进去的
+      const ix = Math.max(10, m * .32), bh = Math.max(26, Math.min(46, m * .75)), c1 = 'rgba(70,44,20,.55)', c2 = 'rgba(255,246,226,.7)';
+      const cut = (d, w = 1.6) => `<path d='${d}' fill='none' stroke='${c2}' stroke-width='${w}' transform='translate(.9 .9)' stroke-linecap='round' stroke-linejoin='round'/><path d='${d}' fill='none' stroke='${c1}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round'/>`;
+      const box = (o) => `M${r1(o)} ${r1(o)}H${r1(W - o)}V${r1(H - o)}H${r1(o)}Z`;
+      // 几种简化的象形：安卡、荷鲁斯之眼、太阳圆盘、水纹、芦苇、鸟、圣甲虫、柱子
+      const G = [
+        s => `M${s * .5} ${s * .38}m-${s * .16} 0a${s * .16} ${s * .2} 0 1 0 ${s * .32} 0a${s * .16} ${s * .2} 0 1 0 -${s * .32} 0M${s * .5} ${s * .58}V${s * .95}M${s * .28} ${s * .68}H${s * .72}`,
+        s => `M${s * .12} ${s * .5}Q${s * .5} ${s * .2} ${s * .88} ${s * .5}Q${s * .5} ${s * .72} ${s * .12} ${s * .5}M${s * .5} ${s * .5}m-${s * .07} 0a${s * .07} ${s * .07} 0 1 0 ${s * .14} 0a${s * .07} ${s * .07} 0 1 0 -${s * .14} 0M${s * .45} ${s * .64}L${s * .38} ${s * .92}M${s * .58} ${s * .62}Q${s * .74} ${s * .9} ${s * .86} ${s * .78}`,
+        s => `M${s * .5} ${s * .5}m-${s * .24} 0a${s * .24} ${s * .24} 0 1 0 ${s * .48} 0a${s * .24} ${s * .24} 0 1 0 -${s * .48} 0M${s * .5} ${s * .5}m-${s * .07} 0a${s * .07} ${s * .07} 0 1 0 ${s * .14} 0a${s * .07} ${s * .07} 0 1 0 -${s * .14} 0`,
+        s => `M${s * .1} ${s * .4}l${s * .1} -${s * .1}l${s * .1} ${s * .1}l${s * .1} -${s * .1}l${s * .1} ${s * .1}l${s * .1} -${s * .1}l${s * .1} ${s * .1}l${s * .1} -${s * .1}M${s * .1} ${s * .65}l${s * .1} -${s * .1}l${s * .1} ${s * .1}l${s * .1} -${s * .1}l${s * .1} ${s * .1}l${s * .1} -${s * .1}l${s * .1} ${s * .1}l${s * .1} -${s * .1}`,
+        s => `M${s * .5} ${s * .95}V${s * .25}M${s * .5} ${s * .25}Q${s * .74} ${s * .2} ${s * .7} ${s * .05}Q${s * .5} ${s * .12} ${s * .5} ${s * .25}M${s * .5} ${s * .55}L${s * .34} ${s * .45}`,
+        s => `M${s * .2} ${s * .9}L${s * .3} ${s * .55}Q${s * .32} ${s * .3} ${s * .55} ${s * .3}Q${s * .62} ${s * .18} ${s * .72} ${s * .22}L${s * .84} ${s * .28}L${s * .7} ${s * .32}Q${s * .74} ${s * .55} ${s * .55} ${s * .62}L${s * .4} ${s * .62}M${s * .45} ${s * .62}V${s * .9}M${s * .56} ${s * .62}V${s * .9}`,
+        s => `M${s * .5} ${s * .55}m-${s * .2} 0a${s * .2} ${s * .26} 0 1 0 ${s * .4} 0a${s * .2} ${s * .26} 0 1 0 -${s * .4} 0M${s * .5} ${s * .29}V${s * .81}M${s * .3} ${s * .45}L${s * .12} ${s * .35}M${s * .7} ${s * .45}L${s * .88} ${s * .35}M${s * .32} ${s * .7}L${s * .14} ${s * .82}M${s * .68} ${s * .7}L${s * .86} ${s * .82}M${s * .4} ${s * .24}Q${s * .5} ${s * .14} ${s * .6} ${s * .24}`,
+        s => `M${s * .38} ${s * .95}V${s * .22}M${s * .62} ${s * .95}V${s * .22}M${s * .28} ${s * .22}H${s * .72}M${s * .3} ${s * .12}Q${s * .5} ${s * .02} ${s * .7} ${s * .12}M${s * .3} ${s * .95}H${s * .7}`,
+      ];
+      const band = (y0) => {
+        const s = bh * .72, gap = s * .42, inner = W - ix * 2 - 16, n = Math.max(3, Math.floor((inner + gap) / (s + gap))), x0 = (W - (n * s + (n - 1) * gap)) / 2;
+        let out = ''; for (let i = 0; i < n; i++) out += `<g transform='translate(${r1(x0 + i * (s + gap))} ${r1(y0 + (bh - s) / 2)})'>${cut(G[(i * 5 + 3) % G.length](s), Math.max(1.3, s / 22))}</g>`;
+        return out;
+      };
+      const body = cut(box(ix), 2) + cut(box(ix + 5), 1.1)
+        + cut(`M${r1(ix + 5)} ${r1(ix + 5 + bh)}H${r1(W - ix - 5)}`, 1.1) + cut(`M${r1(ix + 5)} ${r1(H - ix - 5 - bh)}H${r1(W - ix - 5)}`, 1.1)
+        + band(ix + 5) + band(H - ix - 5 - bh);
+      return { layers: [{ img: rawSVG(W, H, body), w: W, h: H, pos: 'left top' }], padT: Math.round(ix + bh * .55), padB: Math.round(ix + bh * .55), padL: Math.round(ix * .3), padR: Math.round(ix * .3) };
+    }
     if (kind === 'sticky') {
       // 便利贴：顶上一条半透明胶带，右下角微微翘起
       const tw = Math.min(W * .34, 150), th = Math.max(22, Math.min(34, H * .05));

@@ -146,6 +146,29 @@
       add(f, grain(s, R), .02); paint(ctx, s, f, .75, .6, [80, 68, 50]);
       softSpots(ctx, s, R, 5, 40, 110, '120,105,80', .025);
     } },
+    stele: { n: '石碑', size: 448, hidden: true, vign: 1.6, make(ctx, s, R) {
+      // 古埃及墙面的石灰岩：粗颗粒 + 风化斑块 + 小麻点（暗坑带亮边）+ 凿痕 + 几道细裂纹
+      const f = add(fbm(s, [112, 56, 28, 10, 5], R, [.1, .07, .05, .045, .03]), grain(s, R), .08); paint(ctx, s, f, .9, 1.2, [92, 64, 34]);
+      softSpots(ctx, s, R, 8, 30, 120, '120,80,40', .06);
+      wrapDraw(ctx, s, () => {
+        for (let i = 0; i < 520; i++) {
+          const x = R() * s, y = R() * s, r = .6 + Math.pow(R(), 2.5) * 3.2;
+          ctx.fillStyle = `rgba(255,244,220,${.18 + R() * .2})`; ctx.beginPath(); ctx.arc(x + r * .45, y + r * .45, r, 0, 7); ctx.fill();
+          ctx.fillStyle = `rgba(70,46,22,${.25 + R() * .3})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        }
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 70; i++) {   // 凿痕：一小组平行的短刻线
+          const x = R() * s, y = R() * s, a = -.6 + R() * .3, n = 2 + Math.floor(R() * 4), L = 6 + R() * 14;
+          for (let k = 0; k < n; k++) { const ox = x + k * 2.2 * Math.sin(a), oy = y - k * 2.2 * Math.cos(a);
+            ctx.strokeStyle = `rgba(90,60,30,${.08 + R() * .08})`; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(a) * L, oy + Math.sin(a) * L); ctx.stroke(); }
+        }
+        for (let i = 0; i < 3; i++) {    // 裂纹
+          let x = R() * s, y = R() * s, a = R() * 6.3;
+          ctx.strokeStyle = 'rgba(60,40,20,.28)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x, y);
+          for (let k = 0; k < 26; k++) { a += (R() - .5) * 1.1; x += Math.cos(a) * 4; y += Math.sin(a) * 4; ctx.lineTo(x, y); } ctx.stroke();
+        }
+      });
+    } },
     parchment: { n: '羊皮纸', size: 512, vign: 1.5, mask: 'torn', make(ctx, s, R) {
       const f = add(fbm(s, [256, 128, 64, 32], R, [.09, .06, .035, .02]), grain(s, R), .045); paint(ctx, s, f, .7, 1, [110, 75, 35]);
       softSpots(ctx, s, R, 6, 50, 120, '140,100,50', .04);

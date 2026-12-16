@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.9';
+const VERSION = 'V5.0';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -48,7 +48,7 @@ const PRESETS = [
   { id: 'deckle',   g: '纹理', n: '毛边手工纸', c: '#f2ecdf', mat: 'deckle', rule: 'none' },
   { id: 'parch',    g: '纹理', n: '羊皮纸',  c: '#ead9b5', mat: 'parchment', rule: 'none' },
   { id: 'sticky',   g: '纹理', n: '贴纸',   c: '#f7e77d', mat: 'smooth',  rule: 'none', orn: 'sticky' },
-  { id: 'stone',    g: '纹理', n: '大理石',  c: '#717270', mat: 'stone',   rule: 'none' },
+  { id: 'stele',    g: '纹理', n: '石碑',   c: '#d4bd93', mat: 'stele',   rule: 'none', orn: 'stele', ink: '#4a2e18' },
   { id: 'poster',   g: '纹理', n: '折纸',   c: '#f1ede3', mat: 'poster',  rule: 'none' },
   { id: 'pocket',   g: '纹理', n: '口袋本',  c: '#f2e8d4', mat: 'cotton',  rule: 'none', orn: 'pocket' },
   // 节日与派对：纸自带图案，选的时候把装饰清掉，免得两层撞在一起
@@ -130,7 +130,8 @@ function normalizeS(s) {
   }
   if (s.material === 'folded') s.material = 'smooth';
   if (['folded', 'grid', 'dots', 'aged', 'gaozhi'].includes(s.paper)) s.paper = '';
-  if (s.decor === 'cloud' || s.decor === 'opera') s.decor = 'none';   // V3.9：去掉祥云和悉尼歌剧院
+  if (s.decor === 'cloud' || s.decor === 'opera') s.decor = 'none';
+  if (s.paper === 'stone') s.paper = '';   // V5.0：大理石纸换成石碑，已写的信保留原来的样子   // V3.9：去掉祥云和悉尼歌剧院
   // V3.6：纸张缩成 24 款，下面这些不再单列，信的样子保持不变
   if (s.paper && !PRESETS.some(p => p.id === s.paper)) s.paper = ({ goldred: 'goldred' })[s.paper] || '';   // V3.2：这几款和线格 / 材质重复，去掉
   if (s.font === 'xiaowei') s.font = 'goround';   // V2.6：站酷小薇、庆科黄油换成昭源甜圆、霞鹜漫黑
@@ -254,7 +255,7 @@ function layout(s) {
   const pnoSpace = s.pno ? Math.round(m * .5) : 0;
   const decor = window.LetterDecor ? LetterDecor.decorFor(s.decor || 'none', F.w, F.h, m, P.dark, P.bg) : { layers: [] };
   const orn = P.orn && window.LetterDecor ? LetterDecor.ornament(P.orn, F.w, F.h, m, P.dark) : { layers: [] };
-  const rb = Math.round(decor.reserveBottom || 0);
+  const rb = Math.round(Math.max(decor.reserveBottom || 0, orn.padB || 0));
   const pT = m + (orn.padT || 0), pL = m + (orn.padL || 0);
   let pR = m + (orn.padR || 0);
   let ls = f.ls, gz = 0;
@@ -1414,7 +1415,7 @@ function buildPanel() {
   $('#papers').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b) return;
     const p = PRESETS.find(x => x.id === b.dataset.v);
-    Object.assign(cur.s, { paper: p.id, paperColor: p.c, material: p.mat, rule: p.rule, orn: p.orn || '' });
+    Object.assign(cur.s, { paper: p.id, paperColor: p.c, material: p.mat, rule: p.rule, orn: p.orn || '' }); if (p.ink) cur.s.ink = p.ink;
     if (p.decor) cur.s.decor = p.decor;
     if (p.landscape) { const F = FORMATS[cur.s.format]; if (F && F.h > F.w) cur.s.format = 'a5l'; }
     if (p.rule === 'gaozhi') cur.s.align = 'left';
