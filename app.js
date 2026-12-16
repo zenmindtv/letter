@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.4';
+const VERSION = 'V4.4.1';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -2056,15 +2056,17 @@ async function aiCopyText(text) {
 const AI_SITES = {
   claude: { url: q => 'https://claude.ai/new' + (q ? '?q=' + encodeURIComponent(q) : ''), max: 9000, n: 'Claude' },
   gpt: { url: q => 'https://chatgpt.com/' + (q ? '?q=' + encodeURIComponent(q) : ''), max: 4000, n: 'ChatGPT' },
+  gemini: { url: () => 'https://gemini.google.com/app', max: 0, n: 'Gemini' },   // Gemini 没有可靠的链接预填，只能复制后粘贴
 };
 async function aiOpen(site) {
   const text = aiEdited ? $('#aiText').value : buildAIText(), S = AI_SITES[site];
   const copied = await aiCopyText(text), fits = text.length <= S.max;
   const link = document.createElement('a'); link.href = S.url(fits ? text : ''); link.target = '_blank'; link.rel = 'noopener'; document.body.appendChild(link); link.click(); link.remove();
-  toast(fits ? `已打开 ${S.n}，信和提示词已经填好${copied ? '（也复制了一份）' : ''}` : `信比较长，已复制到剪贴板。在 ${S.n} 的对话框里按 Ctrl+V（Mac 是 ⌘V）粘贴`, 4200);
+  toast(fits ? `已打开 ${S.n}，信和提示词已经填好${copied ? '（也复制了一份）' : ''}` : `${S.max ? '信比较长，' : ''}已复制到剪贴板。在 ${S.n} 的对话框里按 Ctrl+V（Mac 是 ⌘V）粘贴`, 4200);
 }
 $('#aiClaude').addEventListener('click', () => aiOpen('claude'));
 $('#aiGPT').addEventListener('click', () => aiOpen('gpt'));
+$('#aiGemini').addEventListener('click', () => aiOpen('gemini'));
 $('#aiCopy').addEventListener('click', async () => { const ok = await aiCopyText(aiEdited ? $('#aiText').value : buildAIText()); toast(ok ? '已复制，可以粘贴到任何 AI 对话里' : '复制失败，请在预览框里手动全选复制'); });
 
 applyNight(); buildScenes(); drawScene(); updateMix();

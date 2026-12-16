@@ -165,3 +165,4 @@
   - 灵感：prompts.js 加 LETTER_PROMPTS_EN（约 100 个英文题目），卡片右上角 中文 / English / 混合（ui.promptLang），英文题目用 EB Garamond 显示。
 - V4.3：流光改素：深灰蓝底 + 沿流场的细暖灰线（约 W·H/3000 条、透明度 .08–.28）+ 逐像素颗粒，不再用彩色大理石纹，免得抢打字机的细节。暗夜花影（lilies）换成暮色山河（river）：天际线提到 36%，三层远山，河道中心线左右摆、越近越宽，两侧只在边上画近岸；旧设置里的 lilies 自动换成 river，樱花的夜晚配对也改成 river。灵感卡片语言按钮被 .pc-h button 的 26px 宽度覆盖，提高选择器优先级修复。
 - V4.4：AI 帮看（#aiPanel）。7 种模式 AI_MODES（润色 / 纠错 / 英文写作教练 / 陪我反思 / 挑战一个想法 / 收信人会怎么读 / 下一步），每种有中英两版提示词；回复语言 ui.aiLang = auto（按汉字和英文单词数量判断）/ zh / en。发出去的内容 = 开头一句 + 模式提示词 + 回复语言 + 分隔线包住的信（照片换成 [照片]）。打开方式：先复制到剪贴板，再用 <a target=_blank> 打开 claude.ai/new?q= 或 chatgpt.com/?q=；Claude 9000 字、ChatGPT 4000 字以内直接填进链接，超过就只开空对话、提示粘贴。不用 window.open 的返回值（noopener 时总是 null）。ChatGPT 的 q 可能会自动发送。
+- V4.4.1：AI 帮看加 Gemini（gemini.google.com/app）。Gemini 没有可靠的 ?q= 预填，所以 max: 0，总是复制后打开、提示粘贴。三个打开按钮一排，「只复制」改成下面的文字按钮。
