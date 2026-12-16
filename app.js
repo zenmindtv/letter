@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.0';
+const VERSION = 'V5.1';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1851,7 +1851,9 @@ addEventListener('mousemove', () => { if (zen) zenHud(); }, { passive: true });
 
 const exportMenu = $('#exportMenu');
 $('#btnExport').addEventListener('click', e => { e.stopPropagation(); if (mode === 'write') syncFromEditor(true); exportMenu.classList.toggle('open'); });
-document.addEventListener('click', e => { if (!exportMenu.contains(e.target)) exportMenu.classList.remove('open'); });
+const copyMenu = $('#copyMenu');
+$('#btnCopyImg').addEventListener('click', e => { e.stopPropagation(); if (mode === 'write') syncFromEditor(true); exportMenu.classList.remove('open'); copyMenu.classList.toggle('open'); $$('#copyMenu [data-cp]').forEach(b => b.classList.toggle('cur', b.dataset.cp === (ui.copySize || 'm'))); });
+document.addEventListener('click', e => { if (!exportMenu.contains(e.target)) exportMenu.classList.remove('open'); if (!copyMenu.contains(e.target)) copyMenu.classList.remove('open'); });
 
 /* 计时（自由写作） */
 const TIMES = [0, 10, 15, 25];
@@ -2197,4 +2199,4 @@ applyNight(); buildScenes(); drawScene(); updateMix();
 })();
 
 /* 给 export.js 用 */
-window.Letter = { markFileSaved: () => { fileDirty = false; }, getDir: () => dirH, get cur() { if (mode === 'write') syncFromEditor(true); return cur; }, paginate, layout, fontById, FORMATS, docTitle, toast, busy, VERSION, get mode() { return mode; } };
+window.Letter = { setCopySize: v => { ui.copySize = v; store.set(KEY_UI, ui); }, markFileSaved: () => { fileDirty = false; }, getDir: () => dirH, get cur() { if (mode === 'write') syncFromEditor(true); return cur; }, paginate, layout, fontById, FORMATS, docTitle, toast, busy, VERSION, get mode() { return mode; } };
