@@ -2,20 +2,28 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.5';
+const VERSION = 'V4.6';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
 const FORMATS = {
-  a5:    { n: 'A5',     w: 559, h: 794 },
-  a4:    { n: 'A4',     w: 794, h: 1123 },
-  letter:{ n: 'Letter', w: 816, h: 1056 },
-  sq:    { n: '方形 1:1', w: 720, h: 720 },
-  p34:   { n: '竖版 3:4', w: 720, h: 960 },
-  story: { n: '故事 9:16', w: 540, h: 960 },
-  a4l:   { n: 'A4 横版', w: 1123, h: 794 },
-  a5l:   { n: 'A5 横版', w: 794, h: 559 },
-  wide:  { n: '宽屏 16:9', w: 960, h: 540 },
+  a5:    { g: '信纸', n: 'A5',     w: 559, h: 794 },
+  a4:    { g: '信纸', n: 'A4',     w: 794, h: 1123 },
+  letter:{ g: '信纸', n: 'Letter', w: 816, h: 1056 },
+  a4l:   { g: '信纸', n: 'A4 横版', w: 1123, h: 794 },
+  a5l:   { g: '信纸', n: 'A5 横版', w: 794, h: 559 },
+  // 写一点小感慨：明信片、卡片、便签、书签（96dpi 换算的真实尺寸）
+  post:  { g: '卡片与便签', n: '明信片', w: 559, h: 378 },        // 148×100mm
+  postv: { g: '卡片与便签', n: '明信片 竖', w: 378, h: 559 },
+  a6:    { g: '卡片与便签', n: 'A6 卡片', w: 397, h: 559 },      // 105×148mm
+  index: { g: '卡片与便签', n: '卡片 3×5', w: 480, h: 288 },     // 3×5 英寸索引卡
+  memo:  { g: '卡片与便签', n: '便签 方', w: 288, h: 288 },      // 3×3 英寸便利贴
+  memol: { g: '卡片与便签', n: '便签 长', w: 384, h: 576 },      // 4×6 英寸
+  mark:  { g: '卡片与便签', n: '书签', w: 189, h: 567 },         // 50×150mm
+  sq:    { g: '社交分享', n: '方形 1:1', w: 720, h: 720 },
+  p34:   { g: '社交分享', n: '竖版 3:4', w: 720, h: 960 },
+  story: { g: '社交分享', n: '故事 9:16', w: 540, h: 960 },
+  wide:  { g: '社交分享', n: '宽屏 16:9', w: 960, h: 540 },
 };
 const MARGINS = { s: .075, m: .105, l: .14 };   // × 短边
 
@@ -1354,9 +1362,12 @@ function buildPanel() {
     const head = f.g !== g ? `<div class="grp">${(g = f.g)}</div>` : '';
     return `${head}<button data-v="${f.id}"><span style="font-family:${f.stack.replace(/"/g, '&quot;')}">${f.sample || '见字如面'}</span><em>${f.n}</em></button>`;
   }).join('');
+  let fg = '';
   $('#formats').innerHTML = Object.entries(FORMATS).map(([k, F]) => {
-    const r = F.w / F.h, h = 30, w = Math.round(h * r);
-    return `<button data-v="${k}"><i style="width:${Math.min(w, 34)}px;height:${w > 34 ? Math.round(34 / r) : h}px"></i>${F.n}</button>`;
+    // 图标按真实大小等比缩：A4 最大，便签、书签看得出小
+    const sc = 34 / 1123, w = Math.max(7, Math.round(F.w * sc)), h = Math.max(7, Math.round(F.h * sc));
+    const head = F.g !== fg ? `<div class="fg">${fg = F.g}</div>` : '';
+    return `${head}<button data-v="${k}" title="${F.n}（${Math.round(F.w / 3.78)}×${Math.round(F.h / 3.78)} mm）"><i style="width:${w}px;height:${h}px"></i>${F.n}</button>`;
   }).join('');
   $('#inks').innerHTML = INKS.map(i => `<button data-c="${i.c}" title="${i.n}" style="background:${i.c}"></button>`).join('') + `<label class="pick" title="自选墨色"><input type="color" id="inkPick"><span>自选</span></label>`;
 
@@ -1677,7 +1688,7 @@ function placeToolbar(c, pr, vis) {
   tb.classList.add('float');
   tb.style.top = Math.round(top) + 'px';
   tb.style.left = Math.round(pr.left + pr.width / 2) + 'px';
-  tb.style.maxWidth = Math.round(Math.min(d.width - 16, pr.width + 200)) + 'px';
+  tb.style.maxWidth = Math.round(Math.min(d.width - 16, Math.max(820, pr.width + 200))) + 'px';
 }
 function updateRail() {
   if (!window.LetterHeads || !cur) return;

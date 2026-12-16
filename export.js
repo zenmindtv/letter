@@ -87,7 +87,7 @@
     }
     return { canvases: out, lay };
   }
-  function exportScale(F) { return F.w >= 700 ? 2 : 2.5; }   // A4 → 1588px 宽；3:4 → 1440px 宽
+  function exportScale(F) { return Math.max(2, Math.min(4, 1300 / F.w)); }   // A4 → 1588px 宽；小卡片放大到 4 倍，便签 → 1152px
 
   function fileBase() {
     const d = new Date(), p = n => String(n).padStart(2, '0');
