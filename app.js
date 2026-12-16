@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.8';
+const VERSION = 'V4.9';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -128,7 +128,7 @@ function normalizeS(s) {
     s.ink = OLD_INK[s.ink] || (isDark(pr.c) ? '#f1ece0' : '#2b4c8c');
     s.v = 2;
   }
-  if (s.material === 'watercolor' || s.material === 'folded') s.material = s.material === 'folded' ? 'smooth' : 'cotton';
+  if (s.material === 'folded') s.material = 'smooth';
   if (['folded', 'grid', 'dots', 'aged', 'gaozhi'].includes(s.paper)) s.paper = '';
   if (s.decor === 'cloud' || s.decor === 'opera') s.decor = 'none';   // V3.9：去掉祥云和悉尼歌剧院
   // V3.6：纸张缩成 24 款，下面这些不再单列，信的样子保持不变
@@ -360,25 +360,38 @@ const r2 = v => Math.round(v * 10) / 10;
 const deckleCache = {};
 function deckleMask(L, torn) {
   // torn：牛皮纸、羊皮纸的手撕边，咬得更深、起伏更大
-  const e = torn ? Math.max(10, Math.round(L.m * .2)) : Math.max(6, Math.round(L.m * .12)), k = e + (torn ? 't' : '');
+  const e = torn ? Math.max(12, Math.round(L.m * .24)) : Math.max(6, Math.round(L.m * .12)), k = e + (torn ? 't' : '');
   if (!deckleCache[k]) {
     let seed = torn ? 71 : 13; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const edge = (len, n) => {
-      const pts = []; let w = .5;
-      for (let i = 0; i <= n; i++) {
-        if (torn) { w = Math.min(1, Math.max(0, w + (R() - .5) * .55)); pts.push([len * i / n, e * (.06 + w * .62 + R() * .3)]); }
-        else pts.push([len * i / n, e * (.15 + R() * .7)]);
+      const pts = [];
+      if (torn) {
+        // 手撕：大的起伏（几个周期的正弦，保证首尾接得上）+ 疏密不一的锯齿 + 偶尔一个深缺口或小突起
+        const ph = [R() * 6.3, R() * 6.3, R() * 6.3], am = [.22, .14, .08];
+        const low = x => .5 + am.reduce((s, a, i) => s + a * Math.sin(Math.PI * 2 * (i + 1) * x / len + ph[i]), 0);
+        let x = 0;
+        while (x < len) {
+          let d = low(x) + (R() - .5) * .28;
+          const r = R(); if (r < .08) d += .3 + R() * .2; else if (r < .14) d -= .25;
+          pts.push([x, e * Math.min(.96, Math.max(.04, d))]);
+          x += 1.5 + Math.pow(R(), 2.2) * 15;         // 大多是细碎的小齿，偶尔一段长的平缓撕口
+        }
+        // 最后一段（在页面上正好落在四个角）撕得更深，角上就不会留下一块方方的纸
+        for (const p of pts) { const k = (p[0] - (len - e * 1.4)) / (e * 1.4); if (k > 0) p[1] = Math.max(p[1], e * (.5 + .46 * Math.min(1, k))); }
+        pts.push([len, e * .96]);
+        return pts;
       }
+      for (let i = 0; i <= n; i++) pts.push([len * i / n, e * (.15 + R() * .7)]);
       pts[n][1] = pts[0][1]; return pts;
     };
-    const T = torn ? 260 : 180, pv = edge(T, torn ? 64 : 36), ph = edge(T, torn ? 64 : 36);
+    const T = torn ? 620 : 180, pv = edge(T, 36), pv2 = torn ? edge(T, 36) : pv, ph = edge(T, 36), ph2 = torn ? edge(T, 36) : ph;
     const svg = (w, h, d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path d='${d}' fill='#000'/></svg>`)}")`;
     const left = svg(e, T, 'M' + pv.map(([y, x]) => `${r2(x)} ${r2(y)}`).join('L') + `L${e} ${T}L${e} 0Z`);
-    const right = svg(e, T, 'M' + pv.map(([y, x]) => `${r2(e - x)} ${r2(y)}`).join('L') + `L0 ${T}L0 0Z`);
+    const right = svg(e, T, 'M' + pv2.map(([y, x]) => `${r2(e - x)} ${r2(y)}`).join('L') + `L0 ${T}L0 0Z`);
     const top = svg(T, e, 'M' + ph.map(([x, y]) => `${r2(x)} ${r2(y)}`).join('L') + `L${T} ${e}L0 ${e}Z`);
-    const bottom = svg(T, e, 'M' + ph.map(([x, y]) => `${r2(x)} ${r2(e - y)}`).join('L') + `L${T} 0L0 0Z`);
+    const bottom = svg(T, e, 'M' + ph2.map(([x, y]) => `${r2(x)} ${r2(e - y)}`).join('L') + `L${T} 0L0 0Z`);
     // 四个角：补一块圆角，不留缺口
-    const cr = r2(e * .62), corner = at => `radial-gradient(circle at ${at},#000 ${cr}px,transparent ${r2(cr + .6)}px)`;
+    const cr = r2(e * (torn ? .3 : .62)), corner = at => `radial-gradient(circle at ${at},#000 ${cr}px,transparent ${r2(cr + .6)}px)`;
     const imgs = [left, right, top, bottom, 'linear-gradient(#000,#000)', corner('100% 100%'), corner('0 100%'), corner('100% 0'), corner('0 0')].join(',');
     const sizes = [`${e}px ${T}px`, `${e}px ${T}px`, `${T}px ${e}px`, `${T}px ${e}px`, `calc(100% - ${2 * e - 3}px) calc(100% - ${2 * e - 3}px)`, `${e}px ${e}px`, `${e}px ${e}px`, `${e}px ${e}px`, `${e}px ${e}px`].join(',');
     const posn = [`0 ${e}px`, `100% ${e}px`, `${e}px 0`, `${e}px 100%`, 'center', '0 0', '100% 0', '0 100%', '100% 100%'].join(',');

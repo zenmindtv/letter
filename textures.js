@@ -82,7 +82,7 @@
       fibers(ctx, s, R, 1100, [3, 12], .1, ['#6a4622', '#f3e2c4', '#8a5e30'], 1.6, .55);
       specks(ctx, s, R, 40, .8, .14, ['#6a4622']);
     } },
-    watermark: { n: '水印纸', size: 256, watermark: true, make(ctx, s, R) {
+    watermark: { n: '水印纸', size: 256, hidden: true, watermark: true, make(ctx, s, R) {
       // 细细的棉纹底；页面正中的水印徽记在 paperStyle 里画（只有一个，不平铺）
       const f = add(fbm(s, [32, 16, 8], R, [.016, .012, .009]), grain(s, R), .035); paint(ctx, s, f, 1.05, 1);
       fibers(ctx, s, R, 260, [4, 12], .05, ['#ffffff', '#6a5a46'], 1.2, .45);
@@ -120,7 +120,7 @@
       });
       ctx.globalAlpha = 1;
     } },
-    stone: { n: '大理石', size: 384, make(ctx, s, R) {
+    stone: { n: '大理石', size: 384, hidden: true, make(ctx, s, R) {
       // 灰色石材：大块的明暗云斑 + 细颗粒 + 几道很淡的石纹
       const f = add(fbm(s, [4, 8, 16], R, [.08, .05, .025]), grain(s, R), .07); paint(ctx, s, f, 1.1, 1.2, [18, 18, 18]);
       specks(ctx, s, R, 260, .9, .16, ['#ffffff', '#1a1a1a']);
@@ -135,6 +135,16 @@
     poster: { n: '折纸', size: 256, hidden: true, folds: .9, foldX: true, make(ctx, s, R) {
       const f = add(fbm(s, [24, 12, 6], R, [.018, .014, .012]), grain(s, R), .04); paint(ctx, s, f, 1.1, 1.1);
       fibers(ctx, s, R, 160, [4, 12], .05, ['#ffffff', '#6b5a44'], 1.2, .45);
+    } },
+    watercolor: { n: '水彩纸', size: 384, vign: 1.1, make(ctx, s, R) {
+      // 冷压水彩纸：先做一张「高度图」，再按左上方来的光算明暗（浮雕），看起来是一颗颗软软的凹凸
+      const h = add(fbm(s, [12, 7, 4], R, [.5, .35, .2]), fbm(s, [96, 48], R, [.25, .15]), .4), f = new Float32Array(s * s);
+      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+        const i = y * s + x, j = ((y + 1) % s) * s + (x + 1) % s, k = ((y + 2) % s) * s + (x + 2) % s;
+        f[i] = (h[i] - (h[j] + h[k]) / 2) * .55;
+      }
+      add(f, grain(s, R), .02); paint(ctx, s, f, .75, .6, [80, 68, 50]);
+      softSpots(ctx, s, R, 5, 40, 110, '120,105,80', .025);
     } },
     parchment: { n: '羊皮纸', size: 512, vign: 1.5, mask: 'torn', make(ctx, s, R) {
       const f = add(fbm(s, [256, 128, 64, 32], R, [.09, .06, .035, .02]), grain(s, R), .045); paint(ctx, s, f, .7, 1, [110, 75, 35]);
