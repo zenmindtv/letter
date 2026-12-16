@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.0';
+const VERSION = 'V4.1';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1836,6 +1836,7 @@ document.addEventListener('keydown', e => {
   else if (mod && k === 'p') { e.preventDefault(); if (mode === 'write') syncFromEditor(true); window.LetterExport && LetterExport.run('print'); }
   else if (e.key === 'Escape') {
     if (zen) { setZen(false); return; }
+    if ($('#promptCard').classList.contains('show')) { promptShow(false); return; }
     if (document.body.classList.contains('focus')) { document.body.classList.remove('focus'); $('#btnFocus').classList.remove('on'); }
     exportMenu.classList.remove('open');
   }
@@ -1847,6 +1848,100 @@ addEventListener('beforeunload', e => {
   // 有改动还没存进文件（保存文件夹或导出 .md）：浏览器会弹出「确定离开吗」
   if (fileDirty && cur && cur.md.trim()) { e.preventDefault(); e.returnValue = ''; return ''; }
 });
+
+
+/* ---------- 白天 / 夜晚 ---------- */
+function applyNight() {
+  document.body.classList.toggle('night', !!ui.night);
+  $$('#dayNight button').forEach(b => b.classList.toggle('on', (b.dataset.dn === 'night') === !!ui.night));
+}
+$('#dayNight').addEventListener('click', e => {
+  const b = e.target.closest('button[data-dn]'); if (!b) return;
+  ui.night = b.dataset.dn === 'night'; store.set(KEY_UI, ui); applyNight();
+});
+
+/* ---------- 桌面背景（纸张后面的风景） ---------- */
+const SC = window.LetterScenes;
+const SCENE_GROUPS = [['', ['none']], ['深色', ['starry', 'lilies', 'aurora', 'marble']], ['浅色', ['pines', 'hills', 'dunes', 'clouds']]];
+if (!ui.scene || !SC.SCENES[ui.scene]) ui.scene = 'none';
+if (ui.grain === undefined) ui.grain = true;
+let sceneKey = '';
+function drawScene(force) {
+  const id = ui.scene, has = id !== 'none';
+  document.body.classList.toggle('has-scene', has);
+  document.body.classList.toggle('grain', has && !!ui.grain);
+  $('#vScene').textContent = SC.SCENES[id].n;
+  if (!has) { sceneKey = ''; return; }
+  const m = $('.main'), k = Math.min(devicePixelRatio || 1, 1.5);
+  // 按 200 像素一档取整，窗口小幅变化时不必重画
+  const W = Math.min(2600, Math.ceil(m.clientWidth * k / 200) * 200), H = Math.min(1800, Math.ceil(m.clientHeight * k / 200) * 200);
+  const key = id + W + 'x' + H; if (key === sceneKey && !force) return; sceneKey = key;
+  const src = SC.render(id, W, H), cv = $('#sceneBg');
+  cv.width = W; cv.height = H; cv.getContext('2d').drawImage(src, 0, 0);
+}
+function buildScenes() {
+  $('#scenes').innerHTML = SCENE_GROUPS.map(([g, ids]) => (g ? `<div class="sg">${g}</div>` : '') + ids.map(id => {
+    const S = SC.SCENES[id];
+    return `<button data-v="${id}" class="${id === ui.scene ? 'on' : ''}" title="${S.n}"><span class="sw" data-th="${id}">${id === 'none' ? '—' : ''}</span>${S.n}</button>`;
+  }).join('')).join('');
+  // 缩略图在空闲时慢慢画，不挡打开页面
+  const todo = SCENE_GROUPS.flatMap(g => g[1]).filter(id => id !== 'none');
+  const step = () => { const id = todo.shift(); if (!id) return; const c = SC.render(id, 240, 150); const el = $(`#scenes [data-th="${id}"]`); if (el) el.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .85)})`; (window.requestIdleCallback || setTimeout)(step); };
+  (window.requestIdleCallback || setTimeout)(step);
+  $('#sceneGrainChk').checked = !!ui.grain;
+}
+$('#scenes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  ui.scene = b.dataset.v; store.set(KEY_UI, ui);
+  $$('#scenes button').forEach(x => x.classList.toggle('on', x === b));
+  drawScene(true);
+});
+$('#sceneGrainChk').addEventListener('change', e => { ui.grain = e.target.checked; store.set(KEY_UI, ui); drawScene(); });
+$('#sceneGrain').style.backgroundImage = `url(${SC.grain()})`;
+let sceneRT = 0;
+addEventListener('resize', () => { clearTimeout(sceneRT); sceneRT = setTimeout(() => drawScene(), 250); });
+
+/* ---------- 灵感题目 ---------- */
+const PROMPTS = (window.LETTER_PROMPTS || []).flatMap(([c, list]) => list.map(t => ({ c, t })));
+let promptBag = [], promptNow = null;
+function nextPrompt() {
+  if (!promptBag.length) {  // 洗一副牌，全部出完前不会重复
+    promptBag = PROMPTS.map((_, i) => i);
+    for (let i = promptBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [promptBag[i], promptBag[j]] = [promptBag[j], promptBag[i]]; }
+  }
+  promptNow = PROMPTS[promptBag.pop()];
+  const tx = $('#pcText'); tx.style.opacity = 0;
+  setTimeout(() => { $('#pcCat').textContent = '灵感 · ' + promptNow.c; tx.textContent = promptNow.t; tx.style.opacity = 1; }, 120);
+}
+function promptShow(on) {
+  $('#promptCard').classList.toggle('show', on); $('#btnPrompt').classList.toggle('on', on);
+  if (on) nextPrompt();
+}
+$('#btnPrompt').addEventListener('click', () => promptShow(!$('#promptCard').classList.contains('show')));
+$('#pcClose').addEventListener('click', () => promptShow(false));
+$('#pcNext').addEventListener('click', nextPrompt);
+$('#pcUse').addEventListener('mousedown', e => e.preventDefault());   // 不抢走信里的光标
+$('#pcUse').addEventListener('click', () => {
+  if (!promptNow) return;
+  const p = promptNow.t;
+  if (mode === 'md') {
+    const s = ed.selectionStart ?? ed.value.length;
+    ed.value = ed.value.trim() ? ed.value.slice(0, s) + p + ed.value.slice(s) : `# ${p}\n\n`;
+    ed.dispatchEvent(new Event('input', { bubbles: true })); ed.focus();
+  } else {
+    syncFromEditor(true);
+    if (!cur.md.replace(PH_LINE, '').trim()) {
+      cur.md = `# ${p}\n\n`; renderEditor(); touch();
+      const last = wy.lastElementChild; wy.focus({ preventScroll: true }); if (last) setCaret(last, last.childNodes.length && last.lastChild.nodeName === 'BR' ? 0 : last.childNodes.length);
+      typewriter();
+    } else {
+      if (!wy.contains(getSelection().anchorNode)) { const last = wy.lastElementChild; wy.focus({ preventScroll: true }); setCaret(last, last.childNodes.length); }
+      document.execCommand('insertText', false, p);
+    }
+  }
+  promptShow(false); toast('已放进信里');
+});
+applyNight(); buildScenes(); drawScene();
 
 /* ---------- 启动 ---------- */
 (function init() {
