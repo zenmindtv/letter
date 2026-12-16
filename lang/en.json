@@ -511,5 +511,7 @@
  "龙藏行书": "Long Cang",
  "（空白）": "(blank)",
  "＋ 新信": "+ New letter",
- "，存在「{}」": ", saved in “{}”"
+ "，存在「{}」": ", saved in “{}”",
+ "正文": "Body",
+ "正文：标题或引用变回正常正文大小": "Body: turn a heading or quote back into normal body text"
 }

@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.4';
+const VERSION = 'V5.5';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1038,6 +1038,12 @@ function toggleBlock(tag) {
   const all = bl.every(b => b.tagName === tag.toUpperCase());
   document.execCommand('formatBlock', false, all ? 'p' : tag);
 }
+// V5.5 正文：选中的标题 / 引用变回普通段落，并去掉粘贴带进来的字号
+function toBody() {
+  if (!curBlocks().length) return;
+  document.execCommand('formatBlock', false, 'p');
+  curBlocks().forEach(b => b.querySelectorAll('[style]').forEach(x => { x.style.fontSize = ''; x.style.lineHeight = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); }));
+}
 function toggleAlign(cls) {
   const bl = curBlocks().filter(b => b.tagName === 'P'); if (!bl.length) return;
   const on = bl.every(b => b.classList.contains(cls));
@@ -1106,7 +1112,7 @@ const TOOLS = {
   strike: () => document.execCommand('strikeThrough'), mark: () => toggleMark(),
   hlmenu: () => { $('.hlwrap').classList.toggle('open'); },
   undo: () => document.execCommand('undo'), redo: () => document.execCommand('redo'),
-  h1: () => toggleBlock('h1'), h2: () => toggleBlock('h2'), h3: () => toggleBlock('h3'), quote: () => toggleBlock('blockquote'),
+  h1: () => toggleBlock('h1'), h2: () => toggleBlock('h2'), h3: () => toggleBlock('h3'), body: toBody, quote: () => toggleBlock('blockquote'),
   list: () => document.execCommand('insertUnorderedList'), olist: () => document.execCommand('insertOrderedList'),
   code: toggleCode, codeblock: toggleCodeBlock, clear: clearFormat,
   link: () => {
@@ -1779,7 +1785,7 @@ setInterval(() => {
   if (k !== railKey || off) { railKey = k; updateRail(); }
 }, 200);
 wy.addEventListener('blur', () => setTimeout(updateRail, 0));
-document.addEventListener('selectionchange', () => { if (mode === 'write' && wy.contains(getSelection().anchorNode)) { cancelAnimationFrame(twRaf); twRaf = requestAnimationFrame(updateRail); } });
+document.addEventListener('selectionchange', () => { const _s = getSelection(); document.body.classList.toggle('selecting', !_s.isCollapsed && (wy.contains(_s.anchorNode) || document.activeElement === ed && ed.selectionStart !== ed.selectionEnd)); if (mode === 'write' && wy.contains(getSelection().anchorNode)) { cancelAnimationFrame(twRaf); twRaf = requestAnimationFrame(updateRail); } });
 $('#desk').addEventListener('scroll', () => { if (mode === 'write') requestAnimationFrame(updateRail); }, { passive: true });
 
 /* ---------- 顶栏与状态栏 ---------- */

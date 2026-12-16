@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V5.4</title>
+<title>写信 · Letter V5.5</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%23233a66'/%3E%3Cpath d='M9 12H23M9 16H20M9 20H15' stroke='%23f4efe2' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='18.6' cy='20' r='2.1' fill='%23d9472b'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"LT SmileySans";src:url(fonts/SmileySans.woff2) format("woff2");font-display:block}
 @font-face{font-family:"LT ChillRound";src:url(fonts/ChillRound.woff2) format("woff2");font-display:block}
@@ -61,8 +61,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 /* 顶栏 */
 .top{height:var(--top);display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;font:600 16px/1 "Songti SC","STSong","LT NotoSerifSC",Georgia,serif;letter-spacing:.04em;white-space:nowrap}
-.brand i{width:22px;height:22px;border-radius:5px;background:var(--ink);position:relative;overflow:hidden}
-.brand i::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:var(--acc);right:-3px;top:-3px}
+.brand i{width:22px;height:22px;border-radius:5px;background:#233a66 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 7.5H17M5 11H14.5M5 14.5H9.5' stroke='%23f4efe2' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='12.6' cy='14.5' r='1.8' fill='%23d9472b'/%3E%3C/svg%3E") center/100% no-repeat;position:relative;overflow:hidden}
 .brand small{font:500 11px/1 -apple-system,sans-serif;color:var(--faint);letter-spacing:0;border:1px solid var(--line2);border-radius:999px;padding:3px 7px}
 .guide{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .12s,border-color .12s}
 .guide:hover{background:var(--well);border-color:var(--ink)}
@@ -136,7 +135,9 @@ body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
 #writePaper{position:relative;box-shadow:0 1px 1px rgba(40,30,20,.08),0 10px 30px rgba(40,30,20,.12)}
 #wy{outline:0;caret-color:var(--acc);min-height:200px;white-space:pre-wrap;overflow-wrap:break-word}
 #wy:empty::before,#wy>p:only-child:has(br:only-child)::before{content:"开始你的书写……";opacity:.32;position:absolute;pointer-events:none;letter-spacing:.08em}
-#wy ::selection{background:rgba(217,71,43,.2)}
+#wy ::selection,#ed::selection{background:rgba(86,140,210,.24)}
+body.night #wy ::selection,body.night #ed::selection{background:rgba(120,170,235,.3)}
+#rail{transition:opacity .2s}body.selecting #rail{opacity:0}
 #pbreaks{position:absolute;left:0;top:0;right:0;height:0;pointer-events:none}
 .pbreak{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(120,100,70,.45)}
 .pbreak span{position:absolute;right:8px;top:-10px;background:rgba(255,255,255,.85);border:1px solid rgba(120,100,70,.3);border-radius:999px;font:600 10px/1 -apple-system,"PingFang SC",sans-serif;color:#7a6a52;padding:4px 8px;letter-spacing:.05em}
@@ -485,7 +486,7 @@ body.zen #platen,body.focus-hide #platen{display:none!important}
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹 · 字与墨 · 大纲"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V5.4</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V5.5</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <button class="ib lang" id="btnLang" title="切换语言 · Language" data-noi18n>EN</button>
   <div class="doc"><label class="tbox" for="title"><em>标题</em><input id="title" placeholder="未命名信件" maxlength="60"></label><span class="dot"></span><span id="saveState">已自动保存</span></div>
@@ -553,6 +554,7 @@ body.zen #platen,body.focus-hide #platen{display:none!important}
       <button data-t="h1" title="大标题（行首打 # 加空格）"><b>H1</b></button>
       <button data-t="h2" title="小标题（## 加空格）">H2</button>
       <button data-t="h3" title="三级标题（### 加空格）">H3</button>
+      <button data-t="body" class="tbody" title="正文：标题或引用变回正常正文大小">正文</button>
       <span class="sep"></span>
       <button data-t="bold" title="加粗 Ctrl+B（**文字**）"><b>B</b></button>
       <button data-t="italic" title="斜体 Ctrl+I（*文字*）"><i style="font-family:Georgia,serif">I</i></button>
@@ -696,16 +698,16 @@ body.zen #platen,body.focus-hide #platen{display:none!important}
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="i18n.js?v=5.4"></script>
-<script src="vendor/marked.min.js?v=5.4"></script>
-<script src="textures.js?v=5.4"></script>
-<script src="decor.js?v=5.4"></script>
-<script src="heads.js?v=5.4"></script>
-<script src="sound.js?v=5.4"></script>
-<script src="scenes.js?v=5.4"></script>
-<script src="prompts.js?v=5.4"></script>
-<script src="photos.js?v=5.4"></script>
-<script src="app.js?v=5.4"></script>
-<script src="export.js?v=5.4"></script>
+<script src="i18n.js?v=5.5"></script>
+<script src="vendor/marked.min.js?v=5.5"></script>
+<script src="textures.js?v=5.5"></script>
+<script src="decor.js?v=5.5"></script>
+<script src="heads.js?v=5.5"></script>
+<script src="sound.js?v=5.5"></script>
+<script src="scenes.js?v=5.5"></script>
+<script src="prompts.js?v=5.5"></script>
+<script src="photos.js?v=5.5"></script>
+<script src="app.js?v=5.5"></script>
+<script src="export.js?v=5.5"></script>
 </body>
 </html>
