@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.3';
+const VERSION = 'V5.4';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1959,7 +1959,7 @@ function sceneChanged() {
 }
 
 /* ---------- 风景环境声 ---------- */
-if (ui.ambOn === undefined) ui.ambOn = true;
+if (ui.ambOn === undefined || !ui.ambV54) { ui.ambOn = false; ui.ambV54 = 1; store.set(KEY_UI, ui); }
 if (ui.ambVol === undefined) ui.ambVol = .5;
 if (!Array.isArray(ui.ambAdd)) ui.ambAdd = [];
 let audioReady = false;

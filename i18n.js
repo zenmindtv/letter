@@ -7,7 +7,7 @@
 (function () {
   const KEY = 'letter-lang', VER = (document.currentScript && new URL(document.currentScript.src, location.href).searchParams.get('v')) || '1';
   let lang = 'zh';
-  try { lang = localStorage.getItem(KEY) || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'); } catch {}
+  try { lang = localStorage.getItem(KEY) || 'zh'; } catch {}  // V5.4：默认中文，英文需手动切换
   if (!['zh', 'en'].includes(lang)) lang = 'en';
   let dict = {};
   if (lang !== 'zh') {

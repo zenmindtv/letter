@@ -38,7 +38,7 @@ V4.8 新增（文件由「中文网字计划」npm 包 @chinese-fonts/* 的分�
 ## 中英文界面（V5.2）
 
 - 文案在 `lang/zh.json`（全部中文文案清单）和 `lang/en.json`（英文）。键就是中文原文，值是英文；带 `{}` 的是模板，`{}` 按顺序填入数字、名字等。
-- `i18n.js` 最先载入：按浏览器语言选语言（`localStorage` 的 `letter-lang` 记住手动选择），再用 MutationObserver 把页面上和后来动态生成的文字、`title`/`placeholder`/`aria-label` 换成当前语言。HTML 和代码里照常写中文，不需要两套页面。
+- `i18n.js` 最先载入：默认中文（`localStorage` 的 `letter-lang` 记住手动选择的语言），再用 MutationObserver 把页面上和后来动态生成的文字、`title`/`placeholder`/`aria-label` 换成当前语言。HTML 和代码里照常写中文，不需要两套页面。
 - 代码里拼接出来的提示用 `t('已导出 {} 页', n)`。
 - 新加界面文字时：在 `lang/en.json` 加一行「中文: English」，`lang/zh.json` 加一行「中文: 中文」。漏了的话界面只会显示中文，不会出错。
 - 不翻译：信的正文、标题、信件夹里的信名和摘要、大纲里的段落、灵感题目（题目有自己的中 / 英题库）。
