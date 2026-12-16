@@ -43,3 +43,8 @@ V4.8 新增（文件由「中文网字计划」npm 包 @chinese-fonts/* 的分�
 - 新加界面文字时：在 `lang/en.json` 加一行「中文: English」，`lang/zh.json` 加一行「中文: 中文」。漏了的话界面只会显示中文，不会出错。
 - 不翻译：信的正文、标题、信件夹里的信名和摘要、大纲里的段落、灵感题目（题目有自己的中 / 英题库）。
 - 想加第三种语言：复制 `en.json` 改名（比如 `ja.json`），翻译右边的值，再把 `i18n.js` 里的语言列表和右上角按钮加上。
+
+
+## 桌面版更新提示
+
+`update.js`：桌面版（Pake）打包时 workflow 用 `--inject` 写入 `window.LETTER_DESKTOP_BUILD = <run number>`。网页检测到 Pake（`pakeConfig` / `pakeToast` 等）后，半天查一次 GitHub Releases 最新的 `desktop-<N>`，比自己的编号新就在左下角提示下载；更早没有编号的安装包算 0。普通浏览器里不发请求。

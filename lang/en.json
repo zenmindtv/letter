@@ -460,7 +460,7 @@
  "褐暗里的一盏暖灯": "A warm lamp in brown shadows",
  "计时": "Timer",
  "设好后，信会存成 .md 文件": "Once set, letters are saved as .md files",
- "说明": "Caption",
+ "说明": "Notes",
  "请 AI 帮看": "Ask AI",
  "请 AI 帮看这封信": "Ask AI about this letter",
  "象牙": "Ivory",
@@ -513,5 +513,13 @@
  "＋ 新信": "+ New letter",
  "，存在「{}」": ", saved in “{}”",
  "正文": "Body",
- "正文：标题或引用变回正常正文大小": "Body: turn a heading or quote back into normal body text"
+ "正文：标题或引用变回正常正文大小": "Body: turn a heading or quote back into normal body text",
+ "有新版安装包": "New desktop installer",
+ "桌面版 #{} 已发布（你现在是 #{}）。写信的功能会自动更新，新安装包换的是图标和窗口外壳。": "Desktop build #{} is out (you have #{}). Letter's features update by themselves; the new installer refreshes the icon and window shell.",
+ "下载 Mac 版": "Download for Mac",
+ "下载 Windows 版": "Download for Windows",
+ "Windows 版": "Windows",
+ "Mac 版": "Mac",
+ "以后再说": "Later",
+ "桌面版 #{} 已发布，你装的是早期版本。写信的功能会自动更新，新安装包换的是图标和窗口外壳。": "Desktop build #{} is out, and yours is an early build. Letter's features update by themselves; the new installer refreshes the icon and window shell."
 }

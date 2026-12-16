@@ -11,6 +11,7 @@ on:
       - 'icon.png'
       - 'icon.ico'
       - 'icon.icns'
+      - 'icon.svg'
 
 permissions:
   contents: write
@@ -33,7 +34,9 @@ jobs:
       - name: Build Letter.msi
         shell: pwsh
         run: |
-          pake https://letter.zenmind.club --name Letter --icon ./icon.ico --width 1440 --height 900
+          # 把打包编号写进应用，网页据此判断安装包是不是最新（update.js）
+          Set-Content -Path desktop-build.js -Value "window.LETTER_DESKTOP_BUILD = ${{ github.run_number }};"
+          pake https://letter.zenmind.club --name Letter --icon ./icon.ico --width 1440 --height 900 --inject ./desktop-build.js
           Get-ChildItem -Recurse -Filter *.msi | Select-Object FullName, Length
 
       - name: Collect installer
@@ -66,7 +69,8 @@ jobs:
 
       - name: Build Letter.dmg (universal)
         run: |
-          pake https://letter.zenmind.club --name Letter --icon ./icon.icns --width 1440 --height 900 --multi-arch
+          echo "window.LETTER_DESKTOP_BUILD = ${{ github.run_number }};" > desktop-build.js
+          pake https://letter.zenmind.club --name Letter --icon ./icon.icns --width 1440 --height 900 --multi-arch --inject ./desktop-build.js
           find . -name '*.dmg' -not -path './node_modules/*' | head
 
       - name: Collect installer
@@ -95,7 +99,7 @@ jobs:
           tag_name: desktop-${{ github.run_number }}
           name: 写信 Letter 桌面版 #${{ github.run_number }}
           body: |
-            用 Pake 把 https://letter.zenmind.club 打包成的桌面应用。应用打开的是线上网站，网站更新后应用里自动是新版，需要联网。
+            用 Pake 把 https://letter.zenmind.club 打包成的桌面应用。应用打开的是线上网站，网站更新后应用里自动是新版，需要联网。有新安装包时（比如换了图标），应用左下角会提示下载。
 
             **Windows**：下载 Letter-Setup.msi 双击安装。首次安装如果提示「已保护你的电脑」，点「更多信息 → 仍要运行」。
 
