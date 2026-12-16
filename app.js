@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.4.3';
+const VERSION = 'V4.5';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1685,7 +1685,7 @@ function updateRail() {
   const c = caretInfo(), d = $('#desk').getBoundingClientRect();
   if (!c) { LetterHeads.place(0, 0, 0, 0, false); return; }
   const vis = c.bottom > d.top + 20 && c.bottom < d.bottom - 60;
-  LetterHeads.place(c.x, c.bottom, d.left, d.width - 14, vis);
+  LetterHeads.place(c.x, c.bottom, d.left, d.width - (document.getElementById('platen').classList.contains('on') ? 46 : 14), vis);
   const pr = $('#writePaper').getBoundingClientRect();
   placeToolbar(c, pr, vis);
   const relX = (c.x - pr.left) / scale - c.L.m, line = Math.round((c.mid - pr.top) / scale / c.L.lh);
@@ -2068,6 +2068,50 @@ $('#aiClaude').addEventListener('click', () => aiOpen('claude'));
 $('#aiGPT').addEventListener('click', () => aiOpen('gpt'));
 $('#aiGemini').addEventListener('click', () => aiOpen('gemini'));
 $('#aiCopy').addEventListener('click', async () => { const ok = await aiCopyText(aiEdited ? $('#aiText').value : buildAIText()); toast(ok ? '已复制，可以粘贴到任何 AI 对话里' : '复制失败，请在预览框里手动全选复制'); });
+
+
+/* ---------- 打字机滚筒式滚动条：齿轮跟着转，滚动时有棘轮声 ---------- */
+(function platen() {
+  const P = $('#platen'), desk = $('.desk'), main = $('.main'), rod = P.querySelector('.rod'), gear = P.querySelector('.gear'), rot = P.querySelector('#gearRot');
+  const TOP = 22, BOT = 22;       // 齿轮中心能走到的上下边距
+  let lastY = desk.scrollTop, acc = 0, lastTick = 0, dragging = false;
+  function layout() {
+    const max = desk.scrollHeight - desk.clientHeight;
+    P.classList.toggle('on', max > 4 && !document.body.classList.contains('zen'));
+    const r = desk.getBoundingClientRect(), m = main.getBoundingClientRect();
+    P.style.left = (r.right - m.left - 30) + 'px'; P.style.top = (r.top - m.top) + 'px'; P.style.height = r.height + 'px';
+    place();
+  }
+  function place() {
+    const max = Math.max(1, desk.scrollHeight - desk.clientHeight), h = P.clientHeight - TOP - BOT;
+    gear.style.top = (TOP + h * Math.min(1, desk.scrollTop / max)) + 'px';
+    rot.style.transform = `rotate(${desk.scrollTop * .9}deg)`;   // 往下滚，齿轮顺时针转
+  }
+  desk.addEventListener('scroll', () => {
+    const y = desk.scrollTop, d = y - lastY; lastY = y; place();
+    // 每滚过一格（约 18px）咔一声；太快时最多每 32ms 一声，听起来像连续的棘轮
+    acc += d;
+    const now = performance.now();
+    if (Math.abs(acc) >= 18 && now - lastTick > 32) { LetterSound.ratchet(Math.sign(acc)); acc = 0; lastTick = now; }
+    if (Math.abs(acc) > 200) acc = Math.sign(acc) * 18;
+  }, { passive: true });
+  const toY = clientY => {
+    const g = P.getBoundingClientRect(), h = P.clientHeight - TOP - BOT;
+    return Math.max(0, Math.min(1, (clientY - g.top - TOP) / h)) * (desk.scrollHeight - desk.clientHeight);
+  };
+  rod.addEventListener('pointerdown', e => { if (e.target !== rod) return; desk.scrollTo({ top: toY(e.clientY), behavior: 'smooth' }); });
+  gear.addEventListener('pointerdown', e => {
+    e.preventDefault(); dragging = true; P.classList.add('drag'); gear.setPointerCapture(e.pointerId);
+    const off = e.clientY - gear.getBoundingClientRect().top - 13;
+    const mv = ev => { desk.scrollTop = toY(ev.clientY - off); };
+    const up = () => { dragging = false; P.classList.remove('drag'); gear.removeEventListener('pointermove', mv); gear.removeEventListener('pointerup', up); gear.removeEventListener('pointercancel', up); };
+    gear.addEventListener('pointermove', mv); gear.addEventListener('pointerup', up); gear.addEventListener('pointercancel', up);
+  });
+  new ResizeObserver(layout).observe(desk);
+  new ResizeObserver(layout).observe($('#sheetBox'));
+  new MutationObserver(layout).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', layout); setTimeout(layout, 300); layout();
+})();
 
 applyNight(); buildScenes(); drawScene(); updateMix();
 

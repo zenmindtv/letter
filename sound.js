@@ -401,7 +401,19 @@
     const P = PROFILES[kind] || PROFILES.typewriter;
     (P[what] || P.key)(ctx.currentTime + .003);
   }
+  // 滚动信纸时的棘轮声：一下很短的金属「咔」，往下滚略低、往上滚略高
+  function ratchet(dir) {
+    if (kind === 'off' || vol <= 0) return;
+    init(); if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime + .002, up = dir < 0;
+    burst(t, { f: rnd(3600, 4200) * (up ? 1.08 : 1), q: 5, dur: .012, gain: .22 });
+    burst(t + .001, { f: 1400, q: 2, dur: .02, gain: .1 });
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = up ? 2700 : 2300;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2500; f.Q.value = 8;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .001); g.gain.exponentialRampToValueAtTime(.0005, t + .03);
+    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + .04);
+  }
   function setKind(k) { kind = k; }
   function setVolume(v) { vol = v; if (master) master.gain.value = v; }
-  window.LetterSound = { PROFILES, AMBIENTS, play, setKind, setVolume, init, ambient, sceneMix, sceneVolume, scenePause, get kind() { return kind; } };
+  window.LetterSound = { PROFILES, AMBIENTS, play, ratchet, setKind, setVolume, init, ambient, sceneMix, sceneVolume, scenePause, get kind() { return kind; } };
 })();

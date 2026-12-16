@@ -168,3 +168,4 @@
 - V4.4.1：AI 帮看加 Gemini（gemini.google.com/app）。Gemini 没有可靠的 ?q= 预填，所以 max: 0，总是复制后打开、提示粘贴。三个打开按钮一排，「只复制」改成下面的文字按钮。
 - V4.4.2：导轨端头滑轮 KNOB 改成平视正面：viewBox 24×36（原 34×54），去掉俯视的椭圆顶面和投影椭圆，改成上下两道边环 + 竖向压花；top 往下补 10K 让中心仍对准导轨，左右外伸从 8K 改 5K。
 - V4.4.3：滑轮居中修正。导轨条中线在 rail-bar 的 top + 30K，滑轮主体中心在自身 18K，所以 knob top = rail-bar top + 12K（V4.4.2 误算成 +20K，偏下 8K）。
+- V4.5：滚筒式滚动条 #platen。隐藏 .desk 原生滚动条（scrollbar-width:none + ::-webkit-scrollbar），在 .main 里叠一根压花金属杆 + 上下端盖 + 14 齿齿轮（齿轮位置 = 滚动比例，rotate = scrollTop×0.9°）。拖齿轮 / 点杆子跳转（平滑滚动）。ResizeObserver 盯 desk 和 #sheetBox，body class 变化时重新布局，禅定隐藏。棘轮声 LetterSound.ratchet(dir)：每滚过 18px 一声、最快 32ms 一声，往上滚音高略高；跟随打字声开关和音量。滚动条出现时打字机导轨右端缩短 46px，免得滑轮压在滚动条上。
