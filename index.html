@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V4.3</title>
+<title>写信 · Letter V4.4</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -357,6 +357,31 @@ body.zen #sceneBg,body.zen #sceneGrain{display:none!important}
 #promptCard .pc-t{font:17px/1.6 "LT NotoSerifSC","Songti SC","STSong",serif;color:var(--ink);min-height:54px;transition:opacity .15s}
 #promptCard .pc-b{display:flex;gap:8px;margin-top:12px}
 #promptCard .pc-b .btn{height:30px;font-size:12px}
+
+/* —— 请 AI 帮看 —— */
+#aiPanel{position:fixed;right:16px;top:calc(var(--top) + 12px);width:min(380px,calc(100vw - 24px));max-height:calc(100vh - var(--top) - 90px);overflow:auto;background:var(--glass2);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:16px 16px 14px;z-index:40;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s}
+#aiPanel.show{opacity:1;pointer-events:auto;transform:none}
+#aiPanel .ai-h{display:flex;justify-content:space-between;align-items:center}
+#aiPanel .ai-h b{font:600 19px/1.3 "LT NotoSerifSC","Songti SC",serif;color:var(--ink)}
+#aiPanel .ai-h button{border:0;background:none;color:var(--faint);font-size:18px;width:28px;height:28px;border-radius:8px}
+#aiPanel .ai-h button:hover{background:var(--well);color:var(--ink)}
+#aiPanel .ai-sub{margin:4px 0 12px;font-size:12px;color:var(--muted)}
+.ai-opts{display:flex;flex-direction:column;gap:6px}
+.ai-opts button{display:flex;align-items:center;gap:11px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 11px;color:var(--ink);transition:border-color .12s,background .12s}
+.ai-opts button:hover{border-color:var(--line2)}
+.ai-opts button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ai-opts .ic{flex:none;width:30px;height:30px;border-radius:9px;background:var(--well);display:grid;place-items:center;font-size:15px}
+.ai-opts b{display:block;font-size:13px}.ai-opts small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.ai-opts .rd{margin-left:auto;flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2)}
+.ai-opts button.on .rd{border:5px solid var(--ink)}
+.ai-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.ai-row .seg button{height:26px;padding:0 10px;font-size:11.5px}
+.ai-rev{margin-top:12px;font-size:12px;color:var(--muted)}
+.ai-rev summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.ai-rev textarea{display:block;width:100%;height:190px;margin-top:8px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink);font:12px/1.6 ui-monospace,Menlo,Consolas,"PingFang SC",monospace;padding:9px;resize:vertical}
+.ai-rev small{display:block;margin-top:4px;color:var(--faint)}
+.ai-b{display:flex;gap:7px;margin-top:14px}.ai-b .btn{flex:1;justify-content:center;padding:0 8px;font-size:12.5px}
+.ai-note{margin:10px 0 0;font-size:11px;line-height:1.55;color:var(--faint);border-top:1px dashed var(--line2);padding-top:9px}
 </style>
 <style id="paper-css">
 .lt-page{position:relative;overflow:hidden;color:var(--ink-c);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls,0);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;box-sizing:border-box}
@@ -422,7 +447,7 @@ body.zen #sceneBg,body.zen #sceneGrain{display:none!important}
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹 · 字与墨 · 大纲"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V4.3</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V4.4</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <div class="doc"><input id="title" placeholder="未命名信件" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="seg" id="modeSeg"><button data-mode="write" class="on">写作</button><button data-mode="md">Markdown</button></div>
@@ -580,7 +605,17 @@ body.zen #sceneBg,body.zen #sceneGrain{display:none!important}
   <button id="btnZen" title="禅定：全屏、暗室、只亮当前这一段，伴雨声 / 海浪 / 篝火（Esc 退出）">禅定</button>
   <span class="sep"></span>
   <button id="btnPrompt" title="没有灵感？随机给你一个写作题目">灵感</button>
+  <button id="btnAI" title="把信交给 Claude 或 ChatGPT：润色、纠错、改语法、陪你反思">AI 帮看</button>
   <div class="dn" id="dayNight"><button data-dn="day" title="白天"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>白天</button><button data-dn="night" title="夜晚"><svg viewBox="0 0 16 16"><path d="M13.2 10.2A5.6 5.6 0 015.8 2.8a5.6 5.6 0 107.4 7.4z"/></svg>夜晚</button></div>
+</div>
+<div id="aiPanel" role="dialog" aria-label="请 AI 帮看">
+  <div class="ai-h"><b>请 AI 帮看这封信</b><button id="aiClose" title="关闭（Esc）">×</button></div>
+  <p class="ai-sub">选一件你想让 AI 做的事，Letter 会把信和提示词一起交给它。</p>
+  <div class="ai-opts" id="aiOpts"></div>
+  <div class="ai-row"><span>回复用</span><div class="seg" id="aiLang"><button data-l="auto">跟信一样</button><button data-l="zh">中文</button><button data-l="en">English</button></div></div>
+  <details class="ai-rev" id="aiRev"><summary>看看要发出去的内容</summary><textarea id="aiText" spellcheck="false"></textarea><small>可以在这里改提示词，改完再点下面的按钮。</small></details>
+  <div class="ai-b"><button class="btn" id="aiCopy">复制</button><button class="btn dark" id="aiClaude">打开 Claude ↗</button><button class="btn dark" id="aiGPT">打开 ChatGPT ↗</button></div>
+  <p class="ai-note">打开对话会把信和提示词发给你选的 AI 服务，同时也复制到剪贴板。信太长时，打开后在对话框里粘贴（Ctrl+V）就行。</p>
 </div>
 <div id="promptCard" role="dialog" aria-label="写作灵感">
   <div class="pc-h"><span id="pcCat">灵感</span><div class="pc-l" id="pcLang"><button data-l="zh">中文</button><button data-l="en">English</button><button data-l="mix">混合</button></div><button id="pcClose" title="关闭">×</button></div>
@@ -610,15 +645,15 @@ body.zen #sceneBg,body.zen #sceneGrain{display:none!important}
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="vendor/marked.min.js?v=4.3"></script>
-<script src="textures.js?v=4.3"></script>
-<script src="decor.js?v=4.3"></script>
-<script src="heads.js?v=4.3"></script>
-<script src="sound.js?v=4.3"></script>
-<script src="scenes.js?v=4.3"></script>
-<script src="prompts.js?v=4.3"></script>
-<script src="photos.js?v=4.3"></script>
-<script src="app.js?v=4.3"></script>
-<script src="export.js?v=4.3"></script>
+<script src="vendor/marked.min.js?v=4.4"></script>
+<script src="textures.js?v=4.4"></script>
+<script src="decor.js?v=4.4"></script>
+<script src="heads.js?v=4.4"></script>
+<script src="sound.js?v=4.4"></script>
+<script src="scenes.js?v=4.4"></script>
+<script src="prompts.js?v=4.4"></script>
+<script src="photos.js?v=4.4"></script>
+<script src="app.js?v=4.4"></script>
+<script src="export.js?v=4.4"></script>
 </body>
 </html>

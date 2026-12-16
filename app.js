@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.3';
+const VERSION = 'V4.4';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1837,6 +1837,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape') {
     if (zen) { setZen(false); return; }
     if ($('#promptCard').classList.contains('show')) { promptShow(false); return; }
+    if ($('#aiPanel').classList.contains('show')) { aiShow(false); return; }
     if (document.body.classList.contains('focus')) { document.body.classList.remove('focus'); $('#btnFocus').classList.remove('on'); }
     exportMenu.classList.remove('open');
   }
@@ -1961,6 +1962,7 @@ function nextPrompt() {
 }
 function promptShow(on) {
   $('#promptCard').classList.toggle('show', on); $('#btnPrompt').classList.toggle('on', on);
+  if (on && $('#aiPanel').classList.contains('show')) aiShow(false);
   if (on) nextPrompt();
 }
 $('#btnPrompt').addEventListener('click', () => promptShow(!$('#promptCard').classList.contains('show')));
@@ -1987,6 +1989,84 @@ $('#pcUse').addEventListener('click', () => {
   }
   promptShow(false); toast(promptNow && promptNow.en ? 'Added to your letter' : '已放进信里');
 });
+
+/* ---------- 请 AI 帮看：把信和提示词交给 Claude / ChatGPT ---------- */
+const AI_MODES = [
+  { id: 'polish', ic: '✎', n: '润色', d: '保留我的语气，让文字更顺、更好读',
+    zh: '请帮我润色这封信。要求：保留我的意思、语气和个人风格，不要写成公文腔或 AI 腔；让句子更通顺、用词更准确、节奏更舒服；不要随意增加我没说过的内容。\n请先给出润色后的完整版本，再用简短的列表说明改了哪几处、为什么这样改。',
+    en: 'Please polish this letter. Keep my meaning, tone and personal voice — it should still sound like me, not formal or AI-written. Make the sentences flow better, the word choice more precise and the rhythm more pleasant. Do not add ideas I did not write.\nFirst give me the full polished version, then a short list of what you changed and why.' },
+  { id: 'proof', ic: '✓', n: '纠错', d: '找出错别字、语法和标点问题',
+    zh: '请帮我检查这封信里的错别字、语法、标点和用词错误。只改真正有问题的地方，不要改写我的风格。\n请按「原文 → 修改 → 原因」逐条列出；最后给出改好的完整版本。如果没有发现错误，直接告诉我即可。',
+    en: 'Please proofread this letter for spelling, grammar, punctuation and word-usage mistakes. Only fix real errors — do not rewrite my style.\nList each fix as "original → corrected → reason", then give me the full corrected version. If there are no mistakes, just say so.' },
+  { id: 'english', ic: 'Aa', n: '英文写作教练', d: '改语法、讲原因，帮我练英文',
+    zh: '我在用英文写信来练习英文写作。请做我的英文写作老师：\n1. 如果信是中文写的，先把它翻成自然、地道的英文书信；如果是英文写的，先给出修改后的版本。\n2. 逐条列出语法、用词和不自然的表达：原句 → 更好的说法 → 用中文简单解释原因。\n3. 总结 2～3 个我最需要注意的问题，并给出几个可以直接拿来用的地道表达。\n请鼓励为主，但不要放过错误。',
+    en: 'I am writing letters in English to practise my writing. Please act as my English writing coach:\n1. If the letter is in Chinese, first translate it into natural, idiomatic English letter style; if it is in English, give me a corrected version.\n2. List each grammar, word-choice or unnatural-phrasing issue as: original → better version → a short explanation.\n3. Sum up the 2–3 patterns I should work on most, and give me a few natural expressions I can reuse.\nBe encouraging, but do not let mistakes slide.' },
+  { id: 'reflect', ic: '◎', n: '陪我反思', d: '告诉我你注意到了什么，是我没看见的',
+    zh: '请像一位认真读信的老朋友那样读这封信。告诉我你注意到了什么：我可能没意识到的情绪、反复出现的主题、字里行间没说出口的东西。\n不要评判，也不要急着给建议。最后问我一两个值得继续想下去的问题。',
+    en: 'Please read this letter the way a thoughtful old friend would. Tell me what you notice — feelings I may not have realised, themes that keep coming back, things left unsaid between the lines.\nDo not judge, and do not rush to give advice. End with one or two questions worth thinking about further.' },
+  { id: 'challenge', ic: '⇄', n: '挑战一个想法', d: '检验我的一个假设或判断',
+    zh: '请找出这封信里我做出的一个最关键的假设或判断，温和但认真地反驳它：给出另一种看法，或者我可能忽略的事实和角度。\n最后告诉我，可以怎样去验证哪一种看法更接近真实。',
+    en: 'Please find the most important assumption or judgement I make in this letter and challenge it — gently, but seriously. Offer another way of seeing it, or facts and angles I may have overlooked.\nFinish by suggesting how I could test which view is closer to the truth.' },
+  { id: 'reader', ic: '✉', n: '收信人会怎么读', d: '站在对方角度，看哪里会打动或误会',
+    zh: '假设你就是这封信的收信人。读完之后你会有什么感受？哪里最打动你，哪里可能让你误会、有压力或不舒服？\n请给我 3 条具体的修改建议，让对方更好地读懂我的心意（不要改变我想表达的意思）。',
+    en: 'Imagine you are the person receiving this letter. How would you feel after reading it? What moves you most, and what might cause a misunderstanding, pressure or discomfort?\nGive me 3 specific suggestions so the reader understands what I truly mean — without changing my message.' },
+  { id: 'next', ic: '→', n: '下一步做什么', d: '建议一个今天就能做的小行动',
+    zh: '读完这封信，请建议我一个今天就能做的、具体的小行动（15 分钟以内），并说明为什么是它。如果这封信是写给某人的，也可以建议我怎样把信送出去，或者怎样开口。',
+    en: 'After reading this letter, suggest one small, concrete action I can take today (15 minutes or less), and explain why this one. If the letter is written to someone, you may also suggest how to send it or how to start the conversation.' },
+];
+if (!AI_MODES.some(m => m.id === ui.aiMode)) ui.aiMode = 'polish';
+if (!['auto', 'zh', 'en'].includes(ui.aiLang)) ui.aiLang = 'auto';
+let aiEdited = false;
+function letterForAI() {
+  if (mode === 'write') syncFromEditor(true);
+  const body = cur.md.replace(PH_LINE, '[照片]').replace(/\n{3,}/g, '\n\n').trim();
+  const title = (cur.title || '').trim();
+  return (title && !body.startsWith('# ') ? `# ${title}\n\n` : '') + body;
+}
+function aiLangOf(text) {
+  if (ui.aiLang !== 'auto') return ui.aiLang;
+  const cjk = (text.match(/[一-鿿]/g) || []).length, lat = (text.match(/[A-Za-z]+/g) || []).length;
+  return cjk >= lat ? 'zh' : 'en';
+}
+function buildAIText() {
+  const letter = letterForAI(), m = AI_MODES.find(x => x.id === ui.aiMode), L = aiLangOf(letter);
+  const head = L === 'zh' ? '下面是我在写的一封信（Markdown 格式）。' : 'Below is a letter I am writing (in Markdown).';
+  const tail = L === 'zh' ? '请用中文回复。' : 'Please reply in English.';
+  return `${head}\n\n${m[L]}\n${tail}\n\n------ 信 / LETTER ------\n${letter || '（还没有写内容）'}\n------ END ------`;
+}
+function renderAI() {
+  $('#aiOpts').innerHTML = AI_MODES.map(m => `<button data-m="${m.id}" class="${m.id === ui.aiMode ? 'on' : ''}"><span class="ic">${m.ic}</span><span><b>${m.n}</b><small>${m.d}</small></span><span class="rd"></span></button>`).join('');
+  $$('#aiLang button').forEach(b => b.classList.toggle('on', b.dataset.l === ui.aiLang));
+  aiEdited = false; $('#aiText').value = buildAIText();
+}
+function aiShow(on) {
+  $('#aiPanel').classList.toggle('show', on); $('#btnAI').classList.toggle('on', on);
+  if (on) { promptShow(false); renderAI(); }
+}
+$('#btnAI').addEventListener('click', () => aiShow(!$('#aiPanel').classList.contains('show')));
+$('#aiClose').addEventListener('click', () => aiShow(false));
+$('#aiOpts').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; ui.aiMode = b.dataset.m; store.set(KEY_UI, ui); renderAI(); });
+$('#aiLang').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; ui.aiLang = b.dataset.l; store.set(KEY_UI, ui); renderAI(); });
+$('#aiText').addEventListener('input', () => { aiEdited = true; });
+async function aiCopyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok; }
+}
+// 链接里能带的字数有限：短的直接填进对话框，长的就只复制，打开后粘贴
+const AI_SITES = {
+  claude: { url: q => 'https://claude.ai/new' + (q ? '?q=' + encodeURIComponent(q) : ''), max: 9000, n: 'Claude' },
+  gpt: { url: q => 'https://chatgpt.com/' + (q ? '?q=' + encodeURIComponent(q) : ''), max: 4000, n: 'ChatGPT' },
+};
+async function aiOpen(site) {
+  const text = aiEdited ? $('#aiText').value : buildAIText(), S = AI_SITES[site];
+  const copied = await aiCopyText(text), fits = text.length <= S.max;
+  const link = document.createElement('a'); link.href = S.url(fits ? text : ''); link.target = '_blank'; link.rel = 'noopener'; document.body.appendChild(link); link.click(); link.remove();
+  toast(fits ? `已打开 ${S.n}，信和提示词已经填好${copied ? '（也复制了一份）' : ''}` : `信比较长，已复制到剪贴板。在 ${S.n} 的对话框里按 Ctrl+V（Mac 是 ⌘V）粘贴`, 4200);
+}
+$('#aiClaude').addEventListener('click', () => aiOpen('claude'));
+$('#aiGPT').addEventListener('click', () => aiOpen('gpt'));
+$('#aiCopy').addEventListener('click', async () => { const ok = await aiCopyText(aiEdited ? $('#aiText').value : buildAIText()); toast(ok ? '已复制，可以粘贴到任何 AI 对话里' : '复制失败，请在预览框里手动全选复制'); });
+
 applyNight(); buildScenes(); drawScene(); updateMix();
 
 /* ---------- 启动 ---------- */
