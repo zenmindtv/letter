@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.2';
+const VERSION = 'V5.3';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -2200,6 +2200,7 @@ applyNight(); buildScenes(); drawScene(); updateMix();
 
 /* 界面语言：右上角 EN / 中 切换（切换前先把信存好） */
 $('#btnLang').textContent = LetterI18n.lang === 'zh' ? 'EN' : '中';
+if (LetterI18n.lang === 'en') $('#btnGuide').href = 'guide.en.html';   // 英文界面打开英文版使用说明
 $('#btnLang').addEventListener('click', () => { if (mode === 'write') syncFromEditor(true); saveDocs(); LetterI18n.setLang(LetterI18n.lang === 'zh' ? 'en' : 'zh'); });
 LetterI18n.start();
 

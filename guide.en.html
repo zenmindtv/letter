@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide · Letter</title>
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:"LT WenKai";src:url(fonts/LXGWWenKai.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"LT EBGaramond";src:url(fonts/EBGaramond.woff) format("woff");font-display:swap}
+:root{
+  --paper:#f5f0e6;--card:#fffdf8;--ink:#23283a;--soft:#5b5e6b;--faint:#8b8d96;--line:#e6ddcb;--line2:#d9cdb5;
+  --navy:#2b4c8c;--red:#c0503c;--gold:#c99a3f;--sage:#6f8a74;
+  --hand:"LT EBGaramond",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.85 var(--sans);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(120,90,40,.05) 1px,transparent 1.2px);background-size:5px 5px}
+a{color:var(--navy);text-decoration:none;border-bottom:1px solid rgba(43,76,140,.25)}
+a:hover{border-color:var(--navy)}
+kbd{display:inline-block;min-width:1.6em;padding:0 .45em;margin:0 .1em;font:600 12.5px/1.75 var(--sans);text-align:center;color:var(--ink);
+  background:#fff;border:1px solid var(--line2);border-bottom-width:2.5px;border-radius:6px;vertical-align:1px;white-space:nowrap}
+code{font:13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1eadb;border:1px solid #e7dcc5;border-radius:5px;padding:.15em .4em;color:#7a3b2a}
+
+/* ---------- 版式 ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:200px 1fr;gap:56px}
+nav.toc{position:sticky;top:28px;align-self:start;padding-top:36px;font-size:13.5px}
+nav.toc .tt{font:600 12px/1 var(--sans);letter-spacing:.14em;color:var(--faint);margin-bottom:14px}
+nav.toc a{display:block;border:0;color:var(--soft);padding:5px 0 5px 12px;border-left:2px solid transparent;line-height:1.45}
+nav.toc a:hover{color:var(--ink)}
+nav.toc a.on{color:var(--red);border-left-color:var(--red)}
+nav.toc .back{margin-top:22px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--ink);background:var(--card);font-weight:600}
+main{min-width:0;padding-bottom:90px}
+
+/* ---------- 封面 ---------- */
+.hero{position:relative;margin:36px 0 10px;padding:46px 48px 40px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 1px 0 #fff inset,0 18px 50px -28px rgba(60,40,10,.35)}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 35px,rgba(43,76,140,.09) 35px 36px);mask-image:linear-gradient(90deg,transparent,#000 40%,#000)}
+.hero>*{position:relative}
+.stamp{position:absolute;right:40px;top:34px;width:88px;height:104px;border-radius:6px;background:#fbf3e4;
+  border:2px dashed #d8b78c;transform:rotate(6deg);display:grid;place-items:center;font:500 13px/1.3 var(--hand);color:var(--red);text-align:center}
+.stamp b{display:block;font-size:30px;line-height:1.1;margin-bottom:4px}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.22em;color:var(--red)}
+h1{font:400 46px/1.25 var(--hand);margin:14px 0 12px;letter-spacing:.02em}
+h1 small{display:block;font:500 16px/1.6 var(--sans);color:var(--soft);letter-spacing:0;margin-top:8px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:600 14.5px/1 var(--sans)}
+.btn:hover{background:#000}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{background:#fff}
+.rail{margin:34px -48px -40px;height:86px;position:relative;background:linear-gradient(#f8f2e6,#efe6d4);border-top:1px solid var(--line)}
+.rail svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{font-size:13px;color:var(--faint);margin-top:14px}
+
+/* ---------- 章节 ---------- */
+section{padding-top:58px}
+h2{font:400 30px/1.3 var(--hand);margin:0 0 6px;display:flex;align-items:baseline;gap:14px}
+h2 .no{font:600 13px/1 var(--sans);color:var(--red);letter-spacing:.1em}
+.lead{color:var(--soft);margin:0 0 24px;max-width:46em}
+h3{font:600 17px/1.4 var(--sans);margin:0 0 8px;display:flex;align-items:center;gap:10px}
+h3 .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:#f3ebdb;color:var(--navy)}
+h3 .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+p{margin:0 0 10px}
+.muted{color:var(--soft)}
+
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px 18px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;right:16px;top:10px;font:400 44px/1 var(--hand);color:#eadfca}
+.step b{display:block;font-size:15.5px;margin-bottom:6px}
+.step p{font-size:14px;color:var(--soft);margin:0}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 24px 18px}
+.card.wide{grid-column:1/-1}
+.card p,.card li{font-size:14.5px}
+.card ul{margin:6px 0 10px;padding-left:1.15em}
+.card li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chip{font-size:12.5px;line-height:1;padding:7px 10px;border-radius:999px;background:#f6efe1;border:1px solid #ebdfc6;color:#55493a;white-space:nowrap}
+.chip.light{background:#fff7e6;border-color:#f0d9a6;color:#8a5a12}
+.chip em{font-style:normal;color:var(--faint);margin-left:4px}
+.k{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:14px;margin-top:6px}
+.k span{color:var(--soft)}
+
+.heads{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 22px;margin:6px 0 4px}
+.heads div{display:flex;gap:10px;font-size:13.5px;line-height:1.55;padding:6px 0;border-bottom:1px dashed var(--line)}
+.heads b{flex:none;width:5.2em;color:var(--ink)}
+.heads span{color:var(--soft)}
+.heads .lit b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:2px;box-shadow:0 0 0 3px rgba(201,154,63,.2)}
+
+.callout{display:flex;gap:14px;align-items:flex-start;background:#eef2f8;border:1px solid #d7e0ee;border-radius:14px;padding:16px 18px;font-size:14.5px;margin-top:14px}
+.callout svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--navy);stroke-width:1.6;margin-top:2px}
+.callout.warm{background:#fbf1e6;border-color:#efd9bd}
+.callout.warm svg{stroke:var(--red)}
+
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:600 12px/1 var(--sans);letter-spacing:.12em;color:var(--faint);background:#faf5ea}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap;width:40%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:15px 20px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:1.6px solid var(--faint);border-bottom:1.6px solid var(--faint);transform:rotate(45deg);transition:transform .2s;flex:none;margin-top:-4px}
+details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+details .a{padding:0 20px 16px;color:var(--soft);font-size:14.5px}
+
+.log{position:relative;margin-left:6px;padding-left:22px;border-left:1.5px solid var(--line2)}
+.log div{position:relative;padding:0 0 14px;font-size:14px;color:var(--soft)}
+.log div::before{content:"";position:absolute;left:-28px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--line2)}
+.log div:first-child::before{border-color:var(--red);background:var(--red)}
+.log b{color:var(--ink);margin-right:8px;font-variant-numeric:tabular-nums}
+
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:960px){.wrap{grid-template-columns:1fr;gap:0}nav.toc{display:none}.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.wrap{padding:0 16px}.hero{padding:32px 24px 28px}.rail{margin:28px -24px -28px}.stamp{display:none}h1{font-size:34px}
+  .steps,.grid,.two,.heads{grid-template-columns:1fr}}
+@media print{nav.toc,.cta,.rail{display:none}.wrap{display:block}body{background:#fff}}
+.stamp b{font-size:17px!important;letter-spacing:.02em;display:block}.stamp{font-size:15px}.hero h1{padding-right:120px}@media (max-width:640px){.hero h1{padding-right:0}}
+</style>
+<body>
+<div class="wrap">
+  <nav class="toc" id="toc">
+    <div class="tt">CONTENTS</div>
+    <a href="#start">Start in three minutes</a>
+    <a href="#write">Writing &amp; layout</a>
+    <a href="#paper">Paper &amp; decoration</a>
+    <a href="#ink">Type &amp; ink</a>
+    <a href="#type">Typewriter &amp; sound</a>
+    <a href="#photo">Photos</a>
+    <a href="#save">Saving &amp; exporting</a>
+    <a href="#zen">Zen, prompts, AI &amp; night</a>
+    <a href="#keys">Shortcuts</a>
+    <a href="#faq">FAQ</a>
+    <a href="#log">What's new</a>
+    <a class="back" href="./">← Back to writing</a>
+    <a class="back" href="guide.html" style="margin-top:6px">中文说明</a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="stamp"><div><b>Letter</b>✉</div></div>
+      <div class="eyebrow">LETTER · GUIDE</div>
+      <h1>Write a letter, quietly, in your browser<small>Pick a paper, choose a pen — what you type is exactly what you send. No sign-up, no download: open it and write.</small></h1>
+      <div class="cta">
+        <a class="btn" href="./" style="border:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 16l2.5-.6L15.8 6.1a1.6 1.6 0 0 0-2.3-2.3L4.2 13.1z"/></svg>Start writing</a>
+        <a class="btn ghost" href="#start">Start in three minutes</a>
+      </div>
+      <p class="hint">Best on a computer in Chrome or Edge. Put on headphones — the typing sounds are nicer.</p>
+      <div class="rail" aria-hidden="true">
+        <svg viewBox="0 0 900 86" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a1a"/><stop offset=".35" stop-color="#8a6a45"/><stop offset="1" stop-color="#2e2114"/></linearGradient>
+            <linearGradient id="hg" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#aaa290"/><stop offset=".55" stop-color="#7d7465"/><stop offset="1" stop-color="#4f483d"/></linearGradient>
+          </defs>
+          <text x="88" y="30" font-family="LT EBGaramond,Georgia,serif" font-size="21" font-style="italic" fill="#2b4c8c">Dear friend, I hope this finds you well.</text>
+          <rect x="394" y="12" width="1.6" height="22" fill="#c0503c"><animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/></rect>
+          <rect x="0" y="54" width="900" height="12" rx="6" fill="url(#rg)"/>
+          <g stroke="#c9b48a" stroke-width="1.6"><path d="M120 54v12M124 54v12M560 54v12M564 54v12M800 54v12M804 54v12"/></g>
+          <g transform="translate(90 0)">
+          <rect x="302" y="38" width="5" height="20" rx="1.4" fill="#6f5a3a"/>
+          <path d="M276 61L281 51L292 45L309 43L325 45L339 48L348 56L346 67L336 74L317 76.5L296 75L283 70Z" fill="url(#hg)" stroke="#3e382f" stroke-width="1.4" stroke-linejoin="round"/>
+          <g stroke="#6e4524" stroke-width="3.2" stroke-linecap="round"><path d="M303 44L301 76M320 44L322 76.5"/></g>
+          <g fill="#a8432a" opacity=".85"><circle cx="288" cy="59" r="1.7"/><circle cx="291.5" cy="64.5" r="1.3"/></g>
+          </g>
+        </svg>
+      </div>
+    </header>
+
+    <section id="start">
+      <h2><span class="no">01</span>Start in three minutes</h2>
+      <p class="lead">The first time you open Letter you see a plain white sheet with a faint “Start writing…” in the corner, and a typewriter rail running across beneath it.</p>
+      <div class="steps">
+        <div class="step"><b>Just type</b><p>The line you're on stays in the middle of the screen, the typewriter head follows along, and every key makes a sound.</p></div>
+        <div class="step"><b>Enter for a new line</b><p>Press Enter once for a new line, twice for a new paragraph.</p></div>
+        <div class="step"><b>Change paper and pen</b><p>The right panel has paper, colour, texture and decoration; “Type &amp; ink” on the left has fonts, size and ink.</p></div>
+        <div class="step"><b>A little layout</b><p>Start a line with <code>#</code> for a heading, <code>-</code> for a list, <code>-&gt;</code> to right-align a signature and date.</p></div>
+        <div class="step"><b>Keep it</b><p>Press <kbd class="mod">Ctrl</kbd><kbd>S</kbd> to save as .md; after that it syncs as you write.</p></div>
+        <div class="step"><b>Send it</b><p>“Export” at the top right saves PNG, PDF or Markdown.</p></div>
+      </div>
+    </section>
+
+    <section id="write">
+      <h2><span class="no">02</span>Writing &amp; layout</h2>
+      <p class="lead">There are two modes at the top right. In “Write” what you type looks final — no symbols at all. “Markdown” shows the source, which you can edit directly, with a “Copy all Markdown” button above it.</p>
+      <div class="grid">
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h8M4 15h10"/></svg></span>Toolbar</h3>
+          <p class="muted">The toolbar follows the typewriter rail and sits just below the head, so it never covers what you've written. It fades while you type and comes back when you move the mouse. Buttons are grouped:</p>
+          <ul>
+            <li>Undo / redo; text size A− / A+; H1, H2, H3</li>
+            <li>Bold, italic, underline, strikethrough</li>
+            <li>Highlighter in yellow, green, blue, pink or orange</li>
+            <li>Inline code, link, quote, lists, code block, divider</li>
+            <li>Photo, centre, right-align, today's date, clear formatting</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M4 3v14M8 6h8M8 10h6M8 14h8"/></svg></span>Margin outline &amp; pages</h3>
+          <p>A column of thin lines runs down the left edge of the paper — one per paragraph, longer and heavier for headings, red for the one you're writing. Hover to open it as a text outline; click to jump there.</p>
+          <p class="muted">You write on one long sheet; where the export will break pages, a dashed line marks “Page 2”.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="paper">
+      <h2><span class="no">03</span>Paper &amp; decoration</h2>
+      <p class="lead">Paper colour and size sit at the top of the right panel. A paper is “colour × texture × ruling”, and you can mix them freely. Textures are drawn live and go with the export; on dark paper the ink lightens automatically.</p>
+      <div class="grid">
+        <div class="card wide">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M2.5 15l5-6 3.5 4 2.5-3 4 5z"/><circle cx="14" cy="5.5" r="1.5"/></svg></span>Desk background (top of the right panel)</h3>
+          <p>Put a landscape behind the paper; the paper moves down a little so the scene shows above it. Everything is drawn in code, works offline, and is only for atmosphere while you write — it isn't exported.</p>
+          <div class="k"><b>Dark</b><span>Starry peaks, Dusk river, Aurora, Flow lines, Moonlit sea, Firefly forest</span><b>Light</b><span>Misty pines, Golden hills, Dunes, Sea of clouds, Cherry blossom, Mountain lake</span></div>
+          <p class="muted">Film grain can be switched on or off; “None” brings back the plain desk. With “Switch to a dark scene at night” ticked, light scenes swap to a paired dark one at night (Mountain lake → Moonlit sea, Cherry blossom → Dusk river, Misty pines → Firefly forest, Sea of clouds → Aurora, Golden hills and Dunes → Starry peaks) and swap back in the day.</p>
+          <p><b>Ambience</b>: each scene has its own sounds — lake water and birds, crickets and a stream, waves, wind. You can add rain, fire, brown noise or waves on top, with a volume of its own, separate from the typing sound. All sounds are synthesised live; they pause in Zen mode, which has its own ambience.</p>
+        </div>
+        <div class="card wide">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>28 papers in three groups</h3>
+          <div class="k" style="margin-bottom:8px">
+            <b>Plain</b><span>Celadon, White (default), Pale blue, Warm grey, Kraft, Cream, Christmas green, Gold-fleck red</span>
+            <b>Textured</b><span>Airmail (a little plane in the corner), Night, Linen, Laid paper, Notebook, Red-ruled, Deckle-edge, Parchment, Sticky note (a yellow note with a strip of tape), Stone stele (limestone like an Egyptian temple wall, with a carved border and rows of carved glyphs), Folded poster (creased both ways), Pocket book (a spine shadow on the left, like an open little book)</span>
+            <b>Festive</b><span>Gold-fleck, Lunar New Year, Christmas Eve, Mid-Autumn moon, Birthday party, Valentine's, New Year fireworks, Blue starry sky</span>
+          </div>
+          <div class="k">
+            <b>Colour</b><span>18 swatches (including muted Morandi tones), or “Custom” for any colour</span>
+            <b>Texture</b><span>12: Smooth, Cotton, Xuan paper, Unryu (long translucent fibres), Flower petal (pressed petals and leaves), Watercolour (cold-press grain), Parchment (irregular torn edges, deep and shallow, dense and sparse), Linen weave, Laid, Deckle-edge, Gold fleck, Confetti</span>
+            <b>Ruling</b><span>None, Lines, Red lines, Grid, Dots, Manuscript (one character per square)</span>
+            <b>Size</b><span>Three groups. Letter paper: A5, A4, Letter, A4 landscape, A5 landscape. Cards &amp; notes (for a few quick thoughts): Postcard (wide / tall, 148×100 mm), A6 card, Index card 3×5, Sticky square, Note 4×6, Bookmark. Social: Square 1:1, Portrait 3:4, Story 9:16, Wide 16:9. Small sizes are scaled up on export so images stay sharp.</span>
+          </div>
+        </div>
+        <div class="card wide">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M10 17c0-5 2-8 6-10-4 0-6 2-6 2s-1-4-6-5c3 3 5 7 6 13z"/></svg></span>20 decorations</h3>
+          <p class="muted">All light line drawings that keep to the corners and margins.</p>
+          <div class="k">
+            <b>Nature</b><span>Leaves, Lily, Plum blossom, Bamboo, Ginkgo, Sea, Mountains, Mucha</span>
+            <b>Animals</b><span>Puppy, Kitten, Elephant, Dragonfly, Butterfly</span>
+            <b>Cars</b><span>AE86 with a bend sign, S2000 with a chequered flag, side views parked bottom right</span>
+            <b>Landmarks</b><span>Tower Bridge with a sunrise, Statue of Liberty with a plane, Oriental Pearl with neon, Tokyo Tower with Mt Fuji</span>
+          </div>
+          <p class="muted" style="margin-top:10px">Sea, mountains and landmarks sit at the bottom of the page and push the text up to make room.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ink">
+      <h2><span class="no">04</span>Type &amp; ink</h2>
+      <p class="lead">“Type &amp; ink” in the left panel covers font, size, line height, margins, alignment, paragraphs, ink and page numbers. A new letter keeps the paper and font of your last one.</p>
+      <div class="grid">
+        <div class="card wide">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M5 16L10 4l5 12M7 12h6"/></svg></span>30 fonts, 10 in each group</h3>
+          <div class="k">
+            <b>Chinese</b><span>Noto Serif SC, Noto Sans SC, LXGW WenKai, Chiron GoRound, ZCOOL KuaiLe, LXGW Marker, Smiley Sans, Chill Round, MaoKen Round, YouShe Title</span>
+            <b>Handwriting</b><span>Yozai pen, Xiaolai (default), Long Cang, Ma Shan Zheng, Zhi Mang Xing, QianTu brush, XiHuan pen, YouRan Kai, Xuandong Kai, Caveat</span>
+            <b>English</b><span>Lora, Crimson, Anonymous mono, EB Garamond, Playfair, Courier Prime typewriter, Cormorant, Baskerville, Dancing Script, Special Elite typewriter</span>
+          </div>
+          <p class="muted" style="margin-top:10px">With an English font, any Chinese in the letter falls back to Noto Serif SC. All font files are hosted on the site itself.</p>
+        </div>
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M10 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/></svg></span>Ink (top of the left panel)</h3>
+          <p class="muted" style="margin-bottom:4px">Seven dark inks for light paper:</p>
+          <div class="chips"><span class="chip" style="color:#2b4c8c">● Navy (default)</span><span class="chip" style="color:#1d1b18">● Ink black</span><span class="chip" style="color:#4b3324">● Sepia</span><span class="chip" style="color:#7b2430">● Crimson</span><span class="chip" style="color:#23453a">● Pine green</span><span class="chip" style="color:#3d2f55">● Deep violet</span><span class="chip" style="color:#3c4654">● Slate</span></div>
+          <p class="muted" style="margin-bottom:4px">Seven light inks for dark paper:</p>
+          <div class="chips"><span class="chip" style="background:#2a2d36;color:#f1ece0">● Moon white</span><span class="chip" style="background:#2a2d36;color:#f3e4c4">● Ivory</span><span class="chip" style="background:#2a2d36;color:#e6cb84">● Pale gold</span><span class="chip" style="background:#2a2d36;color:#f2c3cc">● Sakura pink</span><span class="chip" style="background:#2a2d36;color:#bcdbe6">● Sky blue</span><span class="chip" style="background:#2a2d36;color:#c6e3cc">● Mint</span><span class="chip" style="background:#2a2d36;color:#d8cdef">● Lavender</span></div>
+          <p class="muted">Or pick a custom ink. Dark inks lighten automatically on dark paper, and darken again on light paper.</p>
+        </div>
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h12M4 15h7"/></svg></span>Layout</h3>
+          <ul>
+            <li>Text size 10–32 px, line height 1.4–2.6</li>
+            <li>Margins: narrow, medium, wide; left-aligned or justified</li>
+            <li>Paragraphs: a blank line between them by default, or a two-character indent in Chinese letter style</li>
+            <li>Page numbers in the footer, on or off</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="type">
+      <h2><span class="no">05</span>Typewriter &amp; sound</h2>
+      <p class="lead">A rail runs under the current line and the head moves left and right with the cursor, about 20 px below the text so it never covers it. A typebar on the head strikes up with every character and snaps straight back.</p>
+      <div class="card">
+        <h3><span class="ic"><svg viewBox="0 0 20 20"><rect x="3" y="11" width="14" height="3" rx="1.5"/><path d="M8 11l1-5h2l1 5M10 6V3"/></svg></span>26 heads in two columns <span class="muted" style="font-weight:400;font-size:13px">(plus “Hidden” at the end)</span></h3>
+        <div class="heads" style="margin-top:2px"><div style="border:0;font-size:12px;color:var(--faint)"><b style="color:var(--gold)">With light (left)</b></div><div style="border:0;font-size:12px;color:var(--faint)"><b style="color:var(--faint)">No light (right)</b></div><div class="lit"><b>Caravaggio</b><span>Dark red velvet and gold, a hard white beam</span></div><div><b>Stone Age</b><span>A branch for a rail, a knapped stone tied on (default)</span></div><div class="lit"><b>Rembrandt</b><span>A little portrait in a beret, amber light</span></div><div><b>Monet</b><span>A lily pad holding a water lily</span></div><div class="lit"><b>Da Vinci</b><span>The Mona Lisa in a gold frame, soft grey-green light</span></div><div><b>Duchamp</b><span>A bicycle wheel on a stool — it spins</span></div><div class="lit"><b>Vermeer</b><span>Ultramarine turban and pearl, cool daylight</span></div><div><b>Emperor Huizong</b><span>Slender-gold brushwork, Ru-ware celadon and a red seal</span></div><div class="lit"><b>La Tour</b><span>One candle, its orange flame flickers</span></div><div><b>Picasso</b><span>A face from two viewpoints at once</span></div><div class="lit"><b>Van Gogh</b><span>Starry swirls and café-terrace yellow</span></div><div><b>Mondrian</b><span>Red, yellow and blue blocks on a black grid</span></div><div class="lit"><b>Middle East · crescent</b><span>White dome, silver moonlight</span></div><div><b>Ukiyo-e wave</b><span>A Prussian-blue great wave and foam</span></div><div class="lit"><b>USA · Starship</b><span>Stainless Starship, cool white searchlight</span></div><div><b>Vietnam · conical hat</b><span>Conical hat and straw cape, a bamboo rail</span></div><div class="lit"><b>AE86</b><span>Panda black-and-white, a mountain-road rail</span></div><div><b>Australia · kangaroo</b><span>Green and gold, dot painting</span></div><div class="lit"><b>Classic 911</b><span>Silver body, round frog-eye headlights</span></div><div><b>Blue &amp; white porcelain</b><span>Cobalt lotus scrolls on white glaze</span></div><div class="lit"><b>S2000</b><span>Red roadster, a carbon-fibre rail</span></div><div><b>Nordic · Viking</b><span>Red-and-white round shield and axe</span></div><div class="lit"><b>Lighthouse</b><span>Red and white stripes, a white beam over the night sea</span></div><div><b>South America · carnival</b><span>Carnival bunting and bold colour</span></div><div class="lit"><b>Egypt · Pharaoh</b><span>Gold mask, lapis-striped headdress, warm golden light</span></div><div><b>Sanxingdui bronze</b><span>Bronze mask with protruding eyes and big ears, verdigris and thunder scrolls</span></div>
+        </div>
+        <div class="callout warm"><svg viewBox="0 0 24 24"><path d="M12 3v3M5.6 5.6l2 2M3 12h3M18.4 5.6l-2 2M21 12h-3M8 16a4 4 0 1 1 8 0v2H8z"/></svg><div><b>The thirteen lit heads</b> (left column, marked <span style="color:var(--gold)">●</span>) carry a lamp. The three cars point their noses at the cursor and their headlights throw a hard yellow beam about 120° up over the lines you're writing, with a slightly darker ring outside it. Each head's light differs in warmth and softness. Lights only appear while you write; they aren't exported.</div></div>
+        <h3 style="margin-top:22px"><span class="ic"><svg viewBox="0 0 20 20"><path d="M4 8v4h3l4 3V5L7 8zM14 7.5a3.5 3.5 0 0 1 0 5"/></svg></span>Typing sounds</h3>
+        <p>Seven sounds: Typewriter, Vintage typewriter (default), Mechanical keyboard, Electric typewriter, Marimba, Piano and Guitar. The last three play chords: <b>Marimba</b> is cheerful with major chords; <b>Guitar</b> is wistful with minor chords and strums the whole chord on Enter; <b>Piano</b> changes mood — major, minor and jazz chords — and modulates on its own after a while. Adjust the volume or mute. Enter gives a “ding” plus the carriage-return clack, and a “ding” also warns you near the end of a line.</p>
+        <p class="muted">The scrollbar on the right of the desk is a typewriter platen: a knurled rod with a gear that turns as you scroll. Drag the gear or click the rod to jump; scrolling makes a ratchet click (silent when typing sounds are off).</p>
+      </div>
+    </section>
+
+    <section id="photo">
+      <h2><span class="no">06</span>Photos</h2>
+      <p class="lead">Click the photo button on the toolbar, or drag or paste photos onto the paper — several at once is fine. Photos go after the paragraph with the cursor.</p>
+      <div class="grid">
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="M3.5 14l4.5-4 3.5 3 2.5-2 3 3"/></svg></span>8 frames</h3>
+          <div class="chips"><span class="chip">None</span><span class="chip">White border</span><span class="chip">Polaroid</span><span class="chip">Shadow only</span><span class="chip">Rounded</span><span class="chip">Curl + tape</span><span class="chip">Torn print</span><span class="chip">Film perforation</span></div>
+          <p class="muted">Add a caption: on a Polaroid it goes in the white border, otherwise below the photo.</p>
+        </div>
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M15 6a6 6 0 1 0 1.5 5M15 2v4h-4"/></svg></span>Rotate &amp; resize</h3>
+          <ul>
+            <li>Click a photo to select it</li>
+            <li>Drag the dot above it to rotate; it snaps near 0° and 90°</li>
+            <li>Drag the bottom-right dot to resize</li>
+            <li>The side panel also sets size, angle and position, or “Replace”</li>
+            <li>Press <kbd>Delete</kbd> to remove it</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="save">
+      <h2><span class="no">07</span>Saving &amp; exporting</h2>
+      <p class="lead">Every few keystrokes your letter is saved in this computer's browser, so it's still there after you close and reopen it. For extra safety, set a “save folder”. When exporting you're asked which folder and file name to use (Chrome, Edge and the Windows app). If you close the page with changes not yet saved to a file, the browser warns you.</p>
+      <div class="grid">
+        <div class="card wide">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.8 2H16a1.5 1.5 0 0 1 1.5 1.5V15A1.5 1.5 0 0 1 16 16.5H4A1.5 1.5 0 0 1 2.5 15z"/></svg></span>Save folder</h3>
+          <p>Under “Letters” in the left panel, click “Choose” and pick a local folder, such as Documents / Letters.</p>
+          <div class="k">
+            <span><kbd class="mod">Ctrl</kbd><kbd>S</kbd></span><span>Saves the letter as “Title date.md”, with photos in an images folder beside it. Later edits sync to that file automatically.</span>
+            <span><kbd class="mod">Ctrl</kbd><kbd>D</kbd></span><span>Imports an .md from the folder. If it's a letter you saved before, that letter is updated rather than duplicated.</span>
+            <span><kbd class="mod">Ctrl</kbd><kbd>N</kbd></span><span>A new letter, saved to the folder once you start writing. In the browser use <kbd>Alt</kbd><kbd>N</kbd>.</span>
+          </div>
+          <div class="callout"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><div>Each time the browser is reopened, press <kbd class="mod">Ctrl</kbd><kbd>S</kbd> once to allow writing again; then syncing carries on. Writing straight to a folder only works in Chrome and Edge. In Safari, Firefox and the Mac app, <kbd class="mod">Ctrl</kbd><kbd>S</kbd> downloads an .md file instead.</div></div>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <table>
+          <tr><th>Format</th><th>What you get</th></tr>
+          <tr><td>Copy (left of Export)</td><td>The whole letter as one image on the clipboard, ready to paste into chats, email or documents. Choose Small (~1000 px wide, under 1 MB), Medium (~1600 px) or Large (~2400 px, for printing); your choice is remembered. Multiple pages are stacked into one image.</td></tr>
+          <tr><td>PNG image</td><td>One image per page, or all pages in one long image; high resolution, about 1588 px wide for A4</td></tr>
+          <tr><td>Small PNG / Small WebP</td><td>About 1000 px wide per page, for the web. WebP is the lightest (usually tens to a couple of hundred KB a page); small PNGs stay under 1 MB. Browsers that can't save WebP (such as older Safari) get a JPG instead</td></tr>
+          <tr><td>PDF</td><td>Exactly as shown, one sharp image per page</td></tr>
+          <tr><td>Print / text PDF</td><td>The browser's Print → Save as PDF; the text can be selected and copied</td></tr>
+          <tr><td>Markdown</td><td>The .md source, with photos embedded in the file</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="zen">
+      <h2><span class="no">08</span>Zen, prompts, AI &amp; night</h2>
+      <div class="grid" style="margin-top:18px">
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M15 12.5A6 6 0 0 1 7.5 5a6 6 0 1 0 7.5 7.5z"/></svg></span>Zen <kbd class="mod">Ctrl</kbd><kbd>.</kbd></h3>
+          <p>The page fills the screen, the surroundings become a dark study, and a warm glow slowly “breathes” in the middle. Only the paragraph you're writing stays lit; the rest fades.</p>
+          <p class="muted">Ambience: rain (default), waves, fire or silence. Move the mouse to see the word count and the “Leave” button.</p>
+        </div>
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><path d="M10 8v3l2 1.5M8 3h4"/></svg></span>Focus &amp; timer</h3>
+          <p><b>Focus</b>: folds away both side panels — no full screen, no dimming.</p>
+          <p><b>Timer</b>: click to cycle through 10 / 15 / 25-minute countdowns; you'll be told when time's up.</p>
+        </div>
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2"/></svg></span>Day / Night</h3>
+          <p>At the right of the bottom bar. <b>Night</b> turns the whole interface dark and dims the desk background a little, easy on the eyes late at night. The paper itself doesn't change.</p>
+        </div>
+        <div class="card">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M10 3a5 5 0 0 1 3 9v2H7v-2a5 5 0 0 1 3-9zM8 17h4"/></svg></span>Inspire</h3>
+          <p>Not sure what to write? Click <b>Inspire</b> in the bottom bar for a random prompt (to someone, memory, right now, gratitude, reflection, imagination, occasions, writing practice — over a hundred, with no repeats until you've seen them all). Choose <b>中文 / English / Mixed</b> at the top right of the card; the English set has about a hundred prompts for practising your writing.</p>
+          <p class="muted">“Another” draws again. “Use it”: on a blank letter it becomes the title, otherwise it's inserted at the cursor.</p>
+        </div>
+        <div class="card wide">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M10 2.5l1.8 4.2 4.2 1.8-4.2 1.8L10 14.5l-1.8-4.2L4 8.5l4.2-1.8z"/><path d="M15.5 13l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg></span>Ask AI</h3>
+          <p><b>Ask AI</b> in the bottom bar hands your letter, with a prompt, to Claude, ChatGPT or Gemini. Seven things to choose from:</p>
+          <div class="k"><b>Polish</b><span>Keeps your voice and makes it flow better</span><b>Proofread</b><span>Typos, grammar and punctuation, listed as “original → fix → reason”</span><b>English writing coach</b><span>Fixes grammar and explains why; a Chinese letter is first turned into natural English, for practice</span><b>Reflect with me</b><span>Like an old friend, it tells you what it noticed</span><b>Challenge an idea</b><span>Tests an assumption in the letter</span><b>How will the reader feel</b><span>Reads it from the recipient's side: what moves them, what might be misread</span><b>Find a next step</b><span>One small action you can take today</span></div>
+          <p class="muted">Reply language: same as the letter, Chinese or English. “Review the message” lets you edit the prompt. Claude and ChatGPT open in a new window with everything filled in, and a copy goes to the clipboard; very long letters don't fit in the link, so paste with Ctrl+V (⌘V on Mac). Gemini can't be pre-filled by link, so Letter copies the text and opens Gemini for you to paste. “Just copy” lets you use any other AI. Note: ChatGPT may send the message as soon as it opens. Your letter only goes to the service you click.</p>
+        </div>
+        <div class="card wide">
+          <h3><span class="ic"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2 3 4.5 3 7s-1 5-3 7c-2-2-3-4.5-3-7s1-5 3-7z"/></svg></span>English / 中文</h3>
+          <p>Letter picks the interface language from your browser the first time. Switch any time with the <b>EN / 中</b> button at the top right — the page reloads, and your letter is saved first. Your own writing is never translated.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="keys">
+      <h2><span class="no">09</span>Shortcuts</h2>
+      <p class="lead">In “Write” mode, type these and they transform as soon as you finish.</p>
+      <div class="two">
+        <table>
+          <tr><th>Type</th><th>Becomes</th></tr>
+          <tr><td><code>#</code> / <code>##</code> / <code>###</code> (start of line)</td><td>Headings, large to small</td></tr>
+          <tr><td><code>**text**</code></td><td>Bold</td></tr>
+          <tr><td><code>*text*</code></td><td>Italic</td></tr>
+          <tr><td><code>~~text~~</code></td><td>Strikethrough</td></tr>
+          <tr><td><code>==text==</code></td><td>Highlighter</td></tr>
+          <tr><td><code>`code`</code></td><td>Inline code</td></tr>
+          <tr><td><code>&gt;</code> (start of line)</td><td>Quote</td></tr>
+          <tr><td><code>-</code> or <code>1.</code> (start of line)</td><td>Bullet / numbered list</td></tr>
+          <tr><td><code>---</code> then Enter</td><td>Divider</td></tr>
+          <tr><td><code>-&gt; text</code></td><td>Right-aligned (signature, date)</td></tr>
+          <tr><td><code>-&gt; text &lt;-</code></td><td>Centred</td></tr>
+        </table>
+        <table>
+          <tr><th>Keys</th><th>Action</th></tr>
+          <tr><td><kbd>Enter</kbd></td><td>New line; twice for a new paragraph</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>S</kbd></td><td>Save to the save folder</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>D</kbd></td><td>Import .md</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>N</kbd> · <kbd>Alt</kbd><kbd>N</kbd></td><td>New letter</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>B</kbd> <kbd>I</kbd> <kbd>U</kbd></td><td>Bold / italic / underline</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>Z</kbd></td><td>Undo (add <kbd>Shift</kbd> to redo)</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>Shift</kbd><kbd>,</kbd> / <kbd>.</kbd></td><td>Smaller / larger text</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>E</kbd></td><td>Write ⇄ Markdown</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>.</kbd></td><td>Enter / leave Zen</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>P</kbd></td><td>Print / text PDF</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Leave Focus / Zen</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2><span class="no">10</span>FAQ</h2>
+      <div style="margin-top:18px">
+        <details open><summary>Where are my letters kept? Will they be there next time?</summary><div class="a">Every few keystrokes your letter is saved in this computer's browser; nothing is uploaded to any server. Reopen it on the same computer and browser and it's all there. On another computer or browser, or after clearing site data, you won't see it — so set a “save folder” and press <kbd class="mod">Ctrl</kbd><kbd>S</kbd> to keep each letter as an .md file.</div></details>
+        <details><summary>Why does it always open the letter I was writing last?</summary><div class="a">On purpose — closing the page halfway through never loses anything. For a fresh one, click “+ New letter” in Letters, or press <kbd>Alt</kbd><kbd>N</kbd>.</div></details>
+        <details><summary>The interface looks old or broken?</summary><div class="a">Force a refresh with <kbd>Ctrl</kbd><kbd>F5</kbd> (<kbd>⌘</kbd><kbd>Shift</kbd><kbd>R</kbd> on Mac).</div></details>
+        <details><summary>No sound?</summary><div class="a">Browsers only allow sound after your first key press. If it's still silent, check whether the bottom bar says “Muted”, or whether the volume in the right panel is too low.</div></details>
+        <details><summary>The Chinese input box covers the typewriter head?</summary><div class="a">The input method decides where its candidate box goes; a web page can't move it. It disappears once you pick a character.</div></details>
+        <details><summary>A bit slow the first time?</summary><div class="a">Chinese fonts are 1–5 MB each and download the first time you use them; after that the browser caches them.</div></details>
+        <details><summary>Does it work on a phone?</summary><div class="a">You can open it and write, but it's designed for a computer; the typewriter head and Zen mode are best there. For image export, Chrome or Edge is recommended.</div></details>
+        <details><summary>How do I see what a new user sees?</summary><div class="a">Open a private window: in Chrome press <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>N</kbd> (<kbd>⌘</kbd><kbd>Shift</kbd><kbd>N</kbd> on Mac). Closing it clears everything without touching your saved letters.</div></details>
+      </div>
+    </section>
+
+    <section id="log">
+      <h2><span class="no">11</span>What's new</h2>
+      <p class="lead">Started on 14 December 2026, inspired by <a href="https://letterfield.site/" target="_blank" rel="noopener">Letterfield</a> and Platen — Paper &amp; Ink. Highlights below; the <a href="guide.html#log">Chinese guide</a> has the full list.</p>
+      <div class="log">
+        <div><b>V5.2</b>English interface, chosen from your browser language; switch with “EN / 中” at the top right. This English guide.</div>
+        <div><b>V5.1</b>Copy in Small / Medium / Large (Small under 1 MB); Small PNG and Small WebP exports</div>
+        <div><b>V5.0</b>Egypt · Pharaoh (lit) and Sanxingdui bronze heads; the marble paper became a carved Stone stele</div>
+        <div><b>V4.9</b>Watercolour texture; parchment edges torn more irregularly</div>
+        <div><b>V4.8</b>30 fonts, 10 per group; a clear Title box that follows your font</div>
+        <div><b>V4.7</b>Sticky note, Folded poster and Pocket book papers</div>
+        <div><b>V4.6</b>Cards &amp; notes sizes: postcards, A6, index card, sticky notes, bookmark</div>
+        <div><b>V4.5</b>Platen scrollbar with a turning gear and ratchet clicks</div>
+        <div><b>V4.4</b>Ask AI: send your letter to Claude, ChatGPT or Gemini with a ready-made prompt</div>
+        <div><b>V4.1–4.3</b>Day / Night, desk landscapes with ambience, random writing prompts in Chinese and English</div>
+        <div><b>V3.x</b>Copy as image, save folder, lit heads and cars, piano / guitar / marimba typing sounds, festive papers</div>
+        <div><b>V2.x</b>Photos with frames, the Stone Age head, master-painter heads with light, decorations, margin outline</div>
+        <div><b>V1.x</b>What-you-see writing, Markdown mode, Zen mode, artist heads, typing sounds, papers and decorations</div>
+      </div>
+    </section>
+
+    <footer><span>Letter · <a href="https://letter.zenmind.club">letter.zenmind.club</a></span><span>A static web page — your letters stay on your own device</span></footer>
+  </main>
+</div>
+<script>
+// Show ⌘ instead of Ctrl on Mac
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+  document.querySelectorAll('kbd.mod').forEach(k => k.textContent = '⌘');
+  document.querySelectorAll('.modtx').forEach(k => k.textContent = '⌘');
+  document.querySelectorAll('kbd').forEach(k => { if (k.textContent === 'Alt') k.textContent = '⌥'; });
+}
+const links = [...document.querySelectorAll('#toc a[href^="#"]')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach((a, i) => a.classList.toggle('on', secs[i] === e.target)); }), { rootMargin: '-30% 0px -60% 0px' });
+secs.forEach(s => s && io.observe(s));
+</script>
+</body>
+</html>
