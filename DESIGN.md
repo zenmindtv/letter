@@ -163,3 +163,4 @@
   - 浅色风景有 night 字段指向配对的深色风景。ui.sceneAuto（默认开）：切夜晚时记下 ui.dayScene 再换过去；回白天时，如果用户没手动换过，就换回来。手动选风景会清掉 dayScene。夜晚只把浅色风景压到 brightness .62，深色风景 .9。
   - 环境声：sound.js 新增 wind / breeze / crickets / birds / stream / lapping / pad / brown，全部合成；sceneMix(list) 是独立于禅定 ambient 的混音台（同一组合不会重启），sceneVolume / scenePause。每幅风景 snd 字段列出层和比例。ui.ambOn、ui.ambVol、ui.ambAdd（叠加雨声 / 篝火 / 褐噪音 / 海浪）。浏览器要求先有点击或按键，所以第一次 pointerdown/keydown 后才开始出声。进禅定时 scenePause(true)。
   - 灵感：prompts.js 加 LETTER_PROMPTS_EN（约 100 个英文题目），卡片右上角 中文 / English / 混合（ui.promptLang），英文题目用 EB Garamond 显示。
+- V4.3：流光改素：深灰蓝底 + 沿流场的细暖灰线（约 W·H/3000 条、透明度 .08–.28）+ 逐像素颗粒，不再用彩色大理石纹，免得抢打字机的细节。暗夜花影（lilies）换成暮色山河（river）：天际线提到 36%，三层远山，河道中心线左右摆、越近越宽，两侧只在边上画近岸；旧设置里的 lilies 自动换成 river，樱花的夜晚配对也改成 river。灵感卡片语言按钮被 .pc-h button 的 26px 宽度覆盖，提高选择器优先级修复。

@@ -80,34 +80,30 @@
       L.forEach(([c, b, a], i) => { range(ctx, W, H, ridge(R, [[3 + i, .6], [9 + i * 3, .3], [26, .1]]), b, a, c); if (i < 3) mist(ctx, W, H, b - .02, .05, '150,140,200', .12); });
     } },
 
-    lilies: { snd: [['crickets',.6],['pad',.8]], sn: '虫鸣 · 低吟', n: '暗夜花影', dark: true, draw(ctx, W, H, R) {
-      ctx.fillStyle = '#100c16'; ctx.fillRect(0, 0, W, H);
-      glow(ctx, W * .3, H * .35, W * .5, '70,30,70', .5); glow(ctx, W * .8, H * .7, W * .45, '30,40,70', .5);
-      const S = Math.min(W, H);
-      // 叶子
-      for (let i = 0; i < 9; i++) {
-        const x = R() * W, y = H * (.45 + R() * .6), L = S * (.35 + R() * .35), a = -Math.PI / 2 + (R() - .5) * 1.6;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-        const g = ctx.createLinearGradient(0, 0, L, 0); g.addColorStop(0, 'rgba(24,40,34,.9)'); g.addColorStop(1, 'rgba(30,52,44,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(L * .5, -L * .12, L, 0); ctx.quadraticCurveTo(L * .5, L * .12, 0, 0); ctx.fill(); ctx.restore();
-      }
-      // 百合：六片长花瓣，花心亮、花瓣边缘隐进黑里
-      const lily = (x, y, r, rot, hue) => {
-        for (let k = 0; k < 6; k++) {
-          ctx.save(); ctx.translate(x, y); ctx.rotate(rot + k * Math.PI / 3 + (R() - .5) * .25);
-          const g = ctx.createLinearGradient(0, 0, r, 0);
-          g.addColorStop(0, `hsla(${hue},45%,62%,.85)`); g.addColorStop(.55, `hsla(${hue},40%,38%,.55)`); g.addColorStop(1, `hsla(${hue},40%,20%,0)`);
-          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0);
-          ctx.bezierCurveTo(r * .3, -r * .28, r * .75, -r * .2, r, r * .06); ctx.bezierCurveTo(r * .7, r * .2, r * .3, r * .22, 0, 0); ctx.fill();
-          ctx.strokeStyle = `hsla(${hue},40%,75%,.18)`; ctx.lineWidth = Math.max(1, r / 160); ctx.beginPath(); ctx.moveTo(r * .08, 0); ctx.quadraticCurveTo(r * .5, -r * .04, r * .9, r * .05); ctx.stroke();
-          ctx.restore();
-        }
-        glow(ctx, x, y, r * .35, '255,214,170', .35);
-        ctx.strokeStyle = 'rgba(240,200,140,.45)'; ctx.lineWidth = Math.max(1, r / 120);
-        for (let k = 0; k < 6; k++) { const a = rot + k * 1.05 + .3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r * .4, y + Math.sin(a) * r * .4); ctx.stroke(); }
-      };
-      lily(W * .2, H * .32, S * .42, .4, 325); lily(W * .78, H * .26, S * .34, 1.2, 290); lily(W * .58, H * .9, S * .4, 2.1, 335); lily(W * .02, H * .95, S * .3, .8, 300); lily(W * 1.0, H * .75, S * .3, 2.6, 320);
-      const v = ctx.createRadialGradient(W / 2, H / 2, S * .2, W / 2, H / 2, Math.max(W, H) * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+    river: { snd: [['stream',.9],['breeze',.6]], sn: '溪流 · 微风', lift: .05, n: '暮色山河', dark: true, draw(ctx, W, H, R) {
+      // 暮色里的群山，一条河从远处的山口蜿蜒流到眼前
+      sky(ctx, W, H, [[0, '#0b1220'], [.2, '#1c2638'], [.32, '#3b3f52'], [.36, '#4f4a55']]);
+      glow(ctx, W * .5, H * .34, W * .45, '210,170,140', .18);
+      stars(ctx, W, H * .3, R, (W * H) / 9000, .8);
+      const hz = .36;
+      const L = [['#2d3446', .26, .13], ['#232a3a', .31, .15], ['#1a2030', .36, .13]];
+      L.forEach(([c, b, a], i) => { range(ctx, W, H, ridge(R, [[3 + i, .6], [9 + i * 2, .3], [24, .1]]), b + .04, a, c); mist(ctx, W, H, b + .03, .03, '120,115,135', .16); });
+      ctx.fillStyle = lin(ctx, H * hz, H, [[0, '#151a26'], [1, '#080b12']]); ctx.fillRect(0, H * hz, W, H * (1 - hz));
+      // 河道：中心线左右摆动，越近越宽
+      const cx = y => { const k = (y - H * hz) / (H * (1 - hz)); return W * (.5 + .3 * Math.sin(k * 4.6 + .6) * Math.min(1, k * 1.6) + .04 * Math.sin(k * 13) * k); };
+      const hw = y => { const k = (y - H * hz) / (H * (1 - hz)); return W * (.004 + .07 * k + .06 * k * k); };
+      const step = Math.max(2, H / 300);
+      ctx.beginPath(); for (let y = H * hz; y <= H + step; y += step) ctx.lineTo(cx(y) - hw(y), y);
+      for (let y = H + step; y >= H * hz; y -= step) ctx.lineTo(cx(y) + hw(y), y); ctx.closePath();
+      ctx.fillStyle = lin(ctx, H * hz, H, [[0, '#8a8091'], [.3, '#4f566c'], [1, '#2a3346']]); ctx.fill();
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle = 'rgba(235,215,195,.16)'; ctx.lineWidth = Math.max(1, H / 900);
+      for (let i = 0; i < 140; i++) { const y = H * (hz + Math.pow(R(), .8) * (1 - hz)), x = cx(y) + (R() - .5) * hw(y) * 1.6, w = hw(y) * (.1 + R() * .4); ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x + w, y); ctx.stroke(); }
+      ctx.restore();
+      // 两岸的近山把画面框住
+      ctx.fillStyle = 'rgba(10,14,22,.94)'; ctx.beginPath(); ctx.moveTo(0, H * .3); ctx.bezierCurveTo(W * .08, H * .33, W * .1, H * .5, W * .16, H * .62); ctx.quadraticCurveTo(W * .2, H * .8, W * .12, H); ctx.lineTo(0, H); ctx.fill();
+      ctx.fillStyle = 'rgba(12,16,25,.94)'; ctx.beginPath(); ctx.moveTo(W, H * .27); ctx.bezierCurveTo(W * .9, H * .3, W * .88, H * .46, W * .83, H * .58); ctx.quadraticCurveTo(W * .78, H * .78, W * .86, H); ctx.lineTo(W, H); ctx.fill();
+      mist(ctx, W, H, hz + .01, .025, '170,160,175', .22);
     } },
 
     aurora: { snd: [['wind',1]], sn: '风', lift: 0.12, n: '极光雪原', dark: true, draw(ctx, W, H, R) {
@@ -132,25 +128,25 @@
     } },
 
     marble: { snd: [['pad',1]], sn: '低吟', n: '流光', dark: true, draw(ctx, W, H, R) {
-      // 低分辨率逐像素算「域扭曲」噪声，再放大，像墨在水上流动
-      const w = 360, h = Math.round(360 * H / W), c = document.createElement('canvas'); c.width = w; c.height = h;
-      const cx = c.getContext('2d'), im = cx.createImageData(w, h), d = im.data;
-      const n = noise2(R, 16), fbm = (x, y) => n(x, y) * .55 + n(x * 2.1, y * 2.1) * .28 + n(x * 4.3, y * 4.3) * .17;
-      const P = [[18, 30, 70], [20, 95, 120], [210, 70, 120], [235, 180, 70], [60, 40, 120], [25, 120, 90]];
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const u = x / w * 3, v = y / h * 3 * h / w;
-        const qx = fbm(u, v), qy = fbm(u + 5.2, v + 1.3);
-        const r = fbm(u + 4 * qx + 1.7, v + 4 * qy + 9.2), s = fbm(u + 3 * r, v + 3 * qx);
-        let t = (r * 2.2 + s) % 1 * P.length; const i = Math.floor(t), k = t - i, a = P[i % P.length], b = P[(i + 1) % P.length];
-        const sm = k * k * (3 - 2 * k), dk = .55 + .45 * s, o = (y * w + x) * 4;
-        d[o] = (a[0] + (b[0] - a[0]) * sm) * dk; d[o + 1] = (a[1] + (b[1] - a[1]) * sm) * dk; d[o + 2] = (a[2] + (b[2] - a[2]) * sm) * dk; d[o + 3] = 255;
+      // 素一点：深灰蓝的底，顺着流场画细细的暖灰线条，再撒一层颗粒
+      sky(ctx, W, H, [[0, '#1b1f27'], [1, '#14171d']]);
+      glow(ctx, W * .3, H * .25, W * .5, '120,110,95', .12); glow(ctx, W * .8, H * .8, W * .45, '80,95,105', .12);
+      const n = noise2(R, 8), ang = (x, y) => (n(x / W * 2.2, y / H * 2.2 * H / W) * .9 + n(x / W * 5 + 3, y / H * 5 + 7) * .1) * Math.PI * 3;
+      const len = Math.max(W, H) / 200, cols = ['222,208,180', '186,178,164', '160,172,178'];
+      const N = Math.round(W * H / 3000);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < N; i++) {
+        let x = R() * W, y = R() * H; const c = cols[Math.floor(R() * 3)], a = .08 + R() * .2;
+        ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = Math.max(.7, W / 2400) * (R() < .1 ? 1.8 : 1);
+        ctx.beginPath(); ctx.moveTo(x, y);
+        for (let s = 0; s < 80; s++) { const t = ang(x, y); x += Math.cos(t) * len; y += Math.sin(t) * len; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) break; ctx.lineTo(x, y); }
+        ctx.stroke();
       }
-      cx.putImageData(im, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, 0, 0, W, H);
-      ctx.fillStyle = 'rgba(8,10,24,.28)'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(255,248,230,.9)';
-      for (let i = 0; i < 5; i++) { const x = R() * W, y = R() * H * .6, r = Math.min(W, H) * (.008 + R() * .012); ctx.beginPath(); ctx.moveTo(x, y - r * 3); ctx.quadraticCurveTo(x, y, x + r * 3, y); ctx.quadraticCurveTo(x, y, x, y + r * 3); ctx.quadraticCurveTo(x, y, x - r * 3, y); ctx.quadraticCurveTo(x, y, x, y - r * 3); ctx.fill(); }
+      // 颗粒
+      const im = ctx.getImageData(0, 0, W, H), d = im.data;
+      for (let i = 0; i < d.length; i += 4) { const g = (R() - .5) * 22; d[i] += g; d[i + 1] += g; d[i + 2] += g; }
+      ctx.putImageData(im, 0, 0);
     } },
-
 
     moonsea: { snd: [['waves',1]], sn: '海浪', lift: .05, n: '月夜海面', dark: true, draw(ctx, W, H, R) {
       const hz = .58;
@@ -264,7 +260,7 @@
       birds(ctx, W, H, R, 5, .7, .45, .1, 'rgba(90,100,130,.45)');
     } },
 
-    sakura: { snd: [['birds',1],['breeze',.6]], sn: '鸟鸣 · 微风', night: 'lilies', lift: .0, n: '樱花', dark: false, draw(ctx, W, H, R) {
+    sakura: { snd: [['birds',1],['breeze',.6]], sn: '鸟鸣 · 微风', night: 'river', lift: .0, n: '樱花', dark: false, draw(ctx, W, H, R) {
       sky(ctx, W, H, [[0, '#f6dfe3'], [.55, '#fbeeee'], [1, '#f4e8e6']]);
       glow(ctx, W * .7, H * .3, W * .45, '255,255,250', .6);
       const S = Math.min(W, H);

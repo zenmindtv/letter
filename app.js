@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V4.2';
+const VERSION = 'V4.3';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1869,7 +1869,8 @@ $('#dayNight').addEventListener('click', e => {
 
 /* ---------- 桌面背景（纸张后面的风景） ---------- */
 const SC = window.LetterScenes;
-const SCENE_GROUPS = [['', ['none']], ['深色', ['starry', 'lilies', 'aurora', 'marble', 'moonsea', 'fireflies']], ['浅色', ['pines', 'hills', 'dunes', 'clouds', 'sakura', 'lake']]];
+const SCENE_GROUPS = [['', ['none']], ['深色', ['starry', 'river', 'aurora', 'marble', 'moonsea', 'fireflies']], ['浅色', ['pines', 'hills', 'dunes', 'clouds', 'sakura', 'lake']]];
+if (ui.scene === 'lilies') ui.scene = 'river';   // V4.3：暗夜花影换成暮色山河
 if (!ui.scene || !SC.SCENES[ui.scene]) ui.scene = 'none';
 if (ui.grain === undefined) ui.grain = true;
 let sceneKey = '';
