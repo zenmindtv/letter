@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.8';
+const VERSION = 'V5.9';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -297,6 +297,13 @@ function paperStyle(s, L, fixedHeight) {
     sizes.push(`${lh}px ${lh}px`); pos.push('0 0'); origin.push('content-box'); clip.push('content-box');
   }
   const rep = layers.map(() => 'repeat');
+  // 照片纸（V5.9）：照片铺满每一页，上面盖一层半透明纸色来调浓淡
+  const pu = s.photo && window.LetterPaperPhoto && LetterPaperPhoto.url(s.photo.id);
+  if (pu) {
+    const op = Math.max(.05, Math.min(1, +s.photo.op || .6));
+    layers.push(`linear-gradient(${hexA(P.bg, r2(1 - op))},${hexA(P.bg, r2(1 - op))})`, `url("${pu}")`);
+    sizes.push(`${F.w}px ${F.h}px`, `${F.w}px ${F.h}px`); pos.push('0 0', '0 0'); origin.push('border-box', 'border-box'); clip.push('border-box', 'border-box'); rep.push('repeat-y', 'repeat-y');
+  }
   // 折痕：信纸折成三折再打开
   if (M.folds) {
     const fk = typeof M.folds === 'number' ? M.folds : 1;
@@ -1444,6 +1451,10 @@ ed.addEventListener('input', autoGrowMd);
 
 function applySettings(changed) {
   const s = cur.s;
+  if (s.photo && window.LetterPaperPhoto) {
+    const F = FORMATS[s.format] || FORMATS.a4;
+    LetterPaperPhoto.fit(s.photo.id, F.w / F.h).then(ch => { if (ch) applyWritePaper(); });
+  }
   if (!changed || changed === 'font') { fontsReady = loadFont(s.font); const tf = fontById(s.font); $('#title').style.fontFamily = tf.stack; $('#title').style.fontSize = Math.round(16 * (tf.scale || 1)) + 'px'; }
   applyWritePaper();
   if (changed === 'para') { renderEditor(); }
@@ -1510,6 +1521,7 @@ function buildPanel() {
     const b = e.target.closest('button[data-v]'); if (!b) return;
     const p = PRESETS.find(x => x.id === b.dataset.v);
     Object.assign(cur.s, { paper: p.id, paperColor: p.c, material: p.mat, rule: p.rule, orn: p.orn || '' }); if (p.ink) cur.s.ink = p.ink;
+    delete cur.s.photo;
     if (p.decor) cur.s.decor = p.decor;
     if (p.landscape) { const F = FORMATS[cur.s.format]; if (F && F.h > F.w) cur.s.format = 'a5l'; }
     if (p.rule === 'gaozhi') cur.s.align = 'left';
@@ -1522,6 +1534,22 @@ function buildPanel() {
   const setPaperColor = c => { cur.s.paperColor = c; cur.s.paper = ''; fixInk(); touch(); applySettings('paper'); };
   $('#paperColors').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) setPaperColor(b.dataset.c); });
   $('#paperPick').addEventListener('input', e => setPaperColor(e.target.value));
+  // 照片纸
+  const ppAspect = () => { const F = FORMATS[cur.s.format] || FORMATS.a4; return F.w / F.h; };
+  $('#ppUpload').addEventListener('click', async () => {
+    const id = await LetterPaperPhoto.pick(ppAspect()); if (!id) return;
+    cur.s.photo = { id, op: (cur.s.photo && cur.s.photo.op) || .6 }; cur.s.paper = ''; touch(); applySettings('paper');
+  });
+  $('#ppCrop').addEventListener('click', async () => { if (cur.s.photo && await LetterPaperPhoto.recrop(cur.s.photo.id, ppAspect())) { touch(); applySettings('paper'); } });
+  $('#ppRemove').addEventListener('click', () => { delete cur.s.photo; touch(); applySettings('paper'); });
+  const setPpOp = v => { if (!cur.s.photo) return; cur.s.photo.op = Math.round(Math.max(.05, Math.min(1, v)) * 100) / 100; touch(); applySettings('paper'); };
+  $('#ppOp').addEventListener('input', e => setPpOp(+e.target.value));
+  $('#ppMinus').addEventListener('click', () => setPpOp((cur.s.photo ? cur.s.photo.op : .6) - .05));
+  $('#ppPlus').addEventListener('click', () => setPpOp((cur.s.photo ? cur.s.photo.op : .6) + .05));
+  LetterPaperPhoto.ready.then(() => {
+    LetterPaperPhoto.gc(new Set(docs.map(d => d.s && d.s.photo && d.s.photo.id).filter(Boolean)));
+    if (cur.s.photo) applySettings('paper');
+  });
   const setInk = c => { cur.s.ink = c; touch(); applySettings('ink'); };
   $('#inks').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) setInk(b.dataset.c); });
   $('#inkPick').addEventListener('input', e => setInk(e.target.value));
@@ -1543,6 +1571,12 @@ function fixInk() {
 }
 function syncPanel() {
   const s = cur.s;
+  const hasPP = !!(s.photo && LetterPaperPhoto.url(s.photo.id));
+  $('#photoPaper').classList.toggle('has', hasPP);
+  $('#ppUpload').textContent = hasPP ? '换一张' : '上传照片';
+  $('#vPpOp').textContent = hasPP ? Math.round(s.photo.op * 100) + '%' : '';
+  if (hasPP) $('#ppOp').value = s.photo.op;
+  $('#ppThumb').style.backgroundImage = hasPP ? `url("${LetterPaperPhoto.url(s.photo.id)}")` : '';
   const on = (sel, v) => $$(sel + ' button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === String(v)));
   on('#papers', s.paper); on('#formats', s.format); on('#fonts', s.font); on('#decors', s.decor || 'none'); on('#rules', s.rule);
   on('#segMargin', s.margin); on('#segAlign', s.align); on('#segPara', s.para);

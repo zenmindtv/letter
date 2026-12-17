@@ -548,5 +548,19 @@
  "{}（{} 倍）": "{} ({}×)",
  "先在信里选中文字": "Select some text in the letter first",
  "先选中要突出的字": "Select the words to make stand out first",
- "一次选一段里的字": "Select text within one paragraph"
+ "一次选一段里的字": "Select text within one paragraph",
+ "照片纸": "Photo paper",
+ "上传照片": "Upload photo",
+ "重新裁剪": "Re-crop",
+ "移除": "Remove",
+ "浓淡": "Strength",
+ "淡一点": "Fainter",
+ "浓一点": "Stronger",
+ "照片透明度": "Photo strength",
+ "用自己的照片当信纸：按纸张比例裁剪，再调浓淡让字看得清。下面的纸色会透出来。": "Use your own photo as the paper: crop it to the page shape, then fade it so the writing stays readable. The paper colour shows through.",
+ "裁剪照片": "Crop photo",
+ "拖动框选范围，拖四角缩放；比例跟当前纸张一致": "Drag the frame to choose, pull a corner to resize; the shape matches the current paper",
+ "尽量大": "Fit largest",
+ "取消": "Cancel",
+ "用这张": "Use this"
 }
