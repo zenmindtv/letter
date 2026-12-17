@@ -50,6 +50,8 @@
     const f = L.fontById(s.font);
     const fams = new Set(f.fam);
     if (/`/.test(md)) fams.add('LT Anonymous');
+    // 文字样式里单独选的字体也要嵌进去
+    for (const m of (md || '').matchAll(/data-ts-font="([a-z0-9_-]+)"/gi)) { const g = L.fontById(m[1]); if (g && g.id === m[1]) g.fam.forEach(x => fams.add(x)); }
     const out = [];
     for (const fam of fams) {
       for (const face of FACE_FILES[fam] || []) {

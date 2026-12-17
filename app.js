@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.7.1';
+const VERSION = 'V5.8';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -456,6 +456,7 @@ function renderBlocks(md, s) {
   const src = document.createElement('div');
   src.innerHTML = mdLib ? mdLib.parse(preprocess(md), { breaks: true, gfm: true }) : '<p>' + esc(md).replace(/\n/g, '<br>') + '</p>';
   sanitize(src);
+  applyTs(src);
   const figs = src.querySelectorAll('figure.lt-photo');
   if (figs.length && window.LetterPhotos) { const L = layout(s); figs.forEach(f => LetterPhotos.fill(f, L)); }
   let blocks = [...src.childNodes].filter(n => n.nodeType === 1);
@@ -648,6 +649,7 @@ function inlineMd(node) {
     else if (t === 'I' || t === 'EM') out += wrapIn('*');
     else if (t === 'S' || t === 'STRIKE' || t === 'DEL') out += wrapIn('~~');
     else if (t === 'MARK') { const c = (n.className.match(/hl-(green|blue|pink|orange)/) || [])[1]; if (c) { const x = inner(); out += x.trim() ? `<mark class="hl-${c}">${x}</mark>` : x; } else out += wrapIn('=='); }
+    else if (t === 'SPAN' && n.classList.contains('ts')) { const x = inner(), at = tsAttrs(n); out += x.trim() && at ? `<span class="ts"${at}>${x}</span>` : x; }
     else if (t === 'U' || t === 'INS') { const x = inner(); out += x.trim() ? `<u>${x}</u>` : x; }
     else if (t === 'CODE') out += '`' + n.textContent.replace(ZW, '') + '`';
     else if (t === 'A') out += `[${inner()}](${n.getAttribute('href') || ''})`;
@@ -1042,7 +1044,9 @@ function toggleBlock(tag) {
 function toBody() {
   if (!curBlocks().length) return;
   document.execCommand('formatBlock', false, 'p');
-  curBlocks().forEach(b => b.querySelectorAll('[style]').forEach(x => { x.style.fontSize = ''; x.style.lineHeight = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); }));
+  curBlocks().forEach(b => b.querySelectorAll('span.ts').forEach(x => x.removeAttribute('data-ts-size')));
+  curBlocks().forEach(b => b.querySelectorAll('[style]').forEach(x => { if (x.matches('span.ts')) return; x.style.fontSize = ''; x.style.lineHeight = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); }));
+  applyTs(wy);
 }
 function toggleAlign(cls) {
   const bl = curBlocks().filter(b => b.tagName === 'P'); if (!bl.length) return;
@@ -1066,6 +1070,74 @@ function wrapSelection(tag, cls) {
   el.querySelectorAll(tag).forEach(unwrapEl);
   sel.removeAllRanges(); const nr = document.createRange(); nr.selectNodeContents(el); sel.addRange(nr);
   return el;
+}
+/* ---------- 文字样式（V5.8）：选中的字单独设字号、颜色、字体 ----------
+   存成 <span class="ts" data-ts-size="1.6" data-ts-color="#c8352f" data-ts-font="wenkai">，
+   Markdown 里原样保留；渲染时按白名单把 data 换成样式（sanitize 会去掉 style，所以不存 style）。 */
+const TS_SIZES = [['小', .8], ['大', 1.25], ['很大', 1.6], ['特大', 2], ['巨大', 2.6]];
+const tsOK = {
+  size: v => { const z = +v; return z >= .5 && z <= 4 ? String(Math.round(z * 100) / 100) : ''; },
+  color: v => /^#[0-9a-f]{6}$/i.test(v || '') ? v.toLowerCase() : '',
+  font: v => FONTS.some(f => f.id === v) ? v : '',
+};
+function tsAttrs(n) {
+  return ['size', 'color', 'font'].map(k => { const v = tsOK[k](n.getAttribute('data-ts-' + k)); return v ? ` data-ts-${k}="${v}"` : ''; }).join('');
+}
+function applyTs(root) {
+  root.querySelectorAll('span.ts').forEach(sp => {
+    const z = tsOK.size(sp.getAttribute('data-ts-size')), c = tsOK.color(sp.getAttribute('data-ts-color')), f = tsOK.font(sp.getAttribute('data-ts-font'));
+    sp.style.fontSize = z ? z + 'em' : '';
+    sp.style.lineHeight = z && +z > 1.15 ? '1.3' : '';
+    sp.style.color = c;
+    const F = f && fontById(f);
+    sp.style.fontFamily = F ? F.stack : '';
+    if (F) { sp.style.letterSpacing = F.ls || ''; loadFont(f); } else sp.style.letterSpacing = '';
+    if (!sp.getAttribute('style')) sp.removeAttribute('style');
+  });
+}
+let tsRange = null;
+function tsKeepSel() {
+  const s = getSelection();
+  if (s.rangeCount && wy.contains(s.getRangeAt(0).commonAncestorContainer)) tsRange = s.getRangeAt(0).cloneRange();
+}
+function tsTarget() {
+  const sel = getSelection();
+  if (tsRange && !(sel.rangeCount && wy.contains(sel.getRangeAt(0).commonAncestorContainer) && !sel.getRangeAt(0).collapsed)) { sel.removeAllRanges(); sel.addRange(tsRange); }
+  if (!sel.rangeCount) return null;
+  const r = sel.getRangeAt(0);
+  if (!wy.contains(r.commonAncestorContainer)) { toast('先在信里选中文字'); return null; }
+  const anc = selAncestor(sel, 'span.ts');
+  // 光标在已设样式的字里，或者正好选中整段已设样式的字：直接改它
+  if (anc && (r.collapsed || anc.textContent.replace(ZW, '') === r.toString().replace(ZW, ''))) return anc;
+  if (r.collapsed) { toast('先选中要突出的字'); return null; }
+  if (curBlocks().length > 1) { toast('一次选一段里的字'); return null; }
+  const keep = anc ? [...anc.attributes].filter(x => x.name.startsWith('data-ts-')).map(x => [x.name, x.value]) : [];
+  const el = wrapSelection('span', 'ts'); if (!el) return null;
+  keep.forEach(([k, v]) => el.setAttribute(k, v));
+  // 里面原来的样式字已经被拆开；去掉空的 ts
+  return el;
+}
+function tsSet(key, val) {
+  const el = tsTarget(); if (!el) return;
+  if (val) el.setAttribute('data-ts-' + key, val); else el.removeAttribute('data-ts-' + key);
+  const has = ['size', 'color', 'font'].some(k => el.getAttribute('data-ts-' + k));
+  const sel = getSelection(), nr = document.createRange();
+  if (!has) {
+    const first = el.firstChild, last = el.lastChild; unwrapEl(el);
+    if (first && last) { nr.setStartBefore(first); nr.setEndAfter(last); }
+  } else { applyTs(el.parentNode); nr.selectNodeContents(el); }
+  sel.removeAllRanges(); sel.addRange(nr); tsRange = nr.cloneRange();
+  normalizeEditor(); syncFromEditor(); typewriter(); tsSync();
+}
+function tsClear() { ['size', 'color', 'font'].forEach(k => { const el = selAncestor(getSelection(), 'span.ts'); if (el) el.removeAttribute('data-ts-' + k); }); tsSet('size', ''); }
+function tsSync() {
+  // 面板里标出当前选中字的样式
+  const el = selAncestor(getSelection(), 'span.ts');
+  const g = k => el ? el.getAttribute('data-ts-' + k) || '' : '';
+  $$('#tsPop [data-ts-size]').forEach(b => b.classList.toggle('on', b.dataset.tsSize === (g('size') || '1')));
+  $$('#tsPop [data-ts-color]').forEach(b => b.classList.toggle('on', b.dataset.tsColor === (g('color') || '')));
+  $$('#tsPop [data-ts-font]').forEach(b => b.classList.toggle('on', b.dataset.tsFont === (g('font') || '')));
+  const sw = $('#tsNow'); if (sw) sw.style.background = g('color') || ui.tsColor || '#c8352f';
 }
 function toggleMark(color) {
   color = color || ui.hl || 'yellow';
@@ -1111,6 +1183,7 @@ const TOOLS = {
   underline: () => document.execCommand('underline'),
   strike: () => document.execCommand('strikeThrough'), mark: () => toggleMark(),
   hlmenu: () => { $('.hlwrap').classList.toggle('open'); },
+  tsmenu: () => { tsKeepSel(); const w = $('.tswrap'); w.classList.toggle('open'); if (w.classList.contains('open')) tsSync(); },
   undo: () => document.execCommand('undo'), redo: () => document.execCommand('redo'),
   h1: () => toggleBlock('h1'), h2: () => toggleBlock('h2'), h3: () => toggleBlock('h3'), body: toBody, quote: () => toggleBlock('blockquote'),
   list: () => document.execCommand('insertUnorderedList'), olist: () => document.execCommand('insertOrderedList'),
@@ -1132,7 +1205,7 @@ const TOOLS = {
     document.execCommand('insertText', false, en ? d.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`);
   },
 };
-$('#tools').addEventListener('mousedown', e => e.preventDefault());
+$('#tools').addEventListener('mousedown', e => { if (!e.target.closest('input,select')) e.preventDefault(); });
 function setHL(c) {
   ui.hl = c === 'none' ? (ui.hl || 'yellow') : c; store.set(KEY_UI, ui);
   $('#hlNow').style.background = HL_COLORS[ui.hl] || HL_COLORS.yellow;
@@ -1145,7 +1218,22 @@ $('#hlPop').addEventListener('click', e => {
   $('.hlwrap').classList.remove('open');
   normalizeEditor(); syncFromEditor();
 });
-document.addEventListener('mousedown', e => { if (!e.target.closest('.hlwrap')) { const w = $('.hlwrap'); w && w.classList.remove('open'); } });
+document.addEventListener('mousedown', e => { if (!e.target.closest('.hlwrap')) { const w = $('.hlwrap'); w && w.classList.remove('open'); } if (!e.target.closest('.tswrap')) { const w = $('.tswrap'); w && w.classList.remove('open'); } });
+// 文字样式面板
+$('#tsPop').innerHTML = `<div class="tsr"><span class="tsl">字号</span><button data-ts-size="1" title="正文大小">正文</button>${TS_SIZES.map(([n, z]) => `<button data-ts-size="${z}" title="${n}（${z} 倍）"><b style="font-size:${Math.min(15, 9 + z * 3)}px">${n}</b></button>`).join('')}</div>`
+  + `<div class="tsr"><span class="tsl">颜色</span><button data-ts-color="" class="tsc0" title="跟随墨色">墨</button>${['#c8352f', '#d9702b', '#c99a1e', '#3e7a3a', '#2b4c8c', '#2f8fb0', '#7a3d8c', '#c95a78', '#1d1b18', '#8a8178'].map(c => `<button data-ts-color="${c}" class="tsc" style="background:${c}" title="${c}"></button>`).join('')}<label class="tsc tspick" title="自选颜色"><input type="color" id="tsPick" value="#c8352f"></label></div>`
+  + `<div class="tsr tsfonts"><span class="tsl">字体</span><button data-ts-font="" title="跟随正文字体">跟随正文</button>${FONTS.map(f => `<button data-ts-font="${f.id}" style="font-family:${f.stack.replace(/"/g, '&quot;')}" title="${f.n}">${f.n}</button>`).join('')}</div>`
+  + `<div class="tsr tsend"><span class="tsl"></span><button data-ts-clear="1" class="tsclr">清除样式</button><span class="tshint">选中一个词、一句话再点；光标放在已设样式的字里可直接改</span></div>`;
+$('#tsPop').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.tsClear) { tsClear(); return; }
+  if ('tsSize' in b.dataset) { const z = b.dataset.tsSize; tsSet('size', z === '1' ? '' : z); return; }
+  if ('tsColor' in b.dataset) { if (b.dataset.tsColor) { ui.tsColor = b.dataset.tsColor; store.set(KEY_UI, ui); } tsSet('color', b.dataset.tsColor); return; }
+  if ('tsFont' in b.dataset) { tsSet('font', b.dataset.tsFont); }
+});
+$('#tsPick').addEventListener('input', e => { ui.tsColor = e.target.value; store.set(KEY_UI, ui); tsSet('color', e.target.value); });
+document.addEventListener('selectionchange', () => { if ($('.tswrap.open') && wy.contains(document.activeElement === wy ? wy : null)) { tsKeepSel(); tsSync(); } });
 $('#tools').addEventListener('click', e => {
   const b = e.target.closest('button[data-t]'); if (!b) return;
   if (!wy.contains(getSelection().anchorNode)) { wy.focus(); }
