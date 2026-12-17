@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V6.3.1';
+const VERSION = 'V6.3.2';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -2008,7 +2008,9 @@ function updateRail() {
   const c = caretInfo(), d = $('#desk').getBoundingClientRect();
   if (!c) { LetterHeads.place(0, 0, 0, 0, false); return; }
   const vis = c.bottom > d.top + 20 && c.bottom < d.bottom - 60;
-  LetterHeads.place(c.x, c.bottom, d.left, d.width - (document.getElementById('platen').classList.contains('on') ? 56 : 14), vis);
+  // V6.3.2：左右对称——左边滚轮离桌面左边缘的空隙 = 右边滚轮离翻页齿条（或桌面右边缘）的空隙
+  const pOn = document.getElementById('platen').classList.contains('on'), GAPX = pOn ? 16 : 14, RES = pOn ? 40 : 0;
+  LetterHeads.place(c.x, c.bottom, d.left + GAPX, d.width - RES - 2 * GAPX, vis);
   const pr = $('#writePaper').getBoundingClientRect();
   placeToolbar();
   const relX = (c.x - pr.left) / scale - c.L.m, line = Math.round((c.mid - pr.top) / scale / c.L.lh);
