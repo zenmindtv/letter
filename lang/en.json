@@ -608,5 +608,16 @@
  "左上": "top left",
  "暖": "Warm",
  "冷": "Cool",
- "中性": "Neutral"
+ "中性": "Neutral",
+ "强度": "Strength",
+ "霓虹": "Neon",
+ "光的亮度：往左淡，往右亮": "How bright the light is: left is faint, right is strong",
+ "霓虹灯：最左边关闭；往右拉选一个霓虹颜色，代替上面的冷暖": "Neon: off at the far left; slide right to pick a neon colour, replacing Warmth",
+ "黄绿": "Lime",
+ "青": "Cyan",
+ "天蓝": "Sky blue",
+ "紫": "Violet",
+ "品红": "Magenta",
+ "玫红": "Rose",
+ "红": "Red"
 }
