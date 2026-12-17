@@ -522,6 +522,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--amber)}
 input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
 
+
+/* 左右栏开关（V6.4）：同一个「窗框 + 侧栏」图标，左右镜像；展开时侧栏那一条填满、箭头朝外收，收起时只剩轮廓、箭头朝里展 */
+.ib.sidebtn,.ib.sidebtn.on,body.night .ib.sidebtn.on{background:none;border-color:transparent;color:var(--ink)}
+.ib.sidebtn:hover,body.night .ib.sidebtn:hover{background:var(--well);color:var(--ink)}
+.ib.sidebtn svg .sfill{fill:currentColor;stroke:none;opacity:0;transition:opacity .18s}
+.ib.sidebtn.on svg .sfill{opacity:.85}
+.ib.sidebtn svg .so{display:none}.ib.sidebtn.on svg .so{display:inline}.ib.sidebtn.on svg .sc{display:none}
+.ib.sidebtn.on svg .sfill{fill:var(--acc)}
 </style>
 <style id="paper-css">
 .lt-page{position:relative;overflow:hidden;color:var(--ink-c);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls,0);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;box-sizing:border-box}
@@ -630,7 +638,7 @@ html[data-skin=snow] body ::selection{background:rgba(110,147,180,.28)}
 </head>
 <body class="panel-open">
 <header class="top">
-  <button class="ib" id="btnDrawer" title="信件夹 · 字与墨 · 大纲"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="ib sidebtn" id="btnDrawer" title="收起左栏（信件夹 · 字与墨 · 大纲）"><svg class="i side" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path class="sfill" d="M6.5 4.5H9.5V19.5H6.5A3 3 0 0 1 3.5 16.5V7.5A3 3 0 0 1 6.5 4.5Z"/><path d="M9.5 4.5v15"/><path class="sarr so" d="M15.5 9.5L13 12l2.5 2.5"/><path class="sarr sc" d="M13.5 9.5L16 12l-2.5 2.5"/></svg></button>
   <div class="brand"><i></i><span>写信</span><small>Letter V6.4</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <a class="ghdl" id="btnGh" href="https://github.com/zenmindtv/letter/releases" target="_blank" rel="noopener" aria-label="下载桌面版（GitHub）" data-tip="下载桌面版 · Windows / Mac（GitHub）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -659,7 +667,7 @@ html[data-skin=snow] body ::selection{background:rgba(110,147,180,.28)}
       <button data-ex="print">打印 / 存为文字版 PDF<span><kbd>Ctrl</kbd> <kbd>P</kbd></span></button>
     </div>
   </div>
-  <button class="ib on" id="btnPanel" title="纸与笔"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  <button class="ib on sidebtn" id="btnPanel" title="收起右栏（纸与笔）"><svg class="i side" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path class="sfill" d="M17.5 4.5H14.5V19.5H17.5A3 3 0 0 0 20.5 16.5V7.5A3 3 0 0 0 17.5 4.5Z"/><path d="M14.5 4.5v15"/><path class="sarr so" d="M8.5 9.5L11 12l-2.5 2.5"/><path class="sarr sc" d="M10.5 9.5L8 12l2.5 2.5"/></svg></button>
 </header>
 
 <div class="main">

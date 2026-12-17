@@ -584,5 +584,9 @@
  "点图标换界面色系": "Click the icon to change the interface colors",
  "黄昏紫金": "Dusk Violet",
  "森林夜色": "Forest Night",
- "情书雪白": "Love Letter Snow"
+ "情书雪白": "Love Letter Snow",
+ "收起左栏（信件夹 · 字与墨 · 大纲）": "Hide left panel (letters · type & ink · outline)",
+ "展开左栏（信件夹 · 字与墨 · 大纲）": "Show left panel (letters · type & ink · outline)",
+ "收起右栏（纸与笔）": "Hide right panel (paper & pen)",
+ "展开右栏（纸与笔）": "Show right panel (paper & pen)"
 }

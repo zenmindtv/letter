@@ -2068,6 +2068,8 @@ function setUI() {
   document.body.classList.toggle('drawer-open', ui.drawer);
   $('#btnPanel').classList.toggle('on', ui.panel);
   $('#btnDrawer').classList.toggle('on', ui.drawer);
+  $('#btnDrawer').title = ui.drawer ? '收起左栏（信件夹 · 字与墨 · 大纲）' : '展开左栏（信件夹 · 字与墨 · 大纲）';
+  $('#btnPanel').title = ui.panel ? '收起右栏（纸与笔）' : '展开右栏（纸与笔）';
   if (ui.sound !== 'off') ui.lastSound = ui.sound;
   LetterSound.setKind(ui.sound); LetterSound.setVolume(ui.vol);
   LetterHeads.setStyle(ui.head);
