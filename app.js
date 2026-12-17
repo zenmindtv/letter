@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.9.2';
+const VERSION = 'V5.9.3';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -2285,12 +2285,18 @@ $('#aiCopy').addEventListener('click', async () => { const ok = await aiCopyText
     rot.style.transform = `rotate(${(t / R * 180 / Math.PI).toFixed(2)}deg)`;
     return t;
   }
+  // 滚动速度（像素/秒，平滑过）：快速一甩就切到公路车花鼓的滑行棘轮声
+  // 用最近 120ms 内滚过的总距离算速度：浏览器平滑滚动会把一格拆成很多小步，单步算会误判
+  let lastY = desk.scrollTop; const hist = [];
   desk.addEventListener('scroll', () => {
-    const t = place(), tooth = Math.round(t / PITCH);
-    // 每走过一个齿「咔」一声；太快时最多每 28ms 一声
+    const t = place(), tooth = Math.round(t / PITCH), now = performance.now();
+    const y = desk.scrollTop, dy = y - lastY; lastY = y;
+    hist.push([now, Math.abs(dy)]); while (hist.length && now - hist[0][0] > 120) hist.shift();
+    const vel = hist.reduce((n, h) => n + h[1], 0) / .12;
+    if (vel > 2600) { LetterSound.freewheel(vel, Math.sign(dy)); lastTooth = tooth; return; }
+    // 正常速度：每走过一个齿「咔」一声；滑行声还没停时不叠加
     if (tooth !== lastTooth) {
-      const now = performance.now();
-      if (now - lastTick > 28) { LetterSound.ratchet(Math.sign(tooth - lastTooth)); lastTick = now; }
+      if (now - lastTick > 28 && !LetterSound.coasting) { LetterSound.ratchet(Math.sign(tooth - lastTooth)); lastTick = now; }
       lastTooth = tooth;
     }
   }, { passive: true });

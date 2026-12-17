@@ -413,7 +413,42 @@
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .001); g.gain.exponentialRampToValueAtTime(.0005, t + .03);
     o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + .04);
   }
+  /* 公路车花鼓的「滑行棘轮」（V5.9.3）：鼠标快速一甩（比如 MX Master 的自由滚轮），
+     咔哒声变成又密又脆的棘爪声；松手后像车轮惯性滑行，越来越疏，慢慢停下。
+     用 WebAudio 的时间轴提前 0.1 秒排好每一声，节奏稳，不受 setTimeout 抖动影响。 */
+  let fwRate = 0, fwNext = 0, fwTimer = 0, fwLastT = 0, fwUp = false;
+  function pawl(t, k, up) {
+    // 一下棘爪：极短的高频「哒」+ 一点金属余振 + 很轻的低频「咯」
+    burst(t, { f: rnd(5600, 6800) * (up ? 1.05 : 1), q: 8, dur: .005, gain: .2 + .12 * k, attack: .0004 });
+    burst(t + .0006, { f: rnd(2900, 3300), q: 10, dur: .02, gain: .06 + .05 * k, attack: .0006 });
+    ping(t, rnd(7400, 8200), .012 + .02 * k, .018);
+    burst(t, { f: 900, q: 1.5, dur: .008, gain: .05, attack: .0005 });
+  }
+  function fwLoop() {
+    if (!ctx) { fwTimer = 0; return; }
+    const now = ctx.currentTime, dt = now - fwLastT; fwLastT = now;
+    fwRate *= Math.pow(.5, dt / .38);              // 滑行：半衰期约 0.38 秒
+    if (fwRate < 7) { fwRate = 0; fwTimer = 0; return; }
+    if (fwNext < now) fwNext = now + .004;
+    while (fwNext < now + .1) {
+      const r = fwRate * Math.pow(.5, (fwNext - now) / .38);
+      if (r < 7) break;
+      pawl(fwNext, Math.min(1, r / 40), fwUp);
+      fwNext += (1 / r) * rnd(.9, 1.1);
+    }
+    fwTimer = setTimeout(fwLoop, 30);
+  }
+  /** speed：滚动速度（像素/秒）；dir：方向 */
+  function freewheel(speed, dir) {
+    if (kind === 'off' || vol <= 0) return;
+    init(); if (!ctx || ctx.state !== 'running') return;
+    const target = Math.min(48, Math.max(14, speed / 70));
+    fwUp = dir < 0;
+    if (target > fwRate) fwRate = target;
+    if (!fwTimer) { fwLastT = ctx.currentTime; fwNext = ctx.currentTime + .004; fwLoop(); }
+  }
+  const coasting = () => fwRate >= 7;
   function setKind(k) { kind = k; }
   function setVolume(v) { vol = v; if (master) master.gain.value = v; }
-  window.LetterSound = { PROFILES, AMBIENTS, play, ratchet, setKind, setVolume, init, ambient, sceneMix, sceneVolume, scenePause, get kind() { return kind; } };
+  window.LetterSound = { PROFILES, AMBIENTS, play, ratchet, freewheel, get coasting() { return coasting(); }, setKind, setVolume, init, ambient, sceneMix, sceneVolume, scenePause, get kind() { return kind; } };
 })();
