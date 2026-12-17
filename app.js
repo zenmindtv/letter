@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.9.4';
+const VERSION = 'V5.9.5';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1948,28 +1948,28 @@ function typewriter() {
   });
 }
 let bellLine = -1, soundArmed = false;
-/** 格式栏放在导轨下方：有字头时让开字头，没有字头时贴在当前行下面 */
-function placeToolbar(c, pr, vis) {
+/** 格式栏固定停在底部状态栏上方、桌面正中，不再跟着光标跑（V5.9.5）。打字时自动变淡，鼠标移上去或选中文字时清晰 */
+function placeToolbar() {
   const tb = $('.toolbar');
-  if (!c || !vis || mode !== 'write') { tb.classList.remove('float'); tb.style.top = tb.style.left = ''; return; }
-  const below = ui.head === 'none' ? 14 : 70;
-  const h = tb.offsetHeight || 40, d = $('#desk').getBoundingClientRect();
-  let top = c.bottom + below;
-  if (top + h > d.bottom - 8) top = Math.max(d.top + 8, c.mid - c.L.lh * scale / 2 - h - 14);   // 太靠下就放到当前行上面
-  tb.classList.add('float');
-  tb.style.top = Math.round(top) + 'px';
-  tb.style.left = Math.round(pr.left + pr.width / 2) + 'px';
-  tb.style.maxWidth = Math.round(Math.min(d.width - 16, Math.max(820, pr.width + 200))) + 'px';
+  if (mode !== 'write' || document.body.classList.contains('zen')) { tb.classList.remove('float', 'dock'); tb.style.top = tb.style.left = tb.style.maxWidth = ''; return; }
+  const d = $('#desk').getBoundingClientRect(), st = $('#status').getBoundingClientRect(), h = tb.offsetHeight || 40;
+  const bottomEdge = st.height ? st.top : innerHeight - 14;
+  const top = Math.round(bottomEdge - h - 10), left = Math.round(d.left + d.width / 2), mw = Math.round(d.width - 16);
+  tb.classList.add('float', 'dock');
+  if (tb.style.top !== top + 'px') tb.style.top = top + 'px';
+  if (tb.style.left !== left + 'px') tb.style.left = left + 'px';
+  if (tb.style.maxWidth !== mw + 'px') tb.style.maxWidth = mw + 'px';
 }
 function updateRail() {
   if (!window.LetterHeads || !cur) return;
+  placeToolbar();
   if (mode !== 'write' || ui.head === 'none') { LetterHeads.place(0, 0, 0, 0, false); return; }
   const c = caretInfo(), d = $('#desk').getBoundingClientRect();
   if (!c) { LetterHeads.place(0, 0, 0, 0, false); return; }
   const vis = c.bottom > d.top + 20 && c.bottom < d.bottom - 60;
   LetterHeads.place(c.x, c.bottom, d.left, d.width - (document.getElementById('platen').classList.contains('on') ? 56 : 14), vis);
   const pr = $('#writePaper').getBoundingClientRect();
-  placeToolbar(c, pr, vis);
+  placeToolbar();
   const relX = (c.x - pr.left) / scale - c.L.m, line = Math.round((c.mid - pr.top) / scale / c.L.lh);
   if (relX > c.L.cw * .9 && bellLine !== line) { bellLine = line; if (soundArmed) LetterSound.play('bell'); }
 }
@@ -2128,6 +2128,8 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', () => { fitStage(); updateRail(); scheduleMarkers(); placeNav(); });
 addEventListener('mousemove', () => document.body.classList.remove('typing'), { passive: true });
+addEventListener('resize', () => requestAnimationFrame(placeToolbar));
+new ResizeObserver(() => requestAnimationFrame(placeToolbar)).observe($('#desk'));
 addEventListener('beforeunload', e => {
   if (mode === 'write') syncFromEditor(true); clearTimeout(saveT); saveDocs();
   // 有改动还没存进文件（保存文件夹或导出 .md）：浏览器会弹出「确定离开吗」
