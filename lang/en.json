@@ -568,5 +568,13 @@
  "英文": "English",
  "做旧": "Aged",
  "让字迹像被岁月和风沙磨过：局部褪色、风蚀、缺墨，但字还看得清": "Make the writing look worn by time and wind: patchy fading, streaks and missing ink, still readable",
- "字迹局部褪色、风蚀、缺墨，像旧信；纸不变。": "Ink fades in patches, streaks and specks like an old letter; the paper stays as it is."
+ "字迹局部褪色、风蚀、缺墨，像旧信；纸不变。": "Ink fades in patches, streaks and specks like an old letter; the paper stays as it is.",
+ "浓淡不均": "Uneven ink",
+ "风蚀痕": "Wind wear",
+ "缺墨": "Missing ink",
+ "三项都归零": "Set all three to zero",
+ "大块、柔和：有的字饱满，有的字淡": "Large soft patches: some words full, some faint",
+ "横向的细长痕迹，边缘干脆，像沙一道道吹过笔画": "Thin horizontal streaks with crisp edges, like sand blown across the strokes",
+ "细碎的颗粒、成簇的斑点、零星的小缺口和沙粒小孔": "Fine grit, clustered specks, small chips and tiny pits",
+ "三项可以自由搭配；只作用于字，纸不变。": "Mix the three freely; only the writing ages, the paper stays the same."
 }

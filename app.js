@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V6.0';
+const VERSION = 'V6.1';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -355,10 +355,10 @@ function paperStyle(s, L, fixedHeight) {
     `--ink-c:${ink}`, `--muted-c:${hexA(ink.length === 7 ? ink : '#1d1b18', .62)}`, `--rule-c:${P.rule}`,
     `--hl:${dark ? 'rgba(230,190,80,.28)' : 'rgba(240,200,60,.38)'}`,
     `--ff:${f.stack}`, `--fs:${fs}px`, `--lh:${lh}px`, `--ls:${L.ls}`,
-  ].concat(s.aged > 0 && window.LetterAged ? [`--aged:url("${LetterAged.maskURL(+s.aged)}")`] : []).concat(M.mask ? deckleMask(L, M.mask === 'torn') : []).join(';');
+  ].concat(window.LetterAged && LetterAged.on(s.aged) ? (A => [`--aged:url("${LetterAged.maskURL(A.m, A.w, A.d)}")`])(LetterAged.norm(s.aged)) : []).concat(M.mask ? deckleMask(L, M.mask === 'torn') : []).join(';');
 }
 function pageClasses(s) {
-  return 'lt-page' + (s.aged > 0 ? ' lt-aged' : '') + (s.align === 'justify' && s.rule !== 'gaozhi' ? ' lt-justify' : '') + (s.para === 'indent' ? ' lt-indent' : '') + (((LetterTextures.MATERIALS[s.material] || {}).mask) ? ' lt-deckle' + (LetterTextures.MATERIALS[s.material].mask === 'torn' ? ' lt-torn' : '') : '');
+  return 'lt-page' + (window.LetterAged && LetterAged.on(s.aged) ? ' lt-aged' : '') + (s.align === 'justify' && s.rule !== 'gaozhi' ? ' lt-justify' : '') + (s.para === 'indent' ? ' lt-indent' : '') + (((LetterTextures.MATERIALS[s.material] || {}).mask) ? ' lt-deckle' + (LetterTextures.MATERIALS[s.material].mask === 'torn' ? ' lt-torn' : '') : '');
 }
 const r2 = v => Math.round(v * 10) / 10;
 /** 毛边手工纸：四边不规则的撕边（用遮罩把纸边咬掉一点） */
@@ -1677,7 +1677,11 @@ function buildPanel() {
   $('#tbSizeBox').addEventListener('click', e => { const b = e.target.closest('button[data-sz]'); if (b) bumpSize(+b.dataset.sz); });
   window.__bumpSize = bumpSize;
   $('#lh').addEventListener('input', e => { cur.s.lh = +e.target.value; touch(); applySettings('lh'); });
-  $('#aged').addEventListener('input', e => { cur.s.aged = +e.target.value; touch(); applySettings('aged'); });
+  // 做旧：三个拉杆分别调浓淡不均、风蚀痕、缺墨
+  ['m', 'w', 'd'].forEach(k => $('#aged' + k.toUpperCase()).addEventListener('input', e => {
+    const A = LetterAged.norm(cur.s.aged); A[k] = +e.target.value; cur.s.aged = A; touch(); applySettings('aged');
+  }));
+  $('#agedOff').addEventListener('click', () => { cur.s.aged = { m: 0, w: 0, d: 0 }; touch(); applySettings('aged'); syncPanel(); });
   $('#pno').addEventListener('change', e => { cur.s.pno = e.target.checked; touch(); applySettings('pno'); });
 }
 /** 深色纸配浅色墨、浅色纸配深色墨 */
@@ -1706,7 +1710,9 @@ function syncPanel() {
   $('#size').value = s.size; $('#vSize').textContent = s.size + ' px';
   if ($('#tbSize')) $('#tbSize').textContent = s.size;
   $('#lh').value = s.lh; $('#vLh').textContent = (+s.lh).toFixed(2);
-  $('#aged').value = s.aged || 0; $('#vAged').textContent = s.aged > 0 ? Math.round(s.aged * 100) + '%' : '关';
+  { const A = LetterAged.norm(s.aged), pc = v => v > 0 ? Math.round(v * 100) + '%' : '关';
+    ['m', 'w', 'd'].forEach(k => { $('#aged' + k.toUpperCase()).value = A[k]; $('#vAged' + k.toUpperCase()).textContent = pc(A[k]); });
+    $('#vAged').textContent = LetterAged.on(A) ? '' : '关'; $('#agedOff').hidden = !LetterAged.on(A); }
   $('#pno').checked = !!s.pno;
 }
 

@@ -36,39 +36,56 @@
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
   const cache = new Map();
-  /** 强度 k（0–1）→ 遮罩贴图的 data URL；按 0.05 一档缓存 */
-  function maskURL(k) {
-    k = Math.round(Math.max(0, Math.min(1, k)) * 20) / 20;
-    if (!k) return '';
-    if (cache.has(k)) return cache.get(k);
+  let F = null;   // 噪声场只算一次，三个参数变化时只重新合成
+  function fields() {
+    if (F) return F;
     const R = rng(20261217);
-    // 1. 浓淡不均：大块、柔和
-    const mott = fbm([[192, 192, 1], [96, 96, .6], [48, 48, .35]], R);
-    // 2. 风蚀：很扁的格子（横向长、纵向 2–3px），阈值收得很窄，边缘干脆，像一道道沙痕
-    const wind = fbm([[192, 3, 1], [96, 2, .6], [384, 4, .5]], R);
-    const sway = fbm([[256, 64, 1]], R);
-    // 3. 缺墨：2–3px 的硬颗粒，在「簇」里更密
-    const fine = fbm([[2, 2, 1], [3, 3, .6]], R);
-    const clus = fbm([[64, 64, 1], [32, 32, .5]], R);
-    const chip = fbm([[8, 8, 1], [6, 6, .5]], R);
-    const img = new ImageData(SIZE, SIZE), d = img.data;
+    F = {
+      mott: fbm([[192, 192, 1], [96, 96, .6], [48, 48, .35]], R),           // 浓淡不均：大块、柔和
+      wind: fbm([[192, 3, 1], [96, 2, .6], [384, 4, .5]], R),               // 风蚀：很扁的格子，像一道道沙痕
+      sway: fbm([[256, 64, 1]], R),
+      fine: fbm([[2, 2, 1], [3, 3, .6]], R),                                // 缺墨：2–3px 硬颗粒
+      clus: fbm([[64, 64, 1], [32, 32, .5]], R),                            //       成簇
+      chip: fbm([[8, 8, 1], [6, 6, .5]], R),                                //       小缺口
+      pit: new Float32Array(SIZE * SIZE).map(() => R()),                     //       沙粒小孔
+    };
+    return F;
+  }
+  const q = v => Math.round(Math.max(0, Math.min(1, +v || 0)) * 20) / 20;
+  /** 三个参数各 0–1：m 浓淡不均、w 风蚀痕、d 缺墨 → 遮罩贴图 data URL（按 0.05 一档缓存） */
+  function maskURL(m, w, d) {
+    m = q(m); w = q(w); d = q(d);
+    if (!m && !w && !d) return '';
+    const key = m + '|' + w + '|' + d;
+    if (cache.has(key)) return cache.get(key);
+    const { mott, wind, sway, fine, clus, chip, pit } = fields();
+    const img = new ImageData(SIZE, SIZE), px = img.data;
     for (let i = 0; i < SIZE * SIZE; i++) {
       let a = 1;
-      a *= 1 - .55 * k * smooth(.36, .74, mott[i]);                                // 浓淡
-      const w = wind[i] + (sway[i] - .5) * .3;
-      a *= 1 - .85 * k * smooth(.6, .67, w);                                       // 风蚀痕
-      const dens = .1 + .32 * k * smooth(.42, .72, clus[i]);
-      if (fine[i] > 1 - dens) a *= .05 + .4 * (1 - k);                             // 缺墨颗粒
-      if (chip[i] > .86 - .07 * k && clus[i] > .52) a *= .08;                      // 小缺口
-      if (R() < .05 * k) a *= .25;                                                 // 沙粒小孔
+      if (m) a *= 1 - .6 * m * smooth(.36, .74, mott[i]);
+      if (w) { const v = wind[i] + (sway[i] - .5) * .3; a *= 1 - .88 * w * smooth(.62 - .04 * w, .68, v); }
+      if (d) {
+        const dens = .04 + .1 * d + .3 * d * smooth(.42, .72, clus[i]);
+        if (fine[i] > 1 - dens) a *= .05 + .5 * (1 - d);
+        if (chip[i] > .88 - .08 * d && clus[i] > .52) a *= .08;
+        if (pit[i] < .06 * d) a *= .25;
+      }
       a = Math.max(.06, a);
-      const p = i * 4; d[p] = d[p + 1] = d[p + 2] = 255; d[p + 3] = Math.round(a * 255);
+      const p = i * 4; px[p] = px[p + 1] = px[p + 2] = 255; px[p + 3] = Math.round(a * 255);
     }
     const cv = document.createElement('canvas'); cv.width = cv.height = SIZE;
     cv.getContext('2d').putImageData(img, 0, 0);
     const url = cv.toDataURL('image/png');
-    cache.set(k, url);
+    if (cache.size > 40) cache.delete(cache.keys().next().value);
+    cache.set(key, url);
     return url;
   }
-  window.LetterAged = { maskURL, SIZE };
+  /** 旧版只有一个「做旧」数值：三项同时用这个值 */
+  function norm(x) {
+    if (x == null || x === 0) return { m: 0, w: 0, d: 0 };
+    if (typeof x === 'number') return { m: x, w: x, d: x };
+    return { m: +x.m || 0, w: +x.w || 0, d: +x.d || 0 };
+  }
+  const on = x => { const n = norm(x); return n.m > 0 || n.w > 0 || n.d > 0; };
+  window.LetterAged = { maskURL, norm, on, SIZE };
 })();
