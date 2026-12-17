@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V6.2';
+const VERSION = 'V6.3';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1731,6 +1731,7 @@ function openDoc(d) {
   cur = d; d.s = normalizeS(d.s); store.set(KEY_CUR, d.id);
   $('#title').value = d.title || '';
   $('#title').placeholder = plainTitle(d.md) || '未命名信件';
+  syncTitleBox();
   $('#wc').textContent = countWords(d.md);
   fontsReady = loadFont(d.s.font);
   if (mode === 'md') { ed.value = d.md; autoGrowMd(); } else renderEditor();
@@ -1794,16 +1795,20 @@ async function fsPick() {
 const safeName = t => (t || '').replace(/[\\/:*?"<>|#^\[\]\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50);
 async function fsExists(dir, name) { try { await dir.getFileHandle(name); return true; } catch { return false; } }
 async function fsFileName(d) {
-  if (d.file) return d.file;
   const dt = new Date(d.created || Date.now()), p = n => String(n).padStart(2, '0');
   const base = (safeName(docTitle(d)) || t('信')) + ` ${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+  // V6.3：文件名跟着标题走。自动起的名字，标题改了就换名（写好新文件后删掉旧的）；导入进来的文件名不动
+  if (d.file) {
+    if (d.fileAuto === false || !('fileAuto' in d) && !d.fileAutoNew) return d.file;
+    if (d.file.replace(/( \(\d+\))?\.md$/, '') === base) return d.file;
+    d.fileOld = d.file;
+  }
   let name = base + '.md', i = 2;
   while (docs.some(x => x !== d && x.file === name) || await fsExists(dirH, name)) name = `${base} (${i++}).md`;
-  d.file = name; saveDocs(); return name;
+  d.file = name; d.fileAuto = true; saveDocs(); return name;
 }
 async function fsMd(d) {
-  let md = d.md;
-  if (d.title && !md.trimStart().startsWith('#')) md = `# ${d.title}\n\n` + md;
+  let md = d.md;   // V6.3：顶栏标题只用于文件名，不再塞进信的正文
   const ids = [...new Set((md.match(/\]\(img:([\w-]+)/g) || []).map(x => x.slice(6)))];
   if (ids.length) {
     const imgDir = await dirH.getDirectoryHandle('images', { create: true });
@@ -1823,6 +1828,8 @@ function fsWrite(d, ask) {
     const name = await fsFileName(d), text = await fsMd(d);
     const fh = await dirH.getFileHandle(name, { create: true }), w = await fh.createWritable();
     await w.write(text); await w.close();
+    if (d.fileOld && d.fileOld !== name) { try { await dirH.removeEntry(d.fileOld); } catch {} }
+    delete d.fileOld;
     if (d === cur) { $('#saveState').textContent = '已存到文件夹'; fsUI(name); fileDirty = false; }
     return true;
   }).catch(e => { console.error(e); toast('存进文件夹失败：' + (e.message || e)); return false; });
@@ -1857,7 +1864,7 @@ async function importText(text, name, file) {
   if (/^\s*#\s+\S/.test(text)) title = '';   // 正文第一行就是大标题：标题跟着它走，正文原样保留
   const old = file && docs.find(x => x.file === file);
   if (old) { old.md = text; old.title = title; old.updated = Date.now(); saveDocs(); openDoc(old); toast(`已从文件夹重新读入「${title}」`); return; }
-  const d = newDoc(text, cur.s); d.title = title; if (file) d.file = file;
+  const d = newDoc(text, cur.s); d.title = title; if (file) { d.file = file; d.fileAuto = false; }
   docs.push(d); saveDocs(); openDoc(d); toast(`已导入「${d.title}」`);
 }
 async function importNow() {
@@ -1883,7 +1890,23 @@ $('#fileIn').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   importText(await f.text(), f.name, null);
 });
-$('#title').addEventListener('input', e => { cur.title = e.target.value.trim(); touch(); });
+// 标题（V6.3）：顶栏标题是这封信的名字（文件名、信件夹、导出都用它），纸上的内容归纸上自己；
+// 空着时自动取纸上第一行，框里标「自动」。点进去会把自动标题填好并全选，直接打字就是新标题。
+let titleAutoFill = '';
+function syncTitleBox() {
+  const tb = $('.doc .tbox'), auto = !(cur && (cur.title || '').trim());
+  tb.classList.toggle('auto', auto);
+}
+$('#title').addEventListener('focus', e => {
+  if (!e.target.value.trim()) { titleAutoFill = plainTitle(cur.md) || ''; if (titleAutoFill) { e.target.value = titleAutoFill; requestAnimationFrame(() => e.target.select()); } }
+});
+$('#title').addEventListener('input', e => { titleAutoFill = ''; cur.title = e.target.value.trim(); touch(); syncTitleBox(); });
+$('#title').addEventListener('change', () => { if (typeof fsAuto === 'function') fsAuto(); });
+$('#title').addEventListener('blur', e => {
+  if (titleAutoFill && e.target.value === titleAutoFill) e.target.value = '';   // 没改就还是「自动」
+  titleAutoFill = ''; syncTitleBox();
+});
+$('#title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); wy.focus(); } if (e.key === 'Escape') { e.target.blur(); } });
 
 /* ---------- 打字机：光标行停在屏幕中间，导轨和字头跟着光标 ---------- */
 function caretInfo() {

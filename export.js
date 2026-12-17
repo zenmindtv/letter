@@ -139,7 +139,6 @@
   async function exportMd() {
     const doc = L.cur;
     let md = window.LetterPhotos ? LetterPhotos.embed(doc.md) : doc.md;
-    if (doc.title && !md.trimStart().startsWith('#')) md = `# ${doc.title}\n\n` + md;
     await save(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fileBase() + '.md');
     if (L.markFileSaved) L.markFileSaved();
     L.toast(t('已导出 Markdown{}', where()));

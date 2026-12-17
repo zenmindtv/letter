@@ -576,5 +576,7 @@
  "大块、柔和：有的字饱满，有的字淡": "Large soft patches: some words full, some faint",
  "横向的细长痕迹，边缘干脆，像沙一道道吹过笔画": "Thin horizontal streaks with crisp edges, like sand blown across the strokes",
  "细碎的颗粒、成簇的斑点、零星的小缺口和沙粒小孔": "Fine grit, clustered specks, small chips and tiny pits",
- "三项可以自由搭配；只作用于字，纸不变。": "Mix the three freely; only the writing ages, the paper stays the same."
+ "三项可以自由搭配；只作用于字，纸不变。": "Mix the three freely; only the writing ages, the paper stays the same.",
+ "自动": "Auto",
+ "这封信的标题：保存、复制、导出的文件名都用它；空着时自动用纸上第一行": "This letter's title — used for saving, copying and export file names; when empty, the first line on the paper is used"
 }
