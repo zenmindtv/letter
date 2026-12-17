@@ -63,6 +63,19 @@
     return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'left bottom' }, { img: svgURL(tw, th, tr), w: tw, h: th, pos: `right ${Math.round(m * .45)}px top ${Math.round(m * .4)}px` }], reserveBottom: Math.max(0, h - m * .5) };
   }
 
+
+  // 球类：页底一条场地线 + 器材（篮架、球门、球网、球台），右上角一个飞起来的球
+  function sport(W, H, m, dark, lw, art, acc, accent) {
+    const c = dark ? '#c3cad3' : '#46525f', o = dark ? accent[1] : accent[0], g = dark ? '#9fc28e' : '#5d8a4a';
+    const h = Math.round(H * .16), w = W, k = (h * .92) / 100, x0 = w * .6 - lw * k / 2;
+    const paint = s => s.replace(/fill='C'/g, `fill='${c}'`).replace(/fill='O'/g, `fill='${o}'`).replace(/stroke='O'/g, `stroke='${o}'`).replace(/fill='G'/g, `fill='${g}'`).replace(/stroke='G'/g, `stroke='${g}'`);
+    const ground = `<path d='M0 ${r1(h - 4)}H${w}' stroke='${c}' stroke-width='.9' opacity='.45'/>`;
+    const body = `${ground}<g transform='translate(${r1(x0)} ${r1(h - 4 - 96 * k)}) scale(${r1(k * 1000) / 1000})' fill='none' stroke='${c}' stroke-width='${r1(1.1 / k * .9)}' stroke-linecap='round' stroke-linejoin='round'>${paint(art)}</g>`;
+    const ak = Math.min(1.15, Math.max(1, W / 640)), tw = 96 * ak, th = 64 * ak;
+    const top = `<g transform='scale(${r1(ak * 100) / 100})' fill='none' stroke='${c}' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'>${paint(acc)}</g>`;
+    return { layers: [{ img: svgURL(w, h, body), w, h, pos: 'left bottom' }, { img: svgURL(tw, th, top), w: tw, h: th, pos: `right ${Math.round(m * .4)}px top ${Math.round(m * .35)}px` }], reserveBottom: Math.max(0, h - m * .5) };
+  }
+
   /* ---------- 各款装饰 ---------- */
   // 每款返回 { layers:[{img,w,h,pos}], reserveBottom }
   const DECORS = {
@@ -285,6 +298,75 @@
       const k = Math.min(W * .3, 180) / 168;
       return { layers: [{ img: svgURL(168 * k, 66 * k, `<g transform='scale(${r1(k * 100) / 100})'>${body}</g>`), w: 168 * k, h: 66 * k, pos: `right ${Math.round(m * .35)}px bottom ${Math.round(m * .3)}px` }, { img: svgURL(54, 60, acc), w: 54, h: 60, pos: `right ${Math.round(m * .45)}px top ${Math.round(m * .3)}px` }] };
     } },
+
+
+    /* ---------- 球类（页底器材 + 右上角飞起来的球） ---------- */
+    basketball: { n: '篮球', draw: (W, H, m, dark) => sport(W, H, m, dark, 120, `
+        <path d='M60 52V96' stroke-width='3' opacity='.55'/><path d='M48 96H72'/><path d='M56 96L60 84L64 96' stroke-width='.8'/>
+        <path d='M22 6H98V52H22Z' fill='#ffffff' fill-opacity='.35'/><path d='M48 30H72V46H48Z' stroke-width='.8'/>
+        <ellipse cx='60' cy='55' rx='15' ry='3.2' stroke='O' stroke-width='1.6'/>
+        <path d='M45.5 56L49 74M51 57.6L52.6 75M56 58.2L57 75.6M64 58.2L63 75.6M69 57.6L67.4 75M74.5 56L71 74' stroke-width='.6'/>
+        <path d='M47 62Q60 66 73 62M48 68Q60 71.5 72 68M49 74Q60 77 71 74' stroke-width='.55'/>
+        <path d='M0 96H22M98 96H120' stroke-width='.6' opacity='.5'/>`,
+      // 投篮：一道虚线抛物线，篮球带着旋转飞向篮筐
+      `<path d='M6 60C14 30 34 14 56 16' stroke-dasharray='2 3.2' stroke-width='.9' opacity='.55'/>
+        <circle cx='70' cy='22' r='13' fill='O' fill-opacity='.32' stroke='O'/>
+        <path d='M57 22H83M70 9V35' stroke='O' stroke-width='.9'/><path d='M60.6 12.8Q66 22 60.6 31.2M79.4 12.8Q74 22 79.4 31.2' stroke='O' stroke-width='.9'/>
+        <path d='M48 30q-4 2-7 1M50 36q-4 2-8 2' stroke-width='.8' opacity='.5'/><path d='M86 8q3 2 3 6M89 4q4 3 4 9' stroke-width='.7' opacity='.45'/>`,
+      ['#d9702b', '#f0a060']) },
+    football: { n: '足球', draw: (W, H, m, dark) => sport(W, H, m, dark, 180, `
+        <path d='M30 96V30H150V96' stroke-width='2.4'/><path d='M30 30L42 40V90M150 30L138 40V90M42 40H138M42 90H138M30 96L42 90M150 96L138 90' stroke-width='.8'/>
+        <g stroke-width='.45' opacity='.7'><path d='M50 40V90M60 40V90M70 40V90M80 40V90M90 40V90M100 40V90M110 40V90M120 40V90M130 40V90'/><path d='M42 48H138M42 56H138M42 64H138M42 72H138M42 80H138'/>
+        <path d='M30 40L42 44M30 52L42 54M30 64L42 66M30 76L42 78M150 40L138 44M150 52L138 54M150 64L138 66M150 76L138 78'/></g>
+        <path d='M2 96q2-5 4 0q2-6 4 0M14 96q2-4 4 0M160 96q2-5 4 0q2-6 4 0M174 96q2-4 4 0' stroke='G' stroke-width='.8'/>`,
+      // 一脚远射：足球旋转着飞过来，后面拖着弧线
+      `<path d='M4 58C20 50 36 36 52 28' stroke-width='.9' stroke-dasharray='2 3.2' opacity='.55'/><path d='M8 46C22 40 34 30 46 22' stroke-width='.7' opacity='.35'/>
+        <circle cx='68' cy='22' r='14' fill='#ffffff' fill-opacity='.5'/>
+        <path d='M68 15.5L74.2 20L71.8 27.3H64.2L61.8 20Z' fill='C' fill-opacity='.75' stroke-width='.8'/>
+        <path d='M68 15.5V8.3M74.2 20L81.2 17.8M71.8 27.3L76 33.4M64.2 27.3L60 33.4M61.8 20L54.8 17.8' stroke-width='.8'/>
+        <path d='M63 9.3L68 8.3L73 9.3M80 13L81.6 17.8L81.4 23M78 31.8L76 33.4L71 35.6M65 35.6L60 33.4L58 31.8M54.6 23L54.4 17.8L56 13' fill='C' fill-opacity='.35' stroke-width='.7'/>
+        <path d='M84 30q4 2 6 6M86 24q5 1 8 4' stroke-width='.7' opacity='.45'/>`,
+      ['#3e7a3a', '#9fd08a']) },
+    volleyball: { n: '排球', draw: (W, H, m, dark) => sport(W, H, m, dark, 190, `
+        <path d='M12 14V96M178 14V96' stroke-width='2.4'/><path d='M6 96H18M172 96H184'/>
+        <path d='M12 18H178' stroke-width='2.8'/><path d='M12 18H178' stroke='#ffffff' stroke-width='1.2' opacity='.6'/>
+        <path d='M12 48H178' stroke-width='1.2'/>
+        <g stroke-width='.45' opacity='.7'><path d='M12 25H178M12 31H178M12 37H178M12 43H178'/>${Array.from({ length: 27 }, (_, i) => `<path d='M${r1(18 + i * 6)} 20V48'/>`).join('')}</g>
+        <path d='M38 15V51M152 15V51' stroke='O' stroke-width='1.6'/><path d='M38 9V15M152 9V15' stroke='O' stroke-width='1.2'/>
+        <path d='M12 18L-4 96M178 18L194 96' stroke-width='.5' opacity='.5'/>`,
+      // 扣球：排球高高飞起，三片弧形拼块
+      `<path d='M8 56C16 40 26 30 40 24' stroke-width='.9' stroke-dasharray='2 3.2' opacity='.55'/>
+        <circle cx='62' cy='26' r='15' fill='O' fill-opacity='.2' stroke='O'/>
+        <path d='M62 11C56 18 55 28 62 26C70 24 72 32 75.6 35.6M47.2 24C53 22 60 22 62 26C64 30 59 37 52 37.6M62 26C67 20 75 18 77 23' stroke='O' stroke-width='.95'/>
+        <path d='M49.2 17.4Q56 15 62 11M75.4 33Q77 28 77 23' stroke='O' stroke-width='.7' opacity='.7'/>
+        <path d='M84 12l4-3M86 20l5-1M84 30l4 2' stroke-width='.8' opacity='.5'/>`,
+      ['#2f6fb0', '#8cc0f0']) },
+    tennis: { n: '网球', draw: (W, H, m, dark) => sport(W, H, m, dark, 200, `
+        <path d='M10 56V96M190 56V96' stroke-width='2.4'/>
+        <path d='M10 58Q100 64 190 58' stroke-width='2.6'/><path d='M10 58Q100 64 190 58' stroke='#ffffff' stroke-width='1.1' opacity='.65'/>
+        <g stroke-width='.4' opacity='.65'>${Array.from({ length: 30 }, (_, i) => `<path d='M${r1(16 + i * 6)} ${r1(59.4 + 12 * ((16 + i * 6 - 10) / 180) * (1 - (16 + i * 6 - 10) / 180))}V94'/>`).join('')}<path d='M10 66Q100 71 190 66M10 74Q100 78 190 74M10 82Q100 85 190 82M10 90Q100 92 190 90'/></g>
+        <path d='M100 61.6V94' stroke-width='1.6'/><path d='M10 94H190' stroke-width='1'/>
+        <path d='M0 96H200' stroke='G' stroke-width='.9' opacity='.6'/>`,
+      // 网球拍 + 一颗刚被击出的网球
+      `<g transform='rotate(-38 34 30)'><ellipse cx='34' cy='22' rx='13' ry='17' fill='C' fill-opacity='.05' stroke-width='1.6'/>
+        <path d='M27 7V37M31 5.4V38.8M35 5V39M39 5.6V38.6M23 10V34M45 10V34' stroke-width='.4'/><path d='M21.5 14H46.5M21 19H47M21 24H47M21.6 29H46.4M23 34H45' stroke-width='.4'/>
+        <path d='M30 38.4L32 46H36L38 38.4' stroke-width='1.1'/><path d='M32 46V62H36V46Z' fill='C' fill-opacity='.45' stroke-width='1'/></g>
+        <circle cx='74' cy='18' r='8.5' fill='O' fill-opacity='.55' stroke='O'/><path d='M66.4 14.6Q74 18 70 25.6M81.6 21.4Q74 18 78 10.4' stroke='#ffffff' stroke-width='1.1' opacity='.85'/>
+        <path d='M56 26q4-1 7-4M58 32q5-1 9-5' stroke-width='.8' opacity='.5'/>`,
+      ['#a8b82a', '#dceb6a']) },
+    pingpong: { n: '乒乓球', draw: (W, H, m, dark) => sport(W, H, m, dark, 180, `
+        <path d='M10 52H170V58H10Z' fill='C' fill-opacity='.22' stroke-width='1.1'/><path d='M10 52H170' stroke='#ffffff' stroke-width='.8' opacity='.7'/>
+        <path d='M90 52V58' stroke='#ffffff' stroke-width='.7' opacity='.7'/>
+        <path d='M90 40V52' stroke-width='1.3'/><path d='M84 40H96V52H84Z' fill='C' fill-opacity='.08' stroke-width='.6'/><path d='M84 44H96M84 48H96M87 40V52M90 40V52M93 40V52' stroke-width='.35'/>
+        <path d='M22 58L18 96M158 58L162 96M30 58L36 96M150 58L144 96' stroke-width='1.6'/><path d='M18 96h-4M162 96h4M36 96h3M144 96h-3' stroke-width='1.4'/>
+        <path d='M24 76H34M146 76H156' stroke-width='.8'/>`,
+      // 球拍 + 一颗弹起来的乒乓球（虚线画出弹跳）
+      `<g transform='rotate(28 30 30)'><circle cx='30' cy='22' r='15' fill='O' fill-opacity='.45' stroke='O' stroke-width='1.3'/>
+        <path d='M26 36.4Q30 39 34 36.4L33.4 58Q30 60 26.6 58Z' fill='#b08452' fill-opacity='.65' stroke-width='1'/><path d='M28 44H32M28 50H32' stroke-width='.5'/></g>
+        <path d='M50 56Q56 30 66 44Q72 20 80 26' stroke-dasharray='2 3' stroke-width='.85' opacity='.55'/>
+        <circle cx='82' cy='22' r='4.6' fill='#ffb24a' fill-opacity='.85' stroke='#c87a1e' stroke-width='.8'/>
+        <path d='M88 14l3-3M90 20l4-1' stroke-width='.7' opacity='.5'/>`,
+      ['#c8352f', '#f07a72']) },
 
     /* ---------- 城市地标（页底一条线描 + 右上角太阳飞鸟） ---------- */
     london: { n: '伦敦塔桥', draw: (W, H, m, dark) => landmark(W, H, m, dark, 176, `
