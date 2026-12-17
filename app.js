@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.9.7';
+const VERSION = 'V5.9.8';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -636,6 +636,7 @@ function renderEditor() {
   wy.innerHTML = '';
   wy.appendChild(frag);
   if (!wy.firstElementChild) wy.innerHTML = '<p><br></p>';
+  updBlank();
   if (HIST.id !== (cur && cur.id)) histReset(); else { HIST.brk = true; HIST.restoring = false; histRecord(); }
   setTimeout(() => { HIST.restoring = false; }, 0);
   fitStage(); scheduleMarkers();
@@ -946,6 +947,17 @@ function inlineShortcuts() {
   return false;
 }
 let composing = false;
+// 空白提示（V5.9.8）：只有真的一个字都没有、也不在输入法拼字中时才显示
+function updBlank() {
+  let c = false; try { c = composing; } catch {}
+  const empty = !c && !wy.textContent.replace(ZW, '').trim() && !wy.querySelector('img,figure,hr,li,pre,blockquote,h1,h2,h3');
+  wy.classList.toggle('blank', empty);
+}
+wy.addEventListener('compositionstart', () => wy.classList.remove('blank'));
+wy.addEventListener('compositionupdate', () => wy.classList.remove('blank'));
+wy.addEventListener('beforeinput', e => { if (/^insert/.test(e.inputType)) wy.classList.remove('blank'); });
+wy.addEventListener('input', () => updBlank());
+wy.addEventListener('compositionend', () => requestAnimationFrame(updBlank));
 wy.addEventListener('compositionstart', () => { composing = true; LetterHeads.ime(true); });
 wy.addEventListener('compositionend', () => { composing = false; LetterHeads.ime(false); inlineShortcuts(); syncFromEditor(); typewriter(); });
 wy.addEventListener('input', e => {
@@ -1014,7 +1026,7 @@ function histGo(d) {
   const ra = rangeAt(wy, s.a), rb = s.b !== s.a ? rangeAt(wy, s.b) : null, sel = getSelection();
   if (ra) { if (rb) ra.setEnd(rb.startContainer, rb.startOffset); sel.removeAllRanges(); sel.addRange(ra); }
   else if (wy.firstChild) setCaret(wy.firstChild, 0);
-  HIST.brk = true;
+  HIST.brk = true; updBlank();
   syncFromEditor(); typewriter();
   if (typeof markOutline === 'function') markOutline();
   setTimeout(() => { HIST.restoring = false; }, 0);

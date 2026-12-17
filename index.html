@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V5.9.7</title>
+<title>写信 · Letter V5.9.8</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%23233a66'/%3E%3Cpath d='M9 12H23M9 16H20M9 20H15' stroke='%23f4efe2' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='18.6' cy='20' r='2.1' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -132,7 +132,8 @@ body.selecting .toolbar{opacity:1!important}
 #sheetWrap{transform-origin:0 0;position:absolute;left:0;top:0}
 #writePaper{position:relative;box-shadow:0 1px 1px rgba(40,30,20,.08),0 10px 30px rgba(40,30,20,.12)}
 #wy{outline:0;caret-color:var(--acc);min-height:200px;white-space:pre-wrap;overflow-wrap:break-word}
-#wy:empty::before,#wy>p:only-child:has(br:only-child)::before{content:"开始你的书写……";opacity:.32;position:absolute;pointer-events:none;letter-spacing:.08em}
+/* 空白提示：由 app.js 在内容为空时给 #wy 加 .blank；一开始输入（含输入法拼字）就去掉（V5.9.8） */
+#wy.blank>:first-child::before{content:"开始你的书写……";opacity:.32;position:absolute;pointer-events:none;letter-spacing:.08em}
 #wy ::selection,#ed::selection{background:rgba(86,140,210,.24)}
 body.night #wy ::selection,body.night #ed::selection{background:rgba(120,170,235,.3)}
 #rail{transition:opacity .2s}body.selecting #rail{opacity:0}
@@ -343,7 +344,7 @@ body.night input[type=range]{accent-color:var(--ink)}
 #sceneBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none}
 #sceneGrain{position:absolute;inset:0;z-index:0;display:none;pointer-events:none;mix-blend-mode:overlay;opacity:.9}
 body.has-scene #sceneBg{display:block}body.has-scene.grain #sceneGrain{display:block}
-body.has-scene .desk{background:transparent;padding-top:max(150px,26vh)}
+body.has-scene .desk{background:transparent;padding-top:max(96px,14vh)}
 body.has-scene .desk::before{background:none}
 body.has-scene.night #sceneBg{filter:brightness(.9)}body.has-scene.night.scene-light #sceneBg{filter:brightness(.62) saturate(.85)}
 .main>.drawer,.main>.panel,.main>.desk{position:relative;z-index:1}
@@ -542,7 +543,7 @@ body.zen #platen,body.focus-hide #platen{display:none!important}
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹 · 字与墨 · 大纲"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V5.9.7</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V5.9.8</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <a class="ghdl" id="btnGh" href="https://github.com/zenmindtv/letter/releases" target="_blank" rel="noopener" aria-label="下载桌面版（GitHub）" data-tip="下载桌面版 · Windows / Mac（GitHub）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <button class="ib lang" id="btnLang" title="切换语言 · Language" data-noi18n>EN</button>
@@ -762,18 +763,18 @@ body.zen #platen,body.focus-hide #platen{display:none!important}
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="i18n.js?v=5.9.7"></script>
-<script src="vendor/marked.min.js?v=5.9.7"></script>
-<script src="textures.js?v=5.9.7"></script>
-<script src="decor.js?v=5.9.7"></script>
-<script src="heads.js?v=5.9.7"></script>
-<script src="sound.js?v=5.9.7"></script>
-<script src="scenes.js?v=5.9.7"></script>
-<script src="prompts.js?v=5.9.7"></script>
-<script src="photos.js?v=5.9.7"></script>
-<script src="paperphoto.js?v=5.9.7"></script>
-<script src="app.js?v=5.9.7"></script>
-<script src="export.js?v=5.9.7"></script>
-<script src="update.js?v=5.9.7"></script>
+<script src="i18n.js?v=5.9.8"></script>
+<script src="vendor/marked.min.js?v=5.9.8"></script>
+<script src="textures.js?v=5.9.8"></script>
+<script src="decor.js?v=5.9.8"></script>
+<script src="heads.js?v=5.9.8"></script>
+<script src="sound.js?v=5.9.8"></script>
+<script src="scenes.js?v=5.9.8"></script>
+<script src="prompts.js?v=5.9.8"></script>
+<script src="photos.js?v=5.9.8"></script>
+<script src="paperphoto.js?v=5.9.8"></script>
+<script src="app.js?v=5.9.8"></script>
+<script src="export.js?v=5.9.8"></script>
+<script src="update.js?v=5.9.8"></script>
 </body>
 </html>
