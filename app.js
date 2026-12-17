@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.9.1';
+const VERSION = 'V5.9.2';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1859,7 +1859,7 @@ function updateRail() {
   const c = caretInfo(), d = $('#desk').getBoundingClientRect();
   if (!c) { LetterHeads.place(0, 0, 0, 0, false); return; }
   const vis = c.bottom > d.top + 20 && c.bottom < d.bottom - 60;
-  LetterHeads.place(c.x, c.bottom, d.left, d.width - (document.getElementById('platen').classList.contains('on') ? 46 : 14), vis);
+  LetterHeads.place(c.x, c.bottom, d.left, d.width - (document.getElementById('platen').classList.contains('on') ? 56 : 14), vis);
   const pr = $('#writePaper').getBoundingClientRect();
   placeToolbar(c, pr, vis);
   const relX = (c.x - pr.left) / scale - c.L.m, line = Math.round((c.mid - pr.top) / scale / c.L.lh);
@@ -2248,28 +2248,51 @@ $('#aiCopy').addEventListener('click', async () => { const ok = await aiCopyText
 
 /* ---------- 打字机滚筒式滚动条：齿轮跟着转，滚动时有棘轮声 ---------- */
 (function platen() {
+  // 齿轮齿条（V5.9.2）：左边是固定的齿条，齿轮贴着它上下滚。
+  // 齿轮节圆半径 R、12 个齿，周节 PITCH = 2πR/12；齿条齿距相同，所以滚过的距离 = R × 转角，齿永远对得上。
   const P = $('#platen'), desk = $('.desk'), main = $('.main'), rod = P.querySelector('.rod'), gear = P.querySelector('.gear'), rot = P.querySelector('#gearRot');
-  const TOP = 22, BOT = 22;       // 齿轮中心能走到的上下边距
-  let lastY = desk.scrollTop, acc = 0, lastTick = 0, dragging = false;
+  const TOP = 30, BOT = 30, R = 12, PITCH = 2 * Math.PI * R / 12, ROD_TOP = 16;
+  let lastTooth = 0, lastTick = 0;
+  // 齿条的第 k 个齿中心在 TOP + k·PITCH：齿轮在最上面时，左侧正好是一个齿槽咬住它
+  rod.style.setProperty('--rk', (((TOP - ROD_TOP - PITCH / 2) % PITCH) + PITCH) % PITCH + 'px');
+  // 杆身跟着打字机字头换款式（V5.9.2）：没有导轨的字头用默认金属杆
+  let rodKey = '';
+  function paintRod() {
+    const len = rod.clientHeight; if (!len) return;
+    const key = LetterHeads.current + '|' + len; if (key === rodKey) return; rodKey = key;
+    const svg = LetterHeads.rodSVG(len);
+    let el = rod.querySelector('.rodbody');
+    if (!el) { el = document.createElement('div'); el.className = 'rodbody'; rod.prepend(el); }
+    el.innerHTML = svg; rod.classList.toggle('themed', !!svg);
+  }
+  addEventListener('letter-head', () => { rodKey = ''; requestAnimationFrame(paintRod); });
   function layout() {
     const max = desk.scrollHeight - desk.clientHeight;
     P.classList.toggle('on', max > 4 && !document.body.classList.contains('zen'));
+    requestAnimationFrame(paintRod);
     const r = desk.getBoundingClientRect(), m = main.getBoundingClientRect();
-    P.style.left = (r.right - m.left - 30) + 'px'; P.style.top = (r.top - m.top) + 'px'; P.style.height = r.height + 'px';
+    P.style.left = (r.right - m.left - 40) + 'px'; P.style.top = (r.top - m.top) + 'px'; P.style.height = r.height + 'px';
     place();
   }
+  function travel() {
+    const max = Math.max(1, desk.scrollHeight - desk.clientHeight), h = Math.max(0, P.clientHeight - TOP - BOT);
+    return h * Math.min(1, desk.scrollTop / max);
+  }
   function place() {
-    const max = Math.max(1, desk.scrollHeight - desk.clientHeight), h = P.clientHeight - TOP - BOT;
-    gear.style.top = (TOP + h * Math.min(1, desk.scrollTop / max)) + 'px';
-    rot.style.transform = `rotate(${desk.scrollTop * .9}deg)`;   // 往下滚，齿轮顺时针转
+    const t = travel();
+    gear.style.top = (TOP + t) + 'px';
+    // 贴着左边的齿条往下滚 = 顺时针；转角 = 走过的距离 / 半径
+    rot.style.transform = `rotate(${(t / R * 180 / Math.PI).toFixed(2)}deg)`;
+    return t;
   }
   desk.addEventListener('scroll', () => {
-    const y = desk.scrollTop, d = y - lastY; lastY = y; place();
-    // 每滚过一格（约 18px）咔一声；太快时最多每 32ms 一声，听起来像连续的棘轮
-    acc += d;
-    const now = performance.now();
-    if (Math.abs(acc) >= 18 && now - lastTick > 32) { LetterSound.ratchet(Math.sign(acc)); acc = 0; lastTick = now; }
-    if (Math.abs(acc) > 200) acc = Math.sign(acc) * 18;
+    const t = place(), tooth = Math.round(t / PITCH);
+    // 每走过一个齿「咔」一声；太快时最多每 28ms 一声
+    if (tooth !== lastTooth) {
+      const now = performance.now();
+      if (now - lastTick > 28) { LetterSound.ratchet(Math.sign(tooth - lastTooth)); lastTick = now; }
+      lastTooth = tooth;
+    }
   }, { passive: true });
   const toY = clientY => {
     const g = P.getBoundingClientRect(), h = P.clientHeight - TOP - BOT;
@@ -2277,16 +2300,17 @@ $('#aiCopy').addEventListener('click', async () => { const ok = await aiCopyText
   };
   rod.addEventListener('pointerdown', e => { if (e.target !== rod) return; desk.scrollTo({ top: toY(e.clientY), behavior: 'smooth' }); });
   gear.addEventListener('pointerdown', e => {
-    e.preventDefault(); dragging = true; P.classList.add('drag'); gear.setPointerCapture(e.pointerId);
-    const off = e.clientY - gear.getBoundingClientRect().top - 13;
+    e.preventDefault(); P.classList.add('drag'); gear.setPointerCapture(e.pointerId);
+    const off = e.clientY - gear.getBoundingClientRect().top - 17;
     const mv = ev => { desk.scrollTop = toY(ev.clientY - off); };
-    const up = () => { dragging = false; P.classList.remove('drag'); gear.removeEventListener('pointermove', mv); gear.removeEventListener('pointerup', up); gear.removeEventListener('pointercancel', up); };
+    const up = () => { P.classList.remove('drag'); gear.removeEventListener('pointermove', mv); gear.removeEventListener('pointerup', up); gear.removeEventListener('pointercancel', up); };
     gear.addEventListener('pointermove', mv); gear.addEventListener('pointerup', up); gear.addEventListener('pointercancel', up);
   });
   new ResizeObserver(layout).observe(desk);
   new ResizeObserver(layout).observe($('#sheetBox'));
   new MutationObserver(layout).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   addEventListener('resize', layout); setTimeout(layout, 300); layout();
+  lastTooth = Math.round(travel() / PITCH);
 })();
 
 applyNight(); buildScenes(); drawScene(); updateMix();

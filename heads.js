@@ -247,6 +247,7 @@ body.mdmode #rail{display:none!important}
   let cur = 'stone', spin = 0;
   function setStyle(id) {
     cur = HEADS[id] ? id : 'stone';
+    dispatchEvent(new CustomEvent('letter-head', { detail: cur }));
     const H = HEADS[cur], LT = H.light;
     el.classList.toggle('lit', !!LT); el.classList.toggle('flick', !!(LT && LT.flick));
     if (LT) [['--lc', LT.c], ['--la', LT.a], ['--ls', LT.s], ['--lsa', LT.sa], ['--le', LT.e + 'deg'], ['--ld', (LT.dir || 0) + 'deg'], ['--lw', (LT.w || 60) + 'deg'], ['--lr', (LT.r || LR) + 'px']].forEach(([k, v]) => el.style.setProperty(k, v));
@@ -285,5 +286,13 @@ body.mdmode #rail{display:none!important}
     return `<svg viewBox='-10 -4 120 58' width='120' height='58'><svg x='-10' y='0' width='120' height='60' overflow='hidden'>${rail3d(H, 'p' + id)}</svg>${cone}${head3d(H, 'h' + id)}</svg>`;
   }
   function ime() { /* V2.3 起不再在打拼音时移动导轨 */ }
-  window.LetterHeads = { HEADS, setStyle, place, strike, preview, el, ime };
+  // 右边翻页的竖杆（齿条）用当前字头同款的导轨：把横向导轨转 90°，导轨圆柱那一段（y 23–37）压成 6px 宽
+  function rodSVG(len) {
+    const H = HEADS[cur];
+    if (!H || !H.rail) return '';
+    const L = Math.ceil(len);
+    const body = rail3d(H, 'V').replace(/width='8000'/g, `width='${L + 20}'`).replace(/H8000/g, `H${L + 20}`);
+    return `<svg xmlns='http://www.w3.org/2000/svg' width='12' height='${L}' viewBox='0 0 12 ${L}'><defs><clipPath id='rodClipV'><rect x='2' y='0' width='6' height='${L}' rx='1.5'/></clipPath></defs><g clip-path='url(#rodClipV)'><g transform='translate(8 0) rotate(90) scale(1 ${(6 / 14).toFixed(4)}) translate(0 -23)'>${body}</g></g></svg>`;
+  }
+  window.LetterHeads = { HEADS, setStyle, place, strike, preview, el, ime, rodSVG, get current() { return cur; } };
 })();
