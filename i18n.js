@@ -40,7 +40,7 @@
   function t(key, ...args) { let i = 0; const f = lang === 'zh' ? key : (Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key); return f.replace(/\{\}/g, () => { const a = args[i++]; return a == null ? '' : a; }); }
 
   const SKIP = '#sheetBox,#ed,#pcText,#aiText,#docs .it>b,#docs .it>p,#outline button[data-i] span,script,style,textarea,[data-noi18n]';
-  const ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
+  const ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'data-tip'];
   const skip = el => !el || (el.closest && el.closest(SKIP));
   function textNode(n) { if (skip(n.parentElement)) return; const v = tr(n.data); if (v !== n.data) n.data = v; }
   function attrs(el) { if (skip(el)) return; for (const a of ATTRS) { const v = el.getAttribute(a); if (v && CJK.test(v)) { const r = tr(v); if (r !== v) el.setAttribute(a, r); } } }
@@ -48,7 +48,7 @@
     if (lang === 'zh' || !root) return;
     if (root.nodeType === 3) return textNode(root);
     if (root.nodeType !== 1 || skip(root)) return;
-    attrs(root); root.querySelectorAll('[title],[placeholder],[aria-label],[alt]').forEach(attrs);
+    attrs(root); root.querySelectorAll('[title],[placeholder],[aria-label],[alt],[data-tip]').forEach(attrs);
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) if (CJK.test(n.data)) textNode(n);
   }

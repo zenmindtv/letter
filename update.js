@@ -82,5 +82,6 @@
   }
   window.LetterUpdate = { check, promo, isDesktop, RELEASES };
   // Pake 的注入脚本在页面开始时就跑了，这里等页面稳定后再查，不抢首屏
-  addEventListener('load', () => setTimeout(() => (isDesktop() ? check() : promo()), isDesktop() ? 2500 : 8000));
+  // V5.9.6：网页版不再弹「写信有桌面版」，改成顶栏「使用说明」右边的 GitHub 下载按钮；桌面版的新安装包提示保留
+  addEventListener('load', () => { if (isDesktop()) setTimeout(check, 2500); });
 })();
