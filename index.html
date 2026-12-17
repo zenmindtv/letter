@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V6.5</title>
+<title>写信 · Letter V6.5.1</title>
 <script>try{var sk=localStorage.getItem('letter-skin');if(sk&&sk!=='dusk')document.documentElement.dataset.skin=sk}catch(e){}</script>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
@@ -524,8 +524,8 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
 
 
 /* 左右栏开关（V6.4）：同一个「窗框 + 侧栏」图标，左右镜像；展开时侧栏那一条填满、箭头朝外收，收起时只剩轮廓、箭头朝里展 */
-.ib.sidebtn,.ib.sidebtn.on,body.night .ib.sidebtn.on,html[data-skin] body .ib.sidebtn.on,html[data-skin] body .ib.sidebtn.on:hover{background:none;border-color:transparent;color:var(--ink)}
-.ib.sidebtn:hover,body.night .ib.sidebtn:hover,html[data-skin] body .ib.sidebtn:hover,html[data-skin] body .ib.sidebtn.on:hover{background:var(--well);color:var(--ink)}
+.ib.sidebtn,.ib.sidebtn.on,body.night .ib.sidebtn.on,html[data-skin] body .ib.sidebtn.on,html[data-skin] body .ib.sidebtn.on:hover,html[data-skin] body.night .ib.sidebtn.on,html[data-skin] body:not(.night) .ib.sidebtn.on{background:none;border-color:transparent;color:var(--ink)}
+.ib.sidebtn:hover,body.night .ib.sidebtn:hover,html[data-skin] body .ib.sidebtn:hover,html[data-skin] body .ib.sidebtn.on:hover,html[data-skin] body.night .ib.sidebtn.on:hover,html[data-skin] body:not(.night) .ib.sidebtn.on:hover{background:var(--well);color:var(--ink)}
 .ib.sidebtn svg .sfill{fill:currentColor;stroke:none;opacity:0;transition:opacity .18s}
 .ib.sidebtn.on svg .sfill{opacity:.85}
 .ib.sidebtn svg .so{display:none}.ib.sidebtn.on svg .so{display:inline}.ib.sidebtn.on svg .sc{display:none}
@@ -601,7 +601,7 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
 
 /* ---------- 界面色系（V6.4）：点左上角「写信」图标切换，记在 localStorage「letter-skin」 ----------
    黄昏紫金（默认，含原来的白天 / 夜晚）· 森林夜色（参考宫崎骏《龙猫》）· 情书雪白（参考岩井俊二《情书》）
-   只换界面，不动纸面、墨色和场景。森林、雪白各自固定明暗，右下角白天 / 夜晚只影响桌面场景。 */
+   只换界面，不动纸面、墨色和场景。三套都有白天 / 夜晚两版（V6.5.1 补上森林的白天、雪白的夜晚）。 */
 .brand{position:relative}
 .skinBtn{border:0;padding:0;margin:0;background:none;cursor:pointer;display:grid;border-radius:6px;transition:transform .2s}
 .skinBtn:hover{transform:rotate(-8deg) scale(1.1)}
@@ -634,12 +634,35 @@ html[data-skin=snow] body .btn.dark:hover,html[data-skin=snow] body .ib.on:hover
 html[data-skin=snow] body .papers .sw,html[data-skin=snow] body .decors .sw{border-color:var(--line2)}
 html[data-skin=snow] body.night:not(.has-scene):not(.zen) .desk::before{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.45),transparent 60%)}
 html[data-skin=snow] body ::selection{background:rgba(110,147,180,.28)}
+/* 森林 · 白天（V6.5.1）：青苔米白底、深森林绿字、草绿强调 */
+html[data-skin=forest] body:not(.night){--bg:#edf1e6;--panel:#f6f8f0;--ink:#1e4234;--muted:#5d7464;--faint:#97a999;--line:#dce5d3;--line2:#c4d2bd;--well:#e3eadb;--acc:#4c943b;--acc-soft:#dcecd1;--desk:#e2e9d8;--card:#fbfcf6;--on-ink:#f2f6e8;--ink-hi:#0f261b;--glass:rgba(246,248,240,.92);--glass2:rgba(246,248,240,.97);--amber:#5fa84a;--mauve:#c9577d;--sh:0 1px 2px rgba(30,66,52,.06),0 8px 24px rgba(30,66,52,.09);color-scheme:light}
+html[data-skin=forest] body:not(.night) .top{background:linear-gradient(180deg,#f8faf3,#f3f6ec)}
+html[data-skin=forest] body:not(.night) .brand{color:var(--ink)}
+html[data-skin=forest] body:not(.night) .status,html[data-skin=forest] body:not(.night) .toolbar .bar{background:var(--glass)}
+html[data-skin=forest] body:not(.night) .toolbar button:hover{background:rgba(76,148,59,.1)}
+html[data-skin=forest] body:not(.night) .drawer,html[data-skin=forest] body:not(.night) .panel{background:linear-gradient(180deg,#f7f9f2,#f1f5ea)}
+html[data-skin=forest] body:not(.night) .status button.on,html[data-skin=forest] body:not(.night) .btn.dark,html[data-skin=forest] body:not(.night) .ib.on{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+html[data-skin=forest] body:not(.night) .btn.dark:hover,html[data-skin=forest] body:not(.night) .ib.on:hover{background:var(--ink-hi);border-color:var(--ink-hi)}
+html[data-skin=forest] body:not(.night) .papers .sw,html[data-skin=forest] body:not(.night) .decors .sw{border-color:var(--line2)}
+html[data-skin=forest] body:not(.night):not(.has-scene):not(.zen) .desk::before{background:radial-gradient(ellipse at 50% 0%,rgba(134,196,109,.12),transparent 60%)}
+html[data-skin=forest] body:not(.night) ::selection{background:rgba(201,87,125,.22)}
+/* 雪白 · 夜晚（V6.5.1）：雪夜深蓝灰底、雪白字、冰蓝强调 */
+html[data-skin=snow] body.night{--bg:#141b22;--panel:#19222b;--ink:#eaf2f6;--muted:#a3b6c2;--faint:#6f8492;--line:#25313c;--line2:#33424f;--well:#202b35;--acc:#8fb8d8;--acc-soft:#22323f;--desk:#0f151b;--card:#1e2933;--on-ink:#141b22;--ink-hi:#fff;--glass:rgba(25,34,43,.9);--glass2:rgba(25,34,43,.96);--amber:#8fb8d8;--mauve:#d6a3a9;--sh:0 1px 2px rgba(0,0,0,.35),0 10px 30px rgba(0,5,12,.45);color-scheme:dark}
+html[data-skin=snow] body.night .top{background:linear-gradient(180deg,#1c2630,#19222b)}
+html[data-skin=snow] body.night .status,html[data-skin=snow] body.night .toolbar .bar{background:rgba(25,34,43,.92)}
+html[data-skin=snow] body.night .toolbar button:hover{background:rgba(143,184,216,.12)}
+html[data-skin=snow] body.night .drawer,html[data-skin=snow] body.night .panel{background:linear-gradient(180deg,#1b242d,#161e26)}
+html[data-skin=snow] body.night .status button.on,html[data-skin=snow] body.night .btn.dark,html[data-skin=snow] body.night .ib.on{background:var(--amber);border-color:var(--amber);color:#111820}
+html[data-skin=snow] body.night .btn.dark:hover,html[data-skin=snow] body.night .ib.on:hover{background:#a9c9e2;border-color:#a9c9e2}
+html[data-skin=snow] body.night .papers .sw,html[data-skin=snow] body.night .decors .sw{border-color:rgba(255,255,255,.1)}
+html[data-skin=snow] body.night:not(.has-scene):not(.zen) .desk::before{background:radial-gradient(ellipse at 50% 0%,rgba(143,184,216,.08),transparent 60%)}
+html[data-skin=snow] body.night ::selection{background:rgba(214,163,169,.3)}
 </style>
 </head>
 <body class="panel-open">
 <header class="top">
   <button class="ib sidebtn" id="btnDrawer" title="收起左栏（信件夹 · 字与墨 · 大纲）"><svg class="i side" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path class="sfill" d="M6.5 4.5H9.5V19.5H6.5A3 3 0 0 1 3.5 16.5V7.5A3 3 0 0 1 6.5 4.5Z"/><path d="M9.5 4.5v15"/><path class="sarr so" d="M15.5 9.5L13 12l2.5 2.5"/><path class="sarr sc" d="M13.5 9.5L16 12l-2.5 2.5"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V6.5</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V6.5.1</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <a class="ghdl" id="btnGh" href="https://github.com/zenmindtv/letter/releases" target="_blank" rel="noopener" aria-label="下载桌面版（GitHub）" data-tip="下载桌面版 · Windows / Mac（GitHub）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <button class="ib lang" id="btnLang" title="切换语言 · Language" data-noi18n>EN</button>
@@ -864,20 +887,20 @@ html[data-skin=snow] body ::selection{background:rgba(110,147,180,.28)}
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="i18n.js?v=6.5"></script>
-<script src="vendor/marked.min.js?v=6.5"></script>
-<script src="textures.js?v=6.5"></script>
-<script src="decor.js?v=6.5"></script>
-<script src="heads.js?v=6.5"></script>
-<script src="sound.js?v=6.5"></script>
-<script src="scenes.js?v=6.5"></script>
-<script src="prompts.js?v=6.5"></script>
-<script src="photos.js?v=6.5"></script>
-<script src="aged.js?v=6.5"></script>
-<script src="paperphoto.js?v=6.5"></script>
-<script src="app.js?v=6.5"></script>
-<script src="export.js?v=6.5"></script>
-<script src="update.js?v=6.5"></script>
-<script src="skin.js?v=6.5"></script>
+<script src="i18n.js?v=6.5.1"></script>
+<script src="vendor/marked.min.js?v=6.5.1"></script>
+<script src="textures.js?v=6.5.1"></script>
+<script src="decor.js?v=6.5.1"></script>
+<script src="heads.js?v=6.5.1"></script>
+<script src="sound.js?v=6.5.1"></script>
+<script src="scenes.js?v=6.5.1"></script>
+<script src="prompts.js?v=6.5.1"></script>
+<script src="photos.js?v=6.5.1"></script>
+<script src="aged.js?v=6.5.1"></script>
+<script src="paperphoto.js?v=6.5.1"></script>
+<script src="app.js?v=6.5.1"></script>
+<script src="export.js?v=6.5.1"></script>
+<script src="update.js?v=6.5.1"></script>
+<script src="skin.js?v=6.5.1"></script>
 </body>
 </html>
