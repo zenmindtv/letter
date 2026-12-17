@@ -26,11 +26,11 @@
 
 ## 字体授权
 
-思源宋体 / 思源黑体、霞鹜文楷、站酷小薇 / 站酷快乐 / 站酷庆科黄油体、龙藏体、马善政毛笔楷书、志莽行书、Caveat、Lora、Crimson Text、Anonymous Pro、EB Garamond、Playfair Display 均为 SIL Open Font License；Special Elite 为 Apache License 2.0；悠哉字体、小赖字体同为 OFL 授权的开源字体。授权文本见 `fonts/OFL-*.txt`。
+思源宋体 / 思源黑体、霞鹜文楷、站酷小薇 / 站酷快乐 / 站酷庆科黄油体、Caveat、Lora、Crimson Text、Anonymous Pro、EB Garamond、Playfair Display 均为 SIL Open Font License；Special Elite 为 Apache License 2.0；悠哉字体、小赖字体同为 OFL 授权的开源字体。授权文本见 `fonts/OFL-*.txt`。
 
 V4.8 新增（文件由「中文网字计划」npm 包 @chinese-fonts/* 的分片合并、按常用 7000 字子集化；英文来自 google/fonts）：
 - SIL OFL：得意黑 Smiley Sans、寒蝉全圆体、猫啃网糖圆体、玄冬楷书、Courier Prime、Cormorant Garamond、Libre Baskerville、Dancing Script
-- 作者声明免费商用（非 OFL，正式商用前请再核对官方授权页）：优设标题黑（优设网）、千图笔锋手写体（千图网）、演示悠然小楷、字制区喜脉喜欢体
+- 作者声明免费商用（非 OFL，正式商用前请再核对官方授权页）：优设标题黑（优设网）
 
 部署：推送到 `main` 后 Cloudflare Pages 自动发布。
 

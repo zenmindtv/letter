@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.9.6';
+const VERSION = 'V5.9.7';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -93,26 +93,20 @@ const FONTS = [
   { id: 'chill',   g: '中文', n: '寒蝉全圆体', fam: ['LT ChillRound'], stack: `"LT ChillRound",${CJK_SANS},sans-serif`, ls: '.03em' },
   { id: 'maoken',  g: '中文', n: '猫啃糖圆',  fam: ['LT MaoKen'], stack: `"LT MaoKen",${CJK_SANS},sans-serif`, ls: '.03em' },
   { id: 'youshe',  g: '中文', n: '优设标题黑', fam: ['LT YouShe'], stack: `"LT YouShe",${CJK_SANS},sans-serif`, ls: '.05em', scale: 1.04 },
-  { id: 'yozai',   g: '手写', n: '悠哉钢笔',  fam: ['LT Yozai'], stack: `"LT Yozai",${CJK_SERIF},serif`, ls: '.02em' },
-  { id: 'xiaolai', g: '手写', n: '小赖手写',  fam: ['LT Xiaolai'], stack: `"LT Xiaolai",${CJK_SANS},sans-serif`, ls: '.02em' },
-  { id: 'longcang',g: '手写', n: '龙藏行书',  fam: ['LT LongCang'], stack: `"LT LongCang",${CJK_SERIF},serif`, ls: '.04em', scale: 1.12 },
-  { id: 'mashan',  g: '手写', n: '马善政毛笔', fam: ['LT MaShanZheng'], stack: `"LT MaShanZheng",${CJK_SERIF},serif`, ls: '.04em', scale: 1.08 },
-  { id: 'zhimang', g: '手写', n: '志莽行书',  fam: ['LT ZhiMangXing'], stack: `"LT ZhiMangXing",${CJK_SERIF},serif`, ls: '.04em', scale: 1.12 },
-  { id: 'qiantu',  g: '手写', n: '千图笔锋',  fam: ['LT QianTu'], stack: `"LT QianTu",${CJK_SERIF},serif`, ls: '.04em', scale: 1.06 },
-  { id: 'zizhi',   g: '手写', n: '喜欢体钢笔', fam: ['LT ZiZhi'], stack: `"LT ZiZhi",${CJK_SANS},sans-serif`, ls: '.02em', scale: 1.12 },
-  { id: 'youran',  g: '手写', n: '悠然小楷',  fam: ['LT YouRan'], stack: `"LT YouRan",${CJK_SERIF},serif`, ls: '.04em', scale: 1.2 },
-  { id: 'xuandong',g: '手写', n: '玄冬楷书',  fam: ['LT Xuandong'], stack: `"LT Xuandong",${CJK_SERIF},serif`, ls: '.03em' },
-  { id: 'caveat',  g: '手写', n: 'Caveat 手写', fam: ['LT Caveat', 'LT Xiaolai'], stack: `"LT Caveat","LT Xiaolai",sans-serif`, ls: '0', scale: 1.12, sample: 'Dear friend' },
-  { id: 'lora',    g: '英文（中文配思源宋体）', n: 'Lora 衬线', fam: ['LT Lora', 'LT NotoSerifSC'], stack: `"LT Lora",${CJK_SERIF},serif`, ls: '0', sample: 'Dear friend' },
-  { id: 'crimson', g: '英文（中文配思源宋体）', n: 'Crimson 书卷', fam: ['LT Crimson', 'LT NotoSerifSC'], stack: `"LT Crimson",${CJK_SERIF},serif`, ls: '0', scale: 1.08, sample: 'Dear friend' },
-  { id: 'typewriter', g: '英文（中文配思源宋体）', n: 'Anonymous 等宽', fam: ['LT Anonymous', 'LT NotoSerifSC'], stack: `"LT Anonymous",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
-  { id: 'garamond', g: '英文（中文配思源宋体）', n: 'EB Garamond 古典', fam: ['LT EBGaramond', 'LT NotoSerifSC'], stack: `"LT EBGaramond",${CJK_SERIF},serif`, ls: '0', scale: 1.08, sample: 'Dear friend' },
-  { id: 'playfair', g: '英文（中文配思源宋体）', n: 'Playfair 优雅', fam: ['LT Playfair', 'LT NotoSerifSC'], stack: `"LT Playfair",${CJK_SERIF},serif`, ls: '0', sample: 'Dear friend' },
-  { id: 'courier',  g: '英文（中文配思源宋体）', n: 'Courier Prime 打字机', fam: ['LT CourierPrime', 'LT NotoSerifSC'], stack: `"LT CourierPrime",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
-  { id: 'cormorant', g: '英文（中文配思源宋体）', n: 'Cormorant 雅致', fam: ['LT Cormorant', 'LT NotoSerifSC'], stack: `"LT Cormorant",${CJK_SERIF},serif`, ls: '0', scale: 1.14, sample: 'Dear friend' },
-  { id: 'baskerville', g: '英文（中文配思源宋体）', n: 'Baskerville 书信', fam: ['LT Baskerville', 'LT NotoSerifSC'], stack: `"LT Baskerville",${CJK_SERIF},serif`, ls: '0', scale: .94, sample: 'Dear friend' },
-  { id: 'dancing',  g: '英文（中文配思源宋体）', n: 'Dancing 花体', fam: ['LT Dancing', 'LT NotoSerifSC'], stack: `"LT Dancing",${CJK_SERIF},cursive`, ls: '0', scale: 1.18, sample: 'Dear friend' },
-  { id: 'elite',    g: '英文（中文配思源宋体）', n: 'Special Elite 打字机', fam: ['LT SpecialElite', 'LT NotoSerifSC'], stack: `"LT SpecialElite",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
+  { id: 'yozai',   g: '中文', n: '悠哉钢笔',  fam: ['LT Yozai'], stack: `"LT Yozai",${CJK_SERIF},serif`, ls: '.02em' },
+  { id: 'xiaolai', g: '中文', n: '小赖手写',  fam: ['LT Xiaolai'], stack: `"LT Xiaolai",${CJK_SANS},sans-serif`, ls: '.02em' },
+  { id: 'xuandong',g: '中文', n: '玄冬楷书',  fam: ['LT Xuandong'], stack: `"LT Xuandong",${CJK_SERIF},serif`, ls: '.03em' },
+  { id: 'lora',    g: '英文', n: 'Lora 衬线', fam: ['LT Lora', 'LT NotoSerifSC'], stack: `"LT Lora",${CJK_SERIF},serif`, ls: '0', sample: 'Dear friend' },
+  { id: 'crimson', g: '英文', n: 'Crimson 书卷', fam: ['LT Crimson', 'LT NotoSerifSC'], stack: `"LT Crimson",${CJK_SERIF},serif`, ls: '0', scale: 1.08, sample: 'Dear friend' },
+  { id: 'typewriter', g: '英文', n: 'Anonymous 等宽', fam: ['LT Anonymous', 'LT NotoSerifSC'], stack: `"LT Anonymous",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
+  { id: 'garamond', g: '英文', n: 'EB Garamond 古典', fam: ['LT EBGaramond', 'LT NotoSerifSC'], stack: `"LT EBGaramond",${CJK_SERIF},serif`, ls: '0', scale: 1.08, sample: 'Dear friend' },
+  { id: 'playfair', g: '英文', n: 'Playfair 优雅', fam: ['LT Playfair', 'LT NotoSerifSC'], stack: `"LT Playfair",${CJK_SERIF},serif`, ls: '0', sample: 'Dear friend' },
+  { id: 'courier',  g: '英文', n: 'Courier Prime 打字机', fam: ['LT CourierPrime', 'LT NotoSerifSC'], stack: `"LT CourierPrime",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
+  { id: 'cormorant', g: '英文', n: 'Cormorant 雅致', fam: ['LT Cormorant', 'LT NotoSerifSC'], stack: `"LT Cormorant",${CJK_SERIF},serif`, ls: '0', scale: 1.14, sample: 'Dear friend' },
+  { id: 'baskerville', g: '英文', n: 'Baskerville 书信', fam: ['LT Baskerville', 'LT NotoSerifSC'], stack: `"LT Baskerville",${CJK_SERIF},serif`, ls: '0', scale: .94, sample: 'Dear friend' },
+  { id: 'dancing',  g: '英文', n: 'Dancing 花体', fam: ['LT Dancing', 'LT NotoSerifSC'], stack: `"LT Dancing",${CJK_SERIF},cursive`, ls: '0', scale: 1.18, sample: 'Dear friend' },
+  { id: 'elite',    g: '英文', n: 'Special Elite 打字机', fam: ['LT SpecialElite', 'LT NotoSerifSC'], stack: `"LT SpecialElite",${CJK_SERIF},monospace`, ls: '0', sample: 'Dear friend' },
+  { id: 'caveat',  g: '英文', n: 'Caveat 手写', fam: ['LT Caveat', 'LT Xiaolai'], stack: `"LT Caveat","LT Xiaolai",sans-serif`, ls: '0', scale: 1.12, sample: 'Dear friend' },
 ];
 const fontById = id => FONTS.find(f => f.id === id) || FONTS[0];
 
@@ -120,8 +114,11 @@ const DEFAULTS = { paper: 'plain', paperColor: '#fbfaf6', material: 'smooth', ru
 /** 旧版设置升级：V1 的纸张 id / 墨色 id 换成颜色 + 材质 */
 const OLD_PAPER = { plain: 'plain', cream: 'cream', red: 'red', grid: 'grid', dots: 'dots', kraft: 'kraft', rose: 'rose', sage: 'sage', night: 'night' };
 const OLD_INK = { black: '#1d1b18', blue: '#1e2c4c', brown: '#4b3324', red: '#7b2430', green: '#23453a', white: '#f1ece0' };
+// V5.9.7 删掉的 6 款手写字：旧信改用风格最接近的保留字体
+const FONT_GONE = { longcang: 'xuandong', mashan: 'xuandong', zhimang: 'xuandong', qiantu: 'xuandong', youran: 'xuandong', zizhi: 'yozai' };
 function normalizeS(s) {
   s = Object.assign({}, s);
+  if (FONT_GONE[s.font]) s.font = FONT_GONE[s.font];
   if (!s.v) {
     const pr = PRESETS.find(p => p.id === OLD_PAPER[s.paper]) || PRESETS[0];
     s.paper = pr.id; s.paperColor = pr.c; s.material = pr.mat; s.rule = pr.rule;
