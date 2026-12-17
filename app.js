@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V6.1';
+const VERSION = 'V6.2';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -1693,6 +1693,7 @@ function fixInk() {
 }
 function syncPanel() {
   const s = cur.s;
+  requestAnimationFrame(() => typeof paintRanges === 'function' && paintRanges());
   const hasPP = !!(s.photo && LetterPaperPhoto.url(s.photo.id));
   $('#photoPaper').classList.toggle('has', hasPP);
   $('#ppUpload').textContent = hasPP ? '换一张' : '上传照片';
@@ -2146,6 +2147,11 @@ document.addEventListener('keydown', e => {
 addEventListener('resize', () => { fitStage(); updateRail(); scheduleMarkers(); placeNav(); });
 addEventListener('mousemove', () => document.body.classList.remove('typing'), { passive: true });
 addEventListener('resize', () => requestAnimationFrame(placeToolbar));
+// 滑杆琥珀色填充：按当前值写 --p（拖动时 + 面板同步后 + 程序改值后）
+function paintRange(r) { const mn = +r.min || 0, mx = +r.max || 100, v = +r.value; r.style.setProperty('--p', ((v - mn) / (mx - mn || 1) * 100).toFixed(1) + '%'); }
+function paintRanges() { document.querySelectorAll('input[type=range]').forEach(paintRange); }
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[type=range]')) paintRange(e.target); }, true);
+setInterval(paintRanges, 1500); setTimeout(paintRanges, 300);
 new ResizeObserver(() => requestAnimationFrame(placeToolbar)).observe($('#desk'));
 addEventListener('beforeunload', e => {
   if (mode === 'write') syncFromEditor(true); clearTimeout(saveT); saveDocs();

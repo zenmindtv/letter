@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V6.1</title>
+<title>写信 · Letter V6.2</title>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%23233a66'/%3E%3Cpath d='M9 12H23M9 16H20M9 20H15' stroke='%23f4efe2' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='18.6' cy='20' r='2.1' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -44,8 +44,8 @@
 @font-face{font-family:"LT Playfair";src:url(fonts/Playfair-Italic.woff) format("woff");font-weight:400 900;font-style:italic;font-display:block}
 @font-face{font-family:"LT SpecialElite";src:url(fonts/SpecialElite.woff) format("woff");font-display:block}
 
-:root{--bg:#f3f1ed;--panel:#fcfbf9;--ink:#1d1c1a;--muted:#77726a;--faint:#a7a196;--line:#e7e3dc;--line2:#d9d3c8;--well:#e8e4dd;--acc:#d9472b;--acc-soft:#fbe8e2;--desk:#e6e1d8;--card:#fff;--on-ink:#fff;--ink-hi:#000;--glass:rgba(252,251,249,.92);--glass2:rgba(252,251,249,.97);--top:56px;--drawer:280px;--insp:300px;
-  --sh:0 1px 2px rgba(30,20,10,.05),0 8px 24px rgba(30,20,10,.06)}
+:root{--bg:#f2ece5;--panel:#faf6f0;--ink:#2e264d;--muted:#75688a;--faint:#a89cb2;--line:#e5dbd0;--line2:#d4c6bb;--well:#ece2d8;--acc:#e08a4f;--acc-soft:#fbe6d4;--desk:#e8dfd6;--card:#fffaf3;--on-ink:#fff4d6;--ink-hi:#1e1838;--glass:rgba(250,246,240,.92);--glass2:rgba(250,246,240,.97);--mauve:#a86a8c;--amber:#f2a96b;--top:56px;--drawer:280px;--insp:300px;
+  --sh:0 1px 2px rgba(46,38,77,.06),0 8px 24px rgba(46,38,77,.08)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -336,7 +336,7 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 .phpop .pp-tip{color:var(--faint);margin-top:9px;line-height:1.45}
 
 /* —— 夜晚模式：只换界面颜色，信纸本身不变 —— */
-body.night{--bg:#1b1a18;--panel:#22211f;--ink:#ece6da;--muted:#a59e92;--faint:#716b62;--line:#353330;--line2:#46433e;--well:#302e2b;--acc:#e8684d;--acc-soft:#3a2620;--desk:#181715;--card:#2a2826;--on-ink:#1b1a18;--ink-hi:#fff;--glass:rgba(34,33,31,.9);--glass2:rgba(34,33,31,.96);--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+body.night{--bg:#15132a;--panel:#1b1831;--ink:#fff4d6;--muted:#bcb0c9;--faint:#7e7598;--line:#2c2747;--line2:#3c3560;--well:#272241;--acc:#f2a96b;--acc-soft:#3b2b36;--desk:#110f22;--card:#221e3b;--on-ink:#15132a;--ink-hi:#fff;--glass:rgba(27,24,49,.9);--glass2:rgba(27,24,49,.96);--mauve:#c38aa8;--amber:#f2a96b;--sh:0 1px 2px rgba(0,0,0,.35),0 10px 30px rgba(5,3,20,.45);color-scheme:dark}
 body.night .desk::before{background:radial-gradient(ellipse at 50% 0%,rgba(255,240,210,.05),transparent 60%)}
 body.night .papers .sw,body.night .decors .sw{border-color:rgba(255,255,255,.1)}
 body.night input[type=range]{accent-color:var(--ink)}
@@ -483,6 +483,40 @@ body.zen #platen,body.focus-hide #platen{display:none!important}
 .agedRow{display:flex;align-items:center;gap:8px;margin:2px 0}.agedRow span{width:56px;flex:none;font-size:12px;color:var(--muted);cursor:help}.agedRow input{flex:1;min-width:0}.agedRow b{width:30px;text-align:right;font-size:11.5px;color:var(--faint);font-weight:500;font-variant-numeric:tabular-nums}
 .agedOff{margin-left:auto;border:0;background:none;color:var(--faint);font-size:11.5px;cursor:pointer;padding:0}.agedOff:hover{color:var(--ink)}
 .sub:has(.agedOff){display:flex;align-items:center;gap:6px}
+
+/* ---------- 暮色配色（V6.2）：参考「黄昏紫金」——暮色靛紫 #2E264D · 晚霞藕粉 #A86A8C · 落日琥珀 #F2A96B · 眩光金白 #FFF4D6 ---------- */
+input[type=range]{accent-color:var(--amber)!important}
+.chk input{accent-color:var(--amber)}
+.dsh{letter-spacing:.06em}
+.sub{letter-spacing:.08em;color:var(--muted);font-weight:600}
+.sub b{color:var(--acc);font-weight:600;letter-spacing:.02em}
+.brand small{letter-spacing:.08em;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:10.5px}
+.seg button.on{box-shadow:0 1px 2px rgba(46,38,77,.12),inset 0 -2px 0 var(--amber)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.btn.dark:hover{background:var(--ink-hi);border-color:var(--ink-hi)}
+.top{background:linear-gradient(180deg,var(--panel),var(--panel)),var(--panel);box-shadow:inset 0 -1px 0 var(--line)}
+body.night .top{background:linear-gradient(180deg,#1f1b38,#1b1831)}
+body.night .brand{color:#fff4d6}
+.status{border-color:var(--line2)}
+body.night .status,body.night .toolbar .bar{background:rgba(27,24,49,.92)}
+.toolbar button:hover,.status button:hover{color:var(--acc)}
+body.night .toolbar button:hover{background:rgba(242,169,107,.12)}
+/* 选中的卡片 / 色块边框带一点琥珀光 */
+.colors button.on,.fonts button.on,.papers button.on{box-shadow:0 0 0 1.5px var(--amber)}
+body.night .drawer,body.night .panel{background:linear-gradient(180deg,#1d1a34,#18152c)}
+::selection{background:rgba(168,106,140,.28)}
+/* 夜晚：主按钮用落日琥珀，不用大块金白 */
+body.night .status button.on,body.night .btn.dark,body.night .ib.on{background:var(--amber);border-color:var(--amber);color:#1b1530}
+body.night .btn.dark:hover,body.night .ib.on:hover{background:#f6bb86;border-color:#f6bb86}
+/* 滑杆：细轨道 + 琥珀色填充（--p 由 app.js 按当前值写入） */
+input[type=range]{-webkit-appearance:none;appearance:none;height:18px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--amber) 0 var(--p,50%),var(--line2) var(--p,50%) 100%)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--line2)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--amber)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;margin-top:-5px;background:var(--card);border:2px solid var(--amber);box-shadow:0 1px 3px rgba(46,38,77,.25)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--amber)}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
+
 </style>
 <style id="paper-css">
 .lt-page{position:relative;overflow:hidden;color:var(--ink-c);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls,0);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;box-sizing:border-box}
@@ -556,7 +590,7 @@ body.zen #platen,body.focus-hide #platen{display:none!important}
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="信件夹 · 字与墨 · 大纲"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V6.1</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V6.2</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <a class="ghdl" id="btnGh" href="https://github.com/zenmindtv/letter/releases" target="_blank" rel="noopener" aria-label="下载桌面版（GitHub）" data-tip="下载桌面版 · Windows / Mac（GitHub）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <button class="ib lang" id="btnLang" title="切换语言 · Language" data-noi18n>EN</button>
@@ -781,19 +815,19 @@ body.zen #platen,body.focus-hide #platen{display:none!important}
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="i18n.js?v=6.1"></script>
-<script src="vendor/marked.min.js?v=6.1"></script>
-<script src="textures.js?v=6.1"></script>
-<script src="decor.js?v=6.1"></script>
-<script src="heads.js?v=6.1"></script>
-<script src="sound.js?v=6.1"></script>
-<script src="scenes.js?v=6.1"></script>
-<script src="prompts.js?v=6.1"></script>
-<script src="photos.js?v=6.1"></script>
-<script src="aged.js?v=6.1"></script>
-<script src="paperphoto.js?v=6.1"></script>
-<script src="app.js?v=6.1"></script>
-<script src="export.js?v=6.1"></script>
-<script src="update.js?v=6.1"></script>
+<script src="i18n.js?v=6.2"></script>
+<script src="vendor/marked.min.js?v=6.2"></script>
+<script src="textures.js?v=6.2"></script>
+<script src="decor.js?v=6.2"></script>
+<script src="heads.js?v=6.2"></script>
+<script src="sound.js?v=6.2"></script>
+<script src="scenes.js?v=6.2"></script>
+<script src="prompts.js?v=6.2"></script>
+<script src="photos.js?v=6.2"></script>
+<script src="aged.js?v=6.2"></script>
+<script src="paperphoto.js?v=6.2"></script>
+<script src="app.js?v=6.2"></script>
+<script src="export.js?v=6.2"></script>
+<script src="update.js?v=6.2"></script>
 </body>
 </html>
