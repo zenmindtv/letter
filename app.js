@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V6.5.1';
+const VERSION = 'V6.6';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -355,10 +355,31 @@ function paperStyle(s, L, fixedHeight) {
     `--ink-c:${ink}`, `--muted-c:${hexA(ink.length === 7 ? ink : '#1d1b18', .62)}`, `--rule-c:${P.rule}`,
     `--hl:${dark ? 'rgba(230,190,80,.28)' : 'rgba(240,200,60,.38)'}`,
     `--ff:${f.stack}`, `--fs:${fs}px`, `--lh:${lh}px`, `--ls:${L.ls}`,
-  ].concat(window.LetterAged && LetterAged.on(s.aged) ? (A => [`--aged:url("${LetterAged.maskURL(A.m, A.w, A.d)}")`])(LetterAged.norm(s.aged)) : []).concat(M.mask ? deckleMask(L, M.mask === 'torn') : []).join(';');
+  ].concat(sunVars(s, F)).concat(window.LetterAged && LetterAged.on(s.aged) ? (A => [`--aged:url("${LetterAged.maskURL(A.m, A.w, A.d)}")`])(LetterAged.norm(s.aged)) : []).concat(M.mask ? deckleMask(L, M.mask === 'torn') : []).join(';');
+}
+
+/* 阳光（V6.6）：在纸上洒一道光。s.sun = { on, dir 0–360（光从哪个方向来，0 = 上方，顺时针）, temp 0–1（暖 → 冷）, w 10–180（开口角度） }
+   光源在纸外，朝纸中心打一个锥形光：::after 是光（screen 叠加，越远越淡），::before 是光外面的一点阴影（multiply），
+   这样浅色纸上也看得出光的形状。导出走同一份 CSS。 */
+function sunVars(s, F) {
+  const S = s.sun; if (!S || !S.on) return [];
+  const dir = ((+S.dir || 0) % 360 + 360) % 360, w = Math.max(10, Math.min(180, +S.w || 60)), t = Math.max(0, Math.min(1, +S.temp || 0));
+  const lerp = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const warm = [255, 196, 118], mid = [255, 246, 228], cold = [168, 204, 255];
+  const c = t < .5 ? lerp(warm, mid, t * 2) : lerp(mid, cold, (t - .5) * 2);
+  const rad = dir * Math.PI / 180, R = Math.hypot(F.w, F.h) * .62;
+  const x = F.w / 2 + Math.sin(rad) * R, y = F.h / 2 - Math.cos(rad) * R;
+  const from = (dir + 180 - w / 2).toFixed(1), e = Math.min(w * .28, 14);
+  const at = `at ${x.toFixed(0)}px ${y.toFixed(0)}px`, far = (R + Math.hypot(F.w, F.h) * .62).toFixed(0);
+  const col = a => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const light = `conic-gradient(from ${from}deg ${at},${col(0)} 0deg,${col(.62)} ${e}deg,${col(.7)} ${w / 2}deg,${col(.62)} ${w - e}deg,${col(0)} ${w}deg,${col(0)} 360deg)`;
+  const rays = `repeating-conic-gradient(from ${from}deg ${at},rgba(255,255,255,0) 0deg,rgba(255,255,255,.10) ${Math.max(.6, w / 60).toFixed(2)}deg,rgba(255,255,255,0) ${Math.max(1.4, w / 26).toFixed(2)}deg)`;
+  const shade = `conic-gradient(from ${from}deg ${at},rgba(40,28,10,0) 0deg,rgba(40,28,10,0) ${w}deg,rgba(40,28,10,.13) ${Math.min(360, w + e * 1.6)}deg,rgba(40,28,10,.13) ${Math.max(w + e * 1.6, 360 - e * 1.6)}deg,rgba(40,28,10,0) 360deg)`;
+  const fade = `radial-gradient(circle ${far}px ${at},#000 0,rgba(0,0,0,.85) 45%,rgba(0,0,0,.25) 85%,transparent 100%)`;
+  return [`--sun-l:${rays},${light}`, `--sun-s:${shade}`, `--sun-m:${fade}`];
 }
 function pageClasses(s) {
-  return 'lt-page' + (window.LetterAged && LetterAged.on(s.aged) ? ' lt-aged' : '') + (s.align === 'justify' && s.rule !== 'gaozhi' ? ' lt-justify' : '') + (s.para === 'indent' ? ' lt-indent' : '') + (((LetterTextures.MATERIALS[s.material] || {}).mask) ? ' lt-deckle' + (LetterTextures.MATERIALS[s.material].mask === 'torn' ? ' lt-torn' : '') : '');
+  return 'lt-page' + (s.sun && s.sun.on ? ' lt-sun' : '') + (window.LetterAged && LetterAged.on(s.aged) ? ' lt-aged' : '') + (s.align === 'justify' && s.rule !== 'gaozhi' ? ' lt-justify' : '') + (s.para === 'indent' ? ' lt-indent' : '') + (((LetterTextures.MATERIALS[s.material] || {}).mask) ? ' lt-deckle' + (LetterTextures.MATERIALS[s.material].mask === 'torn' ? ' lt-torn' : '') : '');
 }
 const r2 = v => Math.round(v * 10) / 10;
 /** 毛边手工纸：四边不规则的撕边（用遮罩把纸边咬掉一点） */
@@ -1681,6 +1702,12 @@ function buildPanel() {
   ['m', 'w', 'd'].forEach(k => $('#aged' + k.toUpperCase()).addEventListener('input', e => {
     const A = LetterAged.norm(cur.s.aged); A[k] = +e.target.value; cur.s.aged = A; touch(); applySettings('aged');
   }));
+  // 阳光
+  const sunS = () => (cur.s.sun = Object.assign({ on: false, dir: 315, temp: .2, w: 60 }, cur.s.sun || {}));
+  $('#sunOn').addEventListener('change', e => { sunS().on = e.target.checked; touch(); applySettings('sun'); syncPanel(); });
+  [['sunDir', 'dir'], ['sunTemp', 'temp'], ['sunW', 'w']].forEach(([id, k]) => $('#' + id).addEventListener('input', e => {
+    const S = sunS(); S[k] = +e.target.value; S.on = true; $('#sunOn').checked = true; touch(); applySettings('sun'); syncSun();
+  }));
   $('#agedOff').addEventListener('click', () => { cur.s.aged = { m: 0, w: 0, d: 0 }; touch(); applySettings('aged'); syncPanel(); });
   $('#pno').addEventListener('change', e => { cur.s.pno = e.target.checked; touch(); applySettings('pno'); });
 }
@@ -1691,8 +1718,19 @@ function fixInk() {
   else if (!isDark(s.paperColor) && lum(s.ink) > .5) s.ink = '#2b4c8c';
   else if (!isDark(s.paperColor) && lum(s.ink) > .6) s.ink = '#2b4c8c';
 }
+function syncSun() {
+  const S = Object.assign({ on: false, dir: 315, temp: .2, w: 60 }, cur.s.sun || {});
+  $('#sunOn').checked = !!S.on; $('#sunBox').classList.toggle('off', !S.on);
+  $('#sunDir').value = S.dir; $('#sunTemp').value = S.temp; $('#sunW').value = S.w;
+  const dirName = d => t(['上', '右上', '右', '右下', '下', '左下', '左', '左上'][Math.round(((d % 360) + 360) % 360 / 45) % 8]);
+  $('#vSunDir').textContent = Math.round(S.dir) + '° ' + dirName(S.dir);
+  $('#vSunTemp').textContent = t(S.temp < .34 ? '暖' : S.temp > .66 ? '冷' : '中性');
+  $('#vSunW').textContent = Math.round(S.w) + '°';
+  $('#vSun').textContent = S.on ? '' : t('关');
+}
 function syncPanel() {
   const s = cur.s;
+  syncSun();
   requestAnimationFrame(() => typeof paintRanges === 'function' && paintRanges());
   const hasPP = !!(s.photo && LetterPaperPhoto.url(s.photo.id));
   $('#photoPaper').classList.toggle('has', hasPP);

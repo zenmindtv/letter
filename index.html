@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>写信 · Letter V6.5.1</title>
+<title>写信 · Letter V6.6</title>
 <script>try{var sk=localStorage.getItem('letter-skin');if(sk&&sk!=='dusk')document.documentElement.dataset.skin=sk}catch(e){}</script>
 <meta name="description" content="一个安静写信的地方：选一张纸，用 Markdown 写一封信，导出为 Markdown、PNG 或 PDF。">
 <meta name="theme-color" content="#f3f1ed">
@@ -530,6 +530,17 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
 .ib.sidebtn.on svg .sfill{opacity:.85}
 .ib.sidebtn svg .so{display:none}.ib.sidebtn.on svg .so{display:inline}.ib.sidebtn.on svg .sc{display:none}
 .ib.sidebtn.on svg .sfill{fill:var(--acc)}
+
+/* 阳光面板（V6.6） */
+.sunSw{margin-left:auto;position:relative;width:30px;height:17px;flex:none;cursor:pointer}
+.sunSw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sunSw i{position:absolute;inset:0;border-radius:999px;background:var(--line2);transition:background .2s}
+.sunSw i::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.sunSw input:checked+i{background:var(--amber)}.sunSw input:checked+i::after{transform:translateX(13px)}
+.sub:has(.sunSw){display:flex;align-items:center;gap:6px}
+.sunBox.off{opacity:.5}
+.agedRow b.w2{width:58px}
+.tempRange::-webkit-slider-runnable-track{background:linear-gradient(90deg,#ffc476,#fff6e4 50%,#a8ccff)!important}
 </style>
 <style id="paper-css">
 .lt-page{position:relative;overflow:hidden;color:var(--ink-c);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls,0);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;box-sizing:border-box}
@@ -657,12 +668,17 @@ html[data-skin=snow] body.night .btn.dark:hover,html[data-skin=snow] body.night 
 html[data-skin=snow] body.night .papers .sw,html[data-skin=snow] body.night .decors .sw{border-color:rgba(255,255,255,.1)}
 html[data-skin=snow] body.night:not(.has-scene):not(.zen) .desk::before{background:radial-gradient(ellipse at 50% 0%,rgba(143,184,216,.08),transparent 60%)}
 html[data-skin=snow] body.night ::selection{background:rgba(214,163,169,.3)}
+
+/* 阳光（V6.6）：::before 光外的淡影（multiply），::after 光束（screen，按距离渐淡） */
+.lt-sun::before,.lt-sun::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4}
+.lt-sun::before{background:var(--sun-s);mix-blend-mode:multiply}
+.lt-sun::after{background:var(--sun-l);mix-blend-mode:screen;-webkit-mask-image:var(--sun-m);mask-image:var(--sun-m)}
 </style>
 </head>
 <body class="panel-open">
 <header class="top">
   <button class="ib sidebtn" id="btnDrawer" title="收起左栏（信件夹 · 字与墨 · 大纲）"><svg class="i side" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path class="sfill" d="M6.5 4.5H9.5V19.5H6.5A3 3 0 0 1 3.5 16.5V7.5A3 3 0 0 1 6.5 4.5Z"/><path d="M9.5 4.5v15"/><path class="sarr so" d="M15.5 9.5L13 12l2.5 2.5"/><path class="sarr sc" d="M13.5 9.5L16 12l-2.5 2.5"/></svg></button>
-  <div class="brand"><i></i><span>写信</span><small>Letter V6.5.1</small></div>
+  <div class="brand"><i></i><span>写信</span><small>Letter V6.6</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <a class="ghdl" id="btnGh" href="https://github.com/zenmindtv/letter/releases" target="_blank" rel="noopener" aria-label="下载桌面版（GitHub）" data-tip="下载桌面版 · Windows / Mac（GitHub）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <button class="ib lang" id="btnLang" title="切换语言 · Language" data-noi18n>EN</button>
@@ -711,6 +727,13 @@ html[data-skin=snow] body.night ::selection{background:rgba(214,163,169,.3)}
       <div class="agedRow"><span title="横向的细长痕迹，边缘干脆，像沙一道道吹过笔画">风蚀痕</span><input type="range" id="agedW" min="0" max="1" step="0.05"><b id="vAgedW"></b></div>
       <div class="agedRow"><span title="细碎的颗粒、成簇的斑点、零星的小缺口和沙粒小孔">缺墨</span><input type="range" id="agedD" min="0" max="1" step="0.05"><b id="vAgedD"></b></div>
       <p class="agedHint">三项可以自由搭配；只作用于字，纸不变。</p>
+      <div class="sub">阳光 <b id="vSun"></b><label class="sunSw" title="在纸上洒一道光"><input type="checkbox" id="sunOn"><i></i></label></div>
+      <div id="sunBox" class="sunBox">
+        <div class="agedRow"><span title="光从哪个方向照过来（0° 是正上方，顺时针）">方向</span><input type="range" id="sunDir" min="0" max="360" step="5"><b id="vSunDir" class="w2"></b></div>
+        <div class="agedRow"><span title="从暖黄的夕照到清冷的月光">冷暖</span><input type="range" id="sunTemp" min="0" max="1" step="0.05" class="tempRange"><b id="vSunTemp"></b></div>
+        <div class="agedRow"><span title="光束的开口角度：小是一道窄窄的光，大是一大片">开口</span><input type="range" id="sunW" min="10" max="180" step="5"><b id="vSunW"></b></div>
+        <p class="agedHint">像窗边斜进来的一道光，照在纸和字上，导出也会带上。</p>
+      </div>
       <div class="sub">字体</div>
       <div class="fonts" id="fonts"></div>
       <div class="sub">字号 <b id="vSize"></b></div>
@@ -887,20 +910,20 @@ html[data-skin=snow] body.night ::selection{background:rgba(214,163,169,.3)}
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 <style id="pageRule"></style>
 
-<script src="i18n.js?v=6.5.1"></script>
-<script src="vendor/marked.min.js?v=6.5.1"></script>
-<script src="textures.js?v=6.5.1"></script>
-<script src="decor.js?v=6.5.1"></script>
-<script src="heads.js?v=6.5.1"></script>
-<script src="sound.js?v=6.5.1"></script>
-<script src="scenes.js?v=6.5.1"></script>
-<script src="prompts.js?v=6.5.1"></script>
-<script src="photos.js?v=6.5.1"></script>
-<script src="aged.js?v=6.5.1"></script>
-<script src="paperphoto.js?v=6.5.1"></script>
-<script src="app.js?v=6.5.1"></script>
-<script src="export.js?v=6.5.1"></script>
-<script src="update.js?v=6.5.1"></script>
-<script src="skin.js?v=6.5.1"></script>
+<script src="i18n.js?v=6.6"></script>
+<script src="vendor/marked.min.js?v=6.6"></script>
+<script src="textures.js?v=6.6"></script>
+<script src="decor.js?v=6.6"></script>
+<script src="heads.js?v=6.6"></script>
+<script src="sound.js?v=6.6"></script>
+<script src="scenes.js?v=6.6"></script>
+<script src="prompts.js?v=6.6"></script>
+<script src="photos.js?v=6.6"></script>
+<script src="aged.js?v=6.6"></script>
+<script src="paperphoto.js?v=6.6"></script>
+<script src="app.js?v=6.6"></script>
+<script src="export.js?v=6.6"></script>
+<script src="update.js?v=6.6"></script>
+<script src="skin.js?v=6.6"></script>
 </body>
 </html>
