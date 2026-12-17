@@ -176,7 +176,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
         <div class="step"><b>直接打字</b><p>光标那一行会停在屏幕中间，打字机字头跟着走，每敲一下都有声音。</p></div>
         <div class="step"><b>回车换行</b><p>按一次 Enter 换行，连按两次另起一段。</p></div>
         <div class="step"><b>换纸换笔</b><p>右栏选纸张、纸色、材质和装饰，左栏「字与墨」选字体、字号和墨色。</p></div>
-        <div class="step"><b>排一点版</b><p>行首打 <code>#</code> 变标题，<code>-</code> 变列表，<code>-&gt;</code> 靠右写署名和日期。</p></div>
+        <div class="step"><b>排一点版</b><p>行首打 <code>#</code> 变标题（只变这一行，上下的行还是正文），<code>-</code> 变列表，<code>-&gt;</code> 靠右写署名和日期。</p></div>
         <div class="step"><b>存起来</b><p>按 <kbd class="mod">Ctrl</kbd><kbd>S</kbd> 存成 .md，写的时候还会自动同步。</p></div>
         <div class="step"><b>导出寄出</b><p>右上角「导出」可以存成 PNG、PDF 或 Markdown。</p></div>
       </div>
@@ -399,7 +399,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
           <tr><td><kbd class="mod">Ctrl</kbd><kbd>D</kbd></td><td>导入 .md</td></tr>
           <tr><td><kbd class="mod">Ctrl</kbd><kbd>N</kbd> · <kbd>Alt</kbd><kbd>N</kbd></td><td>新信</td></tr>
           <tr><td><kbd class="mod">Ctrl</kbd><kbd>B</kbd> <kbd>I</kbd> <kbd>U</kbd></td><td>加粗 / 斜体 / 下划线</td></tr>
-          <tr><td><kbd class="mod">Ctrl</kbd><kbd>Z</kbd></td><td>撤销（加 <kbd>Shift</kbd> 重做）</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>Z</kbd></td><td>撤销（加 <kbd>Shift</kbd> 重做，Windows 也可以 <kbd>Ctrl</kbd><kbd>Y</kbd>）；连续打字算一步，自动转换的标题、列表、粗体也能撤回</td></tr>
           <tr><td><kbd class="mod">Ctrl</kbd><kbd>Shift</kbd><kbd>,</kbd> / <kbd>.</kbd></td><td>字号变小 / 变大</td></tr>
           <tr><td><kbd class="mod">Ctrl</kbd><kbd>E</kbd></td><td>写作 ⇄ Markdown</td></tr>
           <tr><td><kbd class="mod">Ctrl</kbd><kbd>.</kbd></td><td>进入 / 退出禅定</td></tr>
@@ -428,6 +428,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
       <p class="lead">2026 年 12 月 14 日起步，参考了 <a href="https://letterfield.site/" target="_blank" rel="noopener">Letterfield</a> 和 Platen — Paper &amp; Ink。</p>
       <div class="log">
         <div><b>V5.3</b>使用说明新增英文版（guide.en.html），英文界面下左上角「Guide」直接打开英文版</div>
+        <div><b>V5.9.4</b>撤销 / 重做重写：Ctrl/⌘+Z、Ctrl/⌘+Shift+Z、Ctrl+Y 和工具栏按钮都用自己的历史记录，不再因为自动排版而错乱；行首 <code>#</code> <code>##</code> 只把光标所在的那一行变成标题，不再整段变标题</div>
         <div><b>V5.9.3</b>快速甩动滚轮（比如罗技 MX Master 的自由滚轮）时，翻页声变成公路车花鼓那种又密又脆的「咯哒咯哒」棘轮声，松手后像车轮滑行一样慢慢变疏、停下；正常滚动仍是一齿一声</div>
         <div><b>V5.9.2</b>右边翻页杆改成「齿轮 + 齿条」：齿轮稍大、好抓，贴着齿条滚动，齿距一致、咬合不打滑，每走过一齿「咔」一声；杆身跟着所选打字机字头换成同款导轨</div>
         <div><b>V5.9.1</b>AE86、911、S2000 的大灯改成 15° 的窄光，黄色更亮，照得更远（直射右前方，跑车感）</div>

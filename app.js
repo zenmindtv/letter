@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.9.3';
+const VERSION = 'V5.9.4';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -635,9 +635,12 @@ function renderEditor() {
     frag.appendChild(b);
   });
   phSelect(null);
+  HIST.restoring = true;
   wy.innerHTML = '';
   wy.appendChild(frag);
   if (!wy.firstElementChild) wy.innerHTML = '<p><br></p>';
+  if (HIST.id !== (cur && cur.id)) histReset(); else { HIST.brk = true; HIST.restoring = false; histRecord(); }
+  setTimeout(() => { HIST.restoring = false; }, 0);
   fitStage(); scheduleMarkers();
 }
 
@@ -856,7 +859,7 @@ function blockOf(node) {
 function topOf(node) { while (node && node.parentNode !== wy) node = node.parentNode; return node; }
 function setCaret(node, off) { const r = document.createRange(); r.setStart(node, off); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
 function stripPrefix(block, k) {
-  const tn = textNodes(block)[0];
+  const tn = textNodes(block).find(n => n.nodeType !== 3 || n.data.length);
   if (tn && tn.nodeType === 3) { tn.data = tn.data.slice(k); if (!tn.data) { tn.data = '\u200b'; } setCaret(tn, tn.data === '\u200b' ? 1 : 0); }
 }
 function retag(el, tag) {
@@ -865,9 +868,44 @@ function retag(el, tag) {
   if (el.className) n.className = el.className;
   el.replaceWith(n); return n;
 }
+/* 段落里按一次回车只是换行（<br>），一个 <p> 可能有好几行。
+   「# 」「> 」「- 」这类写法只作用于光标所在的那一行：先把这一行拆成单独的段落（V5.9.4） */
+const LINE_SC = /^(#{1,3}[\s\u00a0]|>[\s\u00a0]|[-*+][\s\u00a0]|1[.)][\s\u00a0]|->[\s\u00a0])/;
+// 段落的纯文字（<br> 记作 \n），和 rangeAt / caretPos 的计数方式一致
+const blockText = b => textNodes(b).map(n => n.nodeType === 3 ? n.data : '\n').join('');
+function caretIn(b) { const r = getSelection().getRangeAt(0); return caretPos(r.startContainer, r.startOffset, b); }
+function lineSpan(b) {
+  const S = blockText(b), c = caretIn(b);
+  const ls = S.lastIndexOf('\n', c - 1) + 1, nx = S.indexOf('\n', c), le = nx < 0 ? S.length : nx;
+  return { S, c, ls, le, text: S.slice(ls, le) };
+}
+function trimEdge(frag, end) {
+  // 去掉拆开处多出来的那个换行（\n 或 <br>）
+  const ns = textNodes(frag).filter(n => n.nodeType !== 3 || n.data.length); if (!ns.length) return;
+  const n = end ? ns[ns.length - 1] : ns[0];
+  if (n.nodeType !== 3) { n.remove(); return; }
+  n.data = end ? n.data.replace(/\n$/, '') : n.data.replace(/^\n/, '');
+}
+const fragHas = f => textNodes(f).some(n => n.nodeType === 3 && n.data.replace(ZW, '').replace(/\n/g, '').length);
+function isolateLine(b) {
+  const L = lineSpan(b); if (L.ls === 0 && L.le === L.S.length) return b;
+  if (L.le < L.S.length) {
+    const r = rangeAt(b, L.le);
+    if (r) { r.setEnd(b, b.childNodes.length); const f = r.extractContents(); trimEdge(f, false); if (fragHas(f)) { const p2 = document.createElement('p'); p2.appendChild(f); b.after(p2); } }
+  }
+  if (L.ls > 0) {
+    const r = rangeAt(b, L.ls);
+    if (r) { r.setStart(b, 0); const f = r.extractContents(); trimEdge(f, true); if (fragHas(f)) { const p0 = document.createElement('p'); p0.appendChild(f); b.before(p0); } }
+  }
+  b.normalize();
+  [...b.childNodes].forEach(n => { if (n.nodeType === 3 && !n.data.length) n.remove(); });
+  const cr = rangeAt(b, L.c - L.ls); if (cr) { const s = getSelection(); s.removeAllRanges(); s.addRange(cr); }
+  return b;
+}
 function blockShortcuts() {
   const sel = getSelection(); if (!sel.rangeCount) return false;
-  const b = blockOf(sel.anchorNode); if (!b || b.parentNode !== wy || b.tagName !== 'P') return false;
+  let b = blockOf(sel.anchorNode); if (!b || b.parentNode !== wy || b.tagName !== 'P') return false;
+  { const L = lineSpan(b); if ((L.ls > 0 || L.le < L.S.length) && LINE_SC.test(L.text.replace(ZW, ''))) b = isolateLine(b); }
   const t = b.textContent.replace(ZW, '');
   let m;
   if ((m = t.match(/^(#{1,3})[\s\u00a0]/))) { const h = retag(b, 'h' + m[1].length); h.removeAttribute('class'); stripPrefix(h, m[0].length); return true; }
@@ -935,6 +973,75 @@ function normalizeEditor() {
   wy.querySelectorAll('li > span[style], p > span[style]').forEach(sp => { if (!sp.className) unwrapEl(sp); });
   if (!wy.firstElementChild) { wy.innerHTML = '<p><br></p>'; setCaret(wy.firstChild, 0); }
 }
+
+/* ---------- 撤销 / 重做（V5.9.4） ----------
+   编辑区里有不少改动是代码直接改 DOM（Markdown 快捷写法、回车规则、整理段落、文字样式……），
+   浏览器自带的撤销栈记不住这些，撤销时会和真实内容错位、排版乱掉。
+   所以自己记：每次改动后存一份整页快照 + 光标位置；连续打字 0.7 秒内合成一步。 */
+const HIST = { id: null, stack: [], i: -1, t: 0, restoring: false, brk: true };
+function caretPos(node, off, root = wy) {
+  const r = document.createRange(); r.setStart(node, off); r.collapse(true);
+  let pos = 0;
+  for (const n of textNodes(root)) {
+    if (n === node && n.nodeType === 3) return pos + off;
+    if (r.comparePoint(n, 0) >= 0) return pos;
+    pos += n.nodeType === 3 ? n.data.length : 1;
+  }
+  return pos;
+}
+function histSnap() {
+  const s = getSelection(); let a = 0, b = 0;
+  if (s.rangeCount && wy.contains(s.getRangeAt(0).startContainer)) { const r = s.getRangeAt(0); a = caretPos(r.startContainer, r.startOffset); b = r.collapsed ? a : caretPos(r.endContainer, r.endOffset); }
+  return { html: wy.innerHTML, a, b };
+}
+function histBreak() { HIST.brk = true; }
+function histRecord() {
+  if (HIST.restoring || composing || mode !== 'write') return;
+  const s = histSnap(), top = HIST.stack[HIST.i], now = Date.now();
+  if (top && top.html === s.html) { top.a = s.a; top.b = s.b; return; }
+  const merge = top && !HIST.brk && now - HIST.t < 700 && HIST.i > 0 && HIST.stack[HIST.i].typing;
+  if (merge) HIST.stack[HIST.i] = Object.assign(s, { typing: true });
+  else { HIST.stack.splice(HIST.i + 1); HIST.stack.push(Object.assign(s, { typing: !HIST.brk })); HIST.i = HIST.stack.length - 1; if (HIST.stack.length > 400) { HIST.stack.shift(); HIST.i--; } }
+  HIST.t = now; HIST.brk = false;
+}
+function histReset() { HIST.id = cur && cur.id; HIST.stack = []; HIST.i = -1; HIST.brk = true; HIST.restoring = false; const s = histSnap(); HIST.stack.push(s); HIST.i = 0; }
+function histGo(d) {
+  if (mode !== 'write') return false;
+  const j = HIST.i + d; if (j < 0 || j >= HIST.stack.length) return true;
+  // 刚打的字还没记进去：先记一笔，撤销才不会跳过它
+  if (d < 0) { const s = histSnap(); if (s.html !== HIST.stack[HIST.i].html) { HIST.brk = true; histRecord(); return histGo(d); } }
+  HIST.i = j; const s = HIST.stack[j];
+  HIST.restoring = true;
+  wy.innerHTML = s.html;
+  wy.focus({ preventScroll: true });
+  const ra = rangeAt(wy, s.a), rb = s.b !== s.a ? rangeAt(wy, s.b) : null, sel = getSelection();
+  if (ra) { if (rb) ra.setEnd(rb.startContainer, rb.startOffset); sel.removeAllRanges(); sel.addRange(ra); }
+  else if (wy.firstChild) setCaret(wy.firstChild, 0);
+  HIST.brk = true;
+  syncFromEditor(); typewriter();
+  if (typeof markOutline === 'function') markOutline();
+  setTimeout(() => { HIST.restoring = false; }, 0);
+  return true;
+}
+let histQ = 0;
+new MutationObserver(() => {
+  if (HIST.restoring) return;
+  if (histQ) return; histQ = requestAnimationFrame(() => { histQ = 0; histRecord(); });
+}).observe(wy, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-ts-size', 'data-ts-color', 'data-ts-font', 'style'] });
+// 快捷键：Ctrl/⌘+Z 撤销，Ctrl/⌘+Shift+Z、Ctrl+Y 重做；菜单里的撤销（historyUndo）也走这里
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || mode !== 'write') return;
+  if (!(wy.contains(document.activeElement) || document.activeElement === wy || document.activeElement === document.body)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z') { e.preventDefault(); histGo(e.shiftKey ? 1 : -1); }
+  else if (k === 'y' && !e.metaKey) { e.preventDefault(); histGo(1); }
+}, true);
+wy.addEventListener('beforeinput', e => {
+  if (e.inputType === 'historyUndo') { e.preventDefault(); histGo(-1); }
+  else if (e.inputType === 'historyRedo') { e.preventDefault(); histGo(1); }
+  else if (/^(insertParagraph|insertLineBreak|insertFromPaste|insertFromDrop|deleteByCut|format)/.test(e.inputType) || e.inputType === 'insertText' && /\s/.test(e.data || '')) histBreak();
+}, true);
+wy.addEventListener('compositionend', () => { histBreak(); requestAnimationFrame(histRecord); });
 /* 回车：一次换行，连按两次才另起一段 */
 let lastEnter = false;
 wy.addEventListener('keydown', e => { if (e.key !== 'Enter') lastEnter = false; });
@@ -1191,7 +1298,7 @@ const TOOLS = {
   strike: () => document.execCommand('strikeThrough'), mark: () => toggleMark(),
   hlmenu: () => { $('.hlwrap').classList.toggle('open'); },
   tsmenu: () => { tsKeepSel(); const w = $('.tswrap'); w.classList.toggle('open'); if (w.classList.contains('open')) tsSync(); },
-  undo: () => document.execCommand('undo'), redo: () => document.execCommand('redo'),
+  undo: () => histGo(-1), redo: () => histGo(1),
   h1: () => toggleBlock('h1'), h2: () => toggleBlock('h2'), h3: () => toggleBlock('h3'), body: toBody, quote: () => toggleBlock('blockquote'),
   list: () => document.execCommand('insertUnorderedList'), olist: () => document.execCommand('insertOrderedList'),
   code: toggleCode, codeblock: toggleCodeBlock, clear: clearFormat,
@@ -1244,6 +1351,7 @@ document.addEventListener('selectionchange', () => { if ($('.tswrap.open') && wy
 $('#tools').addEventListener('click', e => {
   const b = e.target.closest('button[data-t]'); if (!b) return;
   if (!wy.contains(getSelection().anchorNode)) { wy.focus(); }
+  if (!/^(undo|redo|hlmenu|tsmenu)$/.test(b.dataset.t)) histBreak();
   TOOLS[b.dataset.t](); normalizeEditor(); syncFromEditor(); typewriter();
 });
 
