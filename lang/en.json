@@ -624,5 +624,6 @@
  "本机字体…": "Local fonts…",
  "导入自己电脑上的字体文件，只存在这个浏览器里": "Import a font file from your computer; it stays in this browser only",
  "＋ 导入本机字体": "+ Import local font",
- "导入自己电脑上的字体文件（TTF / OTF / WOFF），只存在这个浏览器里，不上传": "Import a font file (TTF / OTF / WOFF) from your computer; it stays in this browser and is never uploaded"
+ "导入自己电脑上的字体文件（TTF / OTF / WOFF），只存在这个浏览器里，不上传": "Import a font file (TTF / OTF / WOFF) from your computer; it stays in this browser and is never uploaded",
+ "青铜面具：方孔、卷耳、大眼阔嘴，铜绿带锈": "Bronze mask: forehead hole, scroll ears, big eyes and wide mouth, verdigris with rust"
 }
