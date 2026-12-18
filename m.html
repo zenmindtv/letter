@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#f4efe2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>写信 · 手机版</title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:"LT Xiaolai";src:url(fonts/Xiaolai.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"LT LXGWWenKai";src:url(fonts/LXGWWenKai.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"LT Yozai";src:url(fonts/Yozai.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"LT Xuandong";src:url(fonts/XuandongKaishu.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"LT NotoSerifSC";src:url(fonts/NotoSerifSC.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"LT Caveat";src:url(fonts/Caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ui:#f4efe2;--ink:#2a2622;--muted:#8a8276;--line:#e2dbcd;--acc:#d9472b;--vh:100dvh}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:var(--vh);overflow:hidden;background:var(--ui);color:var(--ink);font:15px/1.4 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{flex:none;display:flex;align-items:center;gap:4px;height:50px;padding:0 6px 0 10px}
+header .brand{display:flex;align-items:center;gap:7px;font-weight:700;font-size:16px;margin-right:auto;background:none;border:0;color:inherit;padding:6px 4px;font-family:inherit}
+header .brand img{width:22px;height:22px}
+header .brand small{font-weight:400;color:var(--muted);font-size:12px}
+.hb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:48px;height:46px;border:0;background:none;color:var(--ink);font:12px/1 inherit;font-family:inherit;border-radius:10px;padding:0 6px}
+.hb svg{width:21px;height:21px}
+.hb:active{background:rgba(0,0,0,.06)}
+.hb.acc{color:var(--acc)}
+main{flex:1;min-height:0;padding:0 10px calc(10px + env(safe-area-inset-bottom));display:flex}
+#paper{flex:1;min-height:0;border-radius:6px;box-shadow:0 1px 2px rgba(60,40,10,.12),0 8px 24px -10px rgba(60,40,10,.3);position:relative;overflow:hidden}
+#ta{display:block;width:100%;height:100%;border:0;outline:0;resize:none;margin:0;background-color:transparent;background-attachment:local;-webkit-appearance:none;border-radius:0;
+  padding:var(--pad) var(--pad) 40vh;color:var(--inkc);caret-color:var(--acc);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#ta::placeholder{color:var(--inkc);opacity:.38}
+/* 底部抽屉 */
+#mask{position:fixed;inset:0;background:rgba(30,20,10,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#mask.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:#fcfbf8;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3);
+  transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-height:78vh;overflow:auto;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:#d9d3c8;margin:2px auto 10px}
+.sheet h3{margin:4px 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.sheet h3 small{font-weight:400;color:var(--muted);font-size:12px}
+.lab{font-size:12.5px;color:var(--muted);margin:16px 0 8px}
+.papers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.papers button{border:0;padding:0;background:none;font:12.5px/1.3 inherit;font-family:inherit;color:var(--ink)}
+.papers .sw{display:block;aspect-ratio:3/4;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);margin-bottom:5px;background-size:180px 180px}
+.papers button.on .sw{box-shadow:0 0 0 2.5px var(--acc)}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fonts button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 10px 8px;text-align:left;color:var(--ink);font-family:inherit}
+.fonts button b{display:block;font-weight:400;font-size:21px;line-height:1.25;white-space:nowrap;overflow:hidden}
+.fonts button em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.fonts button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.inks{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.inks button,.inks input{width:36px;height:36px;border-radius:50%;border:0;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.inks button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc)}
+.row{display:flex;align-items:center;gap:10px}
+.seg{display:flex;background:#efebe3;border-radius:10px;padding:3px;gap:2px;flex:1}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:9px 4px;font:14px/1 inherit;font-family:inherit;color:var(--ink)}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font:15px/1 inherit;font-family:inherit;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:7px}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px}
+.item.on{border-color:var(--acc)}
+.item .t{flex:1;min-width:0}.item .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item .t small{color:var(--muted);font-size:12px}
+.item .x{border:0;background:none;color:#b8412a;font-size:13px;padding:8px}
+#shot{display:block;max-width:100%;max-height:46vh;margin:4px auto 12px;border-radius:6px;box-shadow:0 6px 20px -8px rgba(0,0,0,.4)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts .wide{grid-column:1/-1}
+.tip{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.55}
+.full{display:block;text-align:center;margin:18px 0 2px;color:var(--muted);font-size:13px}
+#toast{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translate(-50%,-10px);opacity:0;transition:.2s;background:#1f1d1a;color:#fff;padding:9px 14px;border-radius:999px;font-size:13.5px;z-index:20;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <button class="brand" id="bList" type="button" aria-label="我的信"><img src="icon.svg" alt="">写信<small id="cnt"></small></button>
+  <button class="hb" id="bPaper" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>纸</button>
+  <button class="hb" id="bFont" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L10 4l6 16M6.5 14h7"/><path d="M16 15.5c0-2 4-2.6 4 0V20M20 17.5c-3-.6-4 .2-4 1.3 0 1.4 2.6 1.6 4-.6"/></svg>字</button>
+  <button class="hb acc" id="bShare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>分享</button>
+</header>
+<main><div id="paper"><textarea id="ta" spellcheck="false" autocapitalize="sentences" placeholder="见字如面……&#10;&#10;在这里写，会自动保存。写完点右上角「分享」，存成图片。"></textarea></div></main>
+
+<div id="mask"></div>
+<section class="sheet" id="sPaper"><div class="grab"></div><h3>选一张纸</h3><div class="papers" id="papers"></div>
+  <div class="lab">线格</div><div class="seg" id="rules"></div></section>
+<section class="sheet" id="sFont"><div class="grab"></div><h3>选一支笔</h3><div class="fonts" id="fonts"></div>
+  <div class="lab">墨色</div><div class="inks" id="inks"></div>
+  <div class="lab">字号</div><div class="row"><div class="seg" id="sizes"></div></div>
+  <div class="lab">打字声</div><div class="row"><div class="seg" id="sound"></div></div></section>
+<section class="sheet" id="sList"><div class="grab"></div><h3>我的信<small>只存在这台手机上</small></h3>
+  <button class="btn pri" id="bNew" type="button" style="width:100%;margin-bottom:12px">＋ 写一封新的</button>
+  <div class="list" id="list"></div>
+  <a class="full" href="index.html?full">切换到完整版（电脑版界面）</a></section>
+<section class="sheet" id="sShare"><div class="grab"></div><h3>存成图片<small id="shotInfo"></small></h3>
+  <img id="shot" alt="">
+  <div class="acts"><button class="btn acc wide" id="bSys" type="button">分享 / 存到相册</button><button class="btn" id="bCopy" type="button">复制图片</button><button class="btn" id="bDown" type="button">下载图片</button></div>
+  <p class="tip">「复制图片」后可以直接贴到 card.zenmind.club 或聊天里。</p></section>
+<div id="toast"></div>
+
+<script src="textures.js?v=6.9"></script>
+<script src="sound.js?v=6.9"></script>
+<script src="m-md.js?v=6.9"></script>
+<script src="colorpick.js?v=6.9"></script>
+<script>
+'use strict';
+/* 写信 · 手机简版：一张纸、一支笔、分享成图片。信只存在这台手机（localStorage：letter-m），和电脑版不互通。 */
+const $ = s => document.querySelector(s);
+const CJK_SERIF = '"LT NotoSerifSC"', CJK_SANS = '"LT NotoSansSC","PingFang SC","Microsoft YaHei"';
+const PAPERS = [
+  { id: 'plain', n: '素白', c: '#fbfaf6', mat: 'smooth', rule: 'none' },
+  { id: 'kivory', n: '米白', c: '#f6f2ea', mat: 'smooth', rule: 'lines' },
+  { id: 'laid', n: '直纹信纸', c: '#f5f0e4', mat: 'laid', rule: 'none' },
+  { id: 'red', n: '红线信笺', c: '#f8f3e8', mat: 'xuan', rule: 'red' },
+  { id: 'sage', n: '青瓷', c: '#e0e9de', mat: 'cotton', rule: 'none' },
+  { id: 'kblue', n: '素蓝', c: '#e6ebf0', mat: 'smooth', rule: 'lines' },
+  { id: 'parch', n: '羊皮纸', c: '#ead9b5', mat: 'parchment', rule: 'none' },
+  { id: 'kraft', n: '牛皮纸', c: '#d6bd96', mat: 'kraft', rule: 'none' },
+  { id: 'night', n: '夜色', c: '#1c1e22', mat: 'smooth', rule: 'lines' },
+];
+const FONTS = [
+  { id: 'xiaolai', n: '小赖手写', fam: 'LT Xiaolai', stack: `"LT Xiaolai",${CJK_SANS},sans-serif` },
+  { id: 'wenkai', n: '霞鹜文楷', fam: 'LT LXGWWenKai', stack: `"LT LXGWWenKai",${CJK_SERIF},serif` },
+  { id: 'yozai', n: '悠哉钢笔', fam: 'LT Yozai', stack: `"LT Yozai",${CJK_SERIF},serif` },
+  { id: 'xuandong', n: '玄冬楷书', fam: 'LT Xuandong', stack: `"LT Xuandong",${CJK_SERIF},serif` },
+  { id: 'serif', n: '思源宋体', fam: 'LT NotoSerifSC', stack: `${CJK_SERIF},serif` },
+  { id: 'caveat', n: 'Caveat 手写', fam: 'LT Caveat', stack: `"LT Caveat","LT Xiaolai",sans-serif`, sample: 'Dear friend', scale: 1.12 },
+];
+const INKS = [['海军蓝', '#2b4c8c'], ['墨黑', '#1d1b18'], ['褐', '#4b3324'], ['绛红', '#7b2430'], ['松绿', '#23453a'], ['月白', '#f1ece0']];
+const SIZES = [['小', 16], ['中', 18], ['大', 21], ['特大', 24]];
+const RULES = [['none', '无'], ['lines', '横线'], ['red', '红线'], ['grid', '方格']];
+const DEF = { paper: 'plain', font: 'xiaolai', ink: '#2b4c8c', size: 18, rule: 'none', sound: 'off' };
+
+/* ---------- 存储 ---------- */
+const KEY = 'letter-m';
+let db = { cur: '', letters: {} };
+try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('存不下了：手机浏览器空间不够'); } }
+function cur() { return db.letters[db.cur]; }
+function create() { const id = newId(), prev = cur(); db.letters[id] = { md: '', s: Object.assign({}, DEF, prev ? prev.s : {}), t: Date.now(), u: Date.now() }; db.cur = id; save(); return db.letters[id]; }
+if (!cur()) create();
+
+/* ---------- 样子 ---------- */
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+const lum = h => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
+const paperOf = s => PAPERS.find(p => p.id === s.paper) || PAPERS[0];
+const fontOf = s => FONTS.find(f => f.id === s.font) || FONTS[0];
+function ruleColor(s) { const P = paperOf(s), dark = lum(P.c) < .18; return s.rule === 'red' ? 'rgba(196,66,44,.42)' : s.rule === 'grid' ? hexA(s.ink, .13) : hexA(s.ink, dark ? .17 : .2); }
+function apply() {
+  const L = cur(), s = L.s, P = paperOf(s), F = fontOf(s), M = LetterTextures.MATERIALS[P.mat] || LetterTextures.MATERIALS.smooth;
+  const fs = Math.round(s.size * (F.scale || 1)), lh = Math.round(s.size * 1.75), pad = Math.round(Math.min(innerWidth * .07, 28));
+  const ta = $('#ta'), paper = $('#paper'), rc = ruleColor(s);
+  document.documentElement.style.setProperty('--pad', pad + 'px');
+  paper.style.background = `${P.c} url("${LetterTextures.textureURL(P.mat)}") 0 0/${M.size}px ${M.size}px`;
+  ta.style.setProperty('--inkc', s.ink);
+  ta.style.font = `400 ${fs}px/${lh}px ${F.stack}`;
+  ta.style.letterSpacing = F.id === 'caveat' ? '0' : '.02em';
+  const y = Math.round(lh / 2 + fs * .62);
+  if (s.rule === 'lines' || s.rule === 'red') { ta.style.backgroundImage = `linear-gradient(to bottom,transparent ${y - 1}px,${rc} ${y - 1}px,${rc} ${y}px,transparent ${y}px)`; ta.style.backgroundSize = `100% ${lh}px`; ta.style.backgroundPosition = `0 ${pad}px`; }
+  else if (s.rule === 'grid') { ta.style.backgroundImage = `linear-gradient(to bottom,${rc} 1px,transparent 1px),linear-gradient(to right,${rc} 1px,transparent 1px)`; ta.style.backgroundSize = `${lh}px ${lh}px`; ta.style.backgroundPosition = `${pad}px ${pad}px`; }
+  else ta.style.backgroundImage = 'none';
+  ta.style.backgroundOrigin = 'padding-box';
+  document.querySelector('meta[name=theme-color]').content = '#f4efe2';
+  LetterSound.setKind(s.sound === 'off' ? 'off' : 'typewriter');
+  $('#cnt').textContent = Object.keys(db.letters).length > 1 ? Object.keys(db.letters).length + ' 封' : '';
+}
+function setS(k, v) { const L = cur(); L.s[k] = v; L.u = Date.now(); save(); apply(); buildSheets(); }
+
+/* ---------- 抽屉 ---------- */
+let openSheet = null;
+function show(id) { hide(); openSheet = $(id); $('#ta').blur(); openSheet.classList.add('on'); $('#mask').classList.add('on'); }
+function hide() { if (openSheet) openSheet.classList.remove('on'); openSheet = null; $('#mask').classList.remove('on'); }
+$('#mask').addEventListener('click', hide);
+document.querySelectorAll('.sheet').forEach(sh => {   // 往下拖关闭
+  let y0 = null;
+  sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  sh.addEventListener('touchmove', e => { if (y0 != null && e.touches[0].clientY - y0 > 70) { y0 = null; hide(); } }, { passive: true });
+});
+function seg(el, items, val, fn) { el.innerHTML = items.map(([v, n]) => `<button type="button" data-v="${v}" class="${String(v) === String(val) ? 'on' : ''}">${n}</button>`).join(''); el.onclick = e => { const b = e.target.closest('button'); if (b) fn(b.dataset.v); }; }
+function buildSheets() {
+  const s = cur().s;
+  $('#papers').innerHTML = PAPERS.map(p => { const M = LetterTextures.MATERIALS[p.mat] || LetterTextures.MATERIALS.smooth; return `<button type="button" data-v="${p.id}" class="${p.id === s.paper ? 'on' : ''}"><span class="sw" style="background:${p.c} url('${LetterTextures.textureURL(p.mat)}') 0 0/${M.size / 2}px"></span>${p.n}</button>`; }).join('');
+  seg($('#rules'), RULES, s.rule, v => setS('rule', v));
+  $('#fonts').innerHTML = FONTS.map(f => `<button type="button" data-v="${f.id}" class="${f.id === s.font ? 'on' : ''}"><b style="font-family:${f.stack.replace(/"/g, '&quot;')};color:${s.ink === '#f1ece0' ? '#2a2622' : s.ink}">${f.sample || '见字如面'}</b><em>${f.n}</em></button>`).join('');
+  $('#inks').innerHTML = INKS.map(([n, c]) => `<button type="button" title="${n}" data-v="${c}" style="background:${c}" class="${c === s.ink ? 'on' : ''}"></button>`).join('') + `<input type="color" id="inkPick" value="${s.ink}" title="自选墨色">`;
+  $('#inkPick').addEventListener('change', e => setS('ink', e.target.value));
+  seg($('#sizes'), SIZES.map(([n, v]) => [v, n]), s.size, v => setS('size', +v));
+  seg($('#sound'), [['off', '关'], ['typewriter', '打字机']], s.sound, v => { setS('sound', v); if (v !== 'off') { LetterSound.init(); LetterSound.play('key'); } });
+}
+$('#papers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = PAPERS.find(x => x.id === b.dataset.v), s = cur().s, dark = lum(p.c) < .18, inkDark = lum(s.ink) < .18;
+  s.rule = p.rule; if (dark && inkDark) s.ink = '#f1ece0'; else if (!dark && !inkDark) s.ink = '#2b4c8c'; setS('paper', p.id); });
+$('#fonts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setS('font', b.dataset.v); });
+$('#inks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setS('ink', b.dataset.v); });
+$('#bPaper').onclick = () => show('#sPaper');
+$('#bFont').onclick = () => show('#sFont');
+
+/* ---------- 我的信 ---------- */
+const titleOf = md => (md.split('\n').map(x => x.replace(/^[#>\-*\s]+/, '').trim()).find(Boolean) || '（空白信纸）').slice(0, 30);
+const when = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`; };
+function buildList() {
+  const ids = Object.keys(db.letters).sort((a, b) => db.letters[b].u - db.letters[a].u);
+  $('#list').innerHTML = ids.map(id => { const L = db.letters[id]; return `<div class="item ${id === db.cur ? 'on' : ''}" data-id="${id}"><div class="t"><b>${titleOf(L.md).replace(/</g, '&lt;')}</b><small>${when(L.u)} · ${Array.from(L.md.replace(/\s/g, '')).length} 字</small></div><button class="x" type="button" data-del="${id}">删除</button></div>`; }).join('');
+}
+$('#bList').onclick = () => { buildList(); show('#sList'); };
+$('#list').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { const L = db.letters[d.dataset.del]; if (!confirm('删除「' + titleOf(L.md) + '」？删了就找不回来了。')) return; delete db.letters[d.dataset.del]; if (!db.letters[db.cur]) { const rest = Object.keys(db.letters); if (rest.length) db.cur = rest[0]; else create(); } save(); load(); buildList(); return; }
+  const it = e.target.closest('.item'); if (it) { db.cur = it.dataset.id; save(); load(); hide(); }
+});
+$('#bNew').onclick = () => { create(); load(); hide(); setTimeout(() => $('#ta').focus(), 250); };
+
+/* ---------- 写字 ---------- */
+const ta = $('#ta');
+function load() { ta.value = cur().md; apply(); buildSheets(); }
+let saveT = 0;
+ta.addEventListener('input', e => {
+  const L = cur(); L.md = ta.value; L.u = Date.now(); clearTimeout(saveT); saveT = setTimeout(save, 400);
+  if (L.s.sound !== 'off') { const t = e.inputType || ''; LetterSound.play(t === 'insertLineBreak' || t === 'insertParagraph' ? 'enter' : t.startsWith('delete') ? 'back' : (e.data === ' ' ? 'space' : 'key')); }
+});
+ta.addEventListener('focus', () => { if (cur().s.sound !== 'off') LetterSound.init(); });
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+/* 键盘弹出时：页面高度跟着可见区域走，正在写的那一行留在键盘上方 */
+const vv = window.visualViewport;
+function fit() {
+  const h = vv ? vv.height : innerHeight;
+  document.documentElement.style.setProperty('--vh', h + 'px');
+  if (vv && vv.offsetTop) window.scrollTo(0, 0);
+  if (document.activeElement === ta) keepCaret();
+}
+function keepCaret() {   // 用一个看不见的镜像算出光标行的位置，滚到可见区中下部
+  const m = keepCaret.m || (keepCaret.m = Object.assign(document.createElement('div'), { style: 'position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;top:0;left:-9999px' }));
+  if (!m.isConnected) document.body.appendChild(m);
+  const cs = getComputedStyle(ta);
+  ['font', 'letterSpacing', 'paddingTop', 'paddingLeft', 'paddingRight', 'lineHeight', 'boxSizing'].forEach(k => m.style[k] = cs[k]);
+  m.style.width = ta.clientWidth + 'px';
+  m.textContent = ta.value.slice(0, ta.selectionEnd) + '\u200b';
+  const caretY = m.scrollHeight, lh = parseFloat(cs.lineHeight) || 30, view = ta.clientHeight;
+  if (caretY > ta.scrollTop + view - lh * 1.6 || caretY < ta.scrollTop + lh) ta.scrollTop = Math.max(0, caretY - view * .55);
+}
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', () => { if (vv.offsetTop) window.scrollTo(0, 0); }); }
+addEventListener('resize', fit);
+ta.addEventListener('input', () => requestAnimationFrame(keepCaret));
+ta.addEventListener('focus', () => setTimeout(fit, 350));
+
+/* ---------- 存成图片 ---------- */
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+let lastBlob = null;
+async function render() {
+  const L = cur(), s = L.s, P = paperOf(s), F = fontOf(s), M = LetterTextures.MATERIALS[P.mat] || LetterTextures.MATERIALS.smooth;
+  await document.fonts.load(`400 40px "${F.fam}"`, '见字如面Aa').catch(() => { });
+  const W = 1080, pad = 104, k = W / 400;   // 按 400 宽的手机屏等比放大
+  const size = Math.round(s.size * k * (F.scale || 1)), ratio = 1.75 / (F.scale || 1), maxW = W - pad * 2;
+  const probe = document.createElement('canvas').getContext('2d');
+  const MD = window.CardMd; MD.HL = lum(P.c) < .18 ? 'rgba(230,190,80,.3)' : 'rgba(240,200,60,.42)';
+  const rows = MD.layout(probe, MD.parse(L.md.trim() || ' '), maxW, size, ratio, '400', F.stack, {});
+  const textH = MD.height(rows), foot = 90, H = Math.max(Math.round(W * 4 / 3), Math.ceil(pad + textH + foot + pad * .5));
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = P.c; x.fillRect(0, 0, W, H);
+  const tex = await loadImg(LetterTextures.textureURL(P.mat));
+  if (tex) { const t2 = document.createElement('canvas'), ts = Math.round(M.size * k / 2); t2.width = t2.height = ts; t2.getContext('2d').drawImage(tex, 0, 0, ts, ts); x.fillStyle = x.createPattern(t2, 'repeat'); x.fillRect(0, 0, W, H); }
+  const lh = Math.round(size / (F.scale || 1) * 1.75), rc = ruleColor(s);
+  x.save(); x.strokeStyle = rc; x.lineWidth = 2;
+  if (s.rule === 'lines' || s.rule === 'red') {   // 每一行字下面一条线，写完的部分往下按行距继续画满
+    const ys = []; let yy = pad; rows.forEach(r => { if (!r.blank) ys.push(yy + (r.lh + r.size) / 2 + r.size * .14); yy += r.lh; });
+    let last = ys.length ? ys[ys.length - 1] : pad + (lh + size) / 2; for (let q = last + lh; q < H - foot * .6; q += lh) ys.push(q);
+    ys.forEach(q => { x.beginPath(); x.moveTo(pad * .7, Math.round(q) + .5); x.lineTo(W - pad * .7, Math.round(q) + .5); x.stroke(); });
+  }
+  if (s.rule === 'grid') { x.lineWidth = 1.4; for (let y = pad; y < H; y += lh) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); } for (let xx = pad; xx < W; xx += lh) { x.beginPath(); x.moveTo(xx, 0); x.lineTo(xx, H); x.stroke(); } }
+  x.restore();
+  let y = pad; rows.forEach(r => { MD.drawRow(x, r, pad, y, 'left', s.ink, hexA(s.ink, .65), F.stack); y += r.lh; });
+  x.fillStyle = hexA(s.ink, .45); x.font = `400 26px "LT Caveat","LT Xiaolai",sans-serif`; x.textAlign = 'right';
+  const d = new Date(L.u); x.fillText(`${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`, W - pad * .7, H - pad * .45);
+  return { c, W, H };
+}
+$('#bShare').onclick = async () => {
+  if (!cur().md.trim()) { toast('还没写字呢'); return; }
+  toast('正在生成图片…');
+  const { c, W, H } = await render();
+  lastBlob = await new Promise(r => c.toBlob(r, 'image/png'));
+  $('#shot').src = URL.createObjectURL(lastBlob); $('#shotInfo').textContent = `${W}×${H}`;
+  show('#sShare'); $('#toast').classList.remove('on');
+};
+const fname = () => '写信-' + titleOf(cur().md).replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 16) + '.png';
+$('#bSys').onclick = async () => {
+  const f = new File([lastBlob], fname(), { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { } }
+  else { download(); toast('这个浏览器不能直接分享，已下载'); }
+};
+function download() { const a = document.createElement('a'); a.href = URL.createObjectURL(lastBlob); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); }
+$('#bDown').onclick = download;
+$('#bCopy').onclick = async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': lastBlob })]); toast('已复制，可以去粘贴了'); }
+  catch (e) { toast('这个浏览器不能复制图片，请用「分享」或「下载」'); }
+};
+
+load(); fit();
+if (!cur().md) setTimeout(() => ta.focus(), 400);
+</script>
+</body>
+</html>
