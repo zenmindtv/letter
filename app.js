@@ -1683,8 +1683,12 @@ function buildPanel() {
   bind('#decors', 'decor'); bind('#formats', 'format'); bind('#fonts', 'font');
   $('#fonts').addEventListener('click', e => {
     if (!e.target.closest('.lfadd')) return;
-    LocalFonts.openManager({ onAdd: f => { cur.s.font = 'local-' + f.id; touch(); applySettings('font'); syncPanel(); } });
+    openLocalFonts();
   });
+  $('.lftop').addEventListener('click', () => openLocalFonts());
+  function openLocalFonts() {
+    LocalFonts.openManager({ onAdd: f => { cur.s.font = 'local-' + f.id; touch(); applySettings('font'); syncPanel(); } });
+  }
   document.addEventListener('click', e => { if (e.target.closest('#tsPop .lfadd2')) { e.preventDefault(); $('.tswrap') && $('.tswrap').classList.remove('open'); LocalFonts.openManager(); } });
   LocalFonts.onChange(syncLocalFonts);
   LocalFonts.init();
