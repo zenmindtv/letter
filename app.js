@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V6.7';
+const VERSION = 'V6.8';
 const KEY_DOCS = 'letter.v1.docs', KEY_CUR = 'letter.v1.current', KEY_UI = 'letter.v1.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -212,6 +212,7 @@ let docs = store.get(KEY_DOCS, []);
 let cur = null;
 let mode = 'write';
 const ui = Object.assign({ panel: innerWidth > 860, drawer: innerWidth > 1100, tw: true, head: 'stone', sound: 'vintage', vol: .7, v2: false }, store.get(KEY_UI, {}));
+if (ui.head === 'p911' || ui.head === 's2000') ui.head = 'ae86';   // V6.8：911、S2000 字头已删除
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function newDoc(md = '', settings) {
