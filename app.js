@@ -119,7 +119,7 @@ function renderFontGrid() {
   }).join('') + (FONTS.some(f => f.local) ? '' : `<div class="grp">本机字体</div>`) + `<button class="lfadd" type="button" title="导入自己电脑上的字体文件，只存在这个浏览器里"><span>＋</span><em>本机字体…</em></button>`;
 }
 function tsFontRow() {
-  return `<span class="tsl">字体</span><button data-ts-font="" title="跟随正文字体">跟随正文</button>${FONTS.map(f => `<button data-ts-font="${f.id}" style="font-family:${f.stack.replace(/"/g, '&quot;')}" title="${escHTML(f.n)}">${escHTML(f.n)}</button>`).join('')}`;
+  return `<span class="tsl">字体</span><button data-ts-font="" title="跟随正文字体">跟随正文</button>${FONTS.map(f => `<button data-ts-font="${f.id}" style="font-family:${f.stack.replace(/"/g, '&quot;')}" title="${escHTML(f.n)}">${escHTML(f.n)}</button>`).join('')}<button type="button" class="lfadd2" title="导入自己电脑上的字体文件，只存在这个浏览器里">＋ 本机字体…</button>`;
 }
 function syncLocalFonts(list) {
   for (let i = FONTS.length - 1; i >= 0; i--) if (FONTS[i].local) FONTS.splice(i, 1);
@@ -1685,6 +1685,7 @@ function buildPanel() {
     if (!e.target.closest('.lfadd')) return;
     LocalFonts.openManager({ onAdd: f => { cur.s.font = 'local-' + f.id; touch(); applySettings('font'); syncPanel(); } });
   });
+  document.addEventListener('click', e => { if (e.target.closest('#tsPop .lfadd2')) { e.preventDefault(); $('.tswrap') && $('.tswrap').classList.remove('open'); LocalFonts.openManager(); } });
   LocalFonts.onChange(syncLocalFonts);
   LocalFonts.init();
   bind('#segMargin', 'margin'); bind('#segAlign', 'align'); bind('#segPara', 'para'); bind('#rules', 'rule');
