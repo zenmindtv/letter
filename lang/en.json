@@ -619,5 +619,8 @@
  "紫": "Violet",
  "品红": "Magenta",
  "玫红": "Rose",
- "红": "Red"
+ "红": "Red",
+ "本机字体": "Local fonts",
+ "本机字体…": "Local fonts…",
+ "导入自己电脑上的字体文件，只存在这个浏览器里": "Import a font file from your computer; it stays in this browser only"
 }

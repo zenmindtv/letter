@@ -48,6 +48,10 @@
     for (const m of (md || '').matchAll(/data-ts-font="([a-z0-9_-]+)"/gi)) { const g = L.fontById(m[1]); if (g && g.id === m[1]) g.fam.forEach(x => fams.add(x)); }
     const out = [];
     for (const fam of fams) {
+      if (window.LocalFonts && LocalFonts.isLocal(fam)) {   // 本机字体：从浏览器里取出来嵌进去
+        try { out.push(`@font-face{font-family:"${fam}";src:url(${await LocalFonts.dataURL(fam)}) format("${LocalFonts.format(fam)}")}`); } catch (e) { }
+        continue;
+      }
       for (const face of FACE_FILES[fam] || []) {
         try {
           const data = await toDataURL(face.u);

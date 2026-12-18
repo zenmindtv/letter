@@ -48,3 +48,7 @@ V4.8 新增（文件由「中文网字计划」npm 包 @chinese-fonts/* 的分�
 ## 桌面版更新提示
 
 `update.js`：桌面版（Pake）打包时 workflow 用 `--inject` 写入 `window.LETTER_DESKTOP_BUILD = <run number>`。网页检测到 Pake（`pakeConfig` / `pakeToast` 等）后，半天查一次 GitHub Releases 最新的 `desktop-<N>`，比自己的编号新就在左下角提示下载；更早没有编号的安装包算 0。普通浏览器里不发请求。
+
+
+## 本机字体
+字体面板最下面「＋ 本机字体…」：导入自己电脑上的 TTF / OTF / WOFF 字体，只存在这个浏览器里（IndexedDB `zm-local-fonts`），不上传、不进仓库，适合只能自己用的商业字体。导出 PNG / PDF 时会把它嵌进去。换电脑或浏览器要重新导入；在 xhs、poster 也要各导入一次。代码：`localfonts.js`（三个工具同一份）。

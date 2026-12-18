@@ -109,6 +109,25 @@ const FONTS = [
   { id: 'caveat',  g: '英文', n: 'Caveat 手写', fam: ['LT Caveat', 'LT Xiaolai'], stack: `"LT Caveat","LT Xiaolai",sans-serif`, ls: '0', scale: 1.12, sample: 'Dear friend' },
 ];
 const fontById = id => FONTS.find(f => f.id === id) || FONTS[0];
+/* 本机字体（V6.8）：用户自己电脑上的字体，存在浏览器 IndexedDB（localfonts.js），不上传；字体 id 是 local-编号 */
+const escHTML = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function renderFontGrid() {
+  let g = '';
+  $('#fonts').innerHTML = FONTS.map(f => {
+    const head = f.g !== g ? `<div class="grp">${(g = f.g)}</div>` : '';
+    return `${head}<button data-v="${f.id}"><span style="font-family:${f.stack.replace(/"/g, '&quot;')}">${f.sample || '见字如面'}</span><em>${escHTML(f.n)}</em></button>`;
+  }).join('') + (FONTS.some(f => f.local) ? '' : `<div class="grp">本机字体</div>`) + `<button class="lfadd" type="button" title="导入自己电脑上的字体文件，只存在这个浏览器里"><span>＋</span><em>本机字体…</em></button>`;
+}
+function tsFontRow() {
+  return `<span class="tsl">字体</span><button data-ts-font="" title="跟随正文字体">跟随正文</button>${FONTS.map(f => `<button data-ts-font="${f.id}" style="font-family:${f.stack.replace(/"/g, '&quot;')}" title="${escHTML(f.n)}">${escHTML(f.n)}</button>`).join('')}`;
+}
+function syncLocalFonts(list) {
+  for (let i = FONTS.length - 1; i >= 0; i--) if (FONTS[i].local) FONTS.splice(i, 1);
+  list.forEach(e => FONTS.push({ id: 'local-' + e.id, g: '本机字体', n: e.name, fam: [e.family], stack: `"${e.family}",${CJK_SANS},sans-serif`, ls: '.02em', local: true }));
+  renderFontGrid();
+  const row = document.querySelector('#tsPop .tsfonts'); if (row) row.innerHTML = tsFontRow();
+  if (typeof syncPanel === 'function' && cur) { syncPanel(); applySettings('font'); }
+}
 
 const DEFAULTS = { paper: 'plain', paperColor: '#fbfaf6', material: 'smooth', rule: 'none', format: 'a4', font: 'xiaolai', size: 16, lh: 1.5, margin: 'm', align: 'left', para: 'gap', ink: '#2b4c8c', pno: true, decor: 'mountain', orn: '', v: 2 };
 /** 旧版设置升级：V1 的纸张 id / 墨色 id 换成颜色 + 材质 */
@@ -1378,7 +1397,7 @@ document.addEventListener('mousedown', e => { if (!e.target.closest('.hlwrap')) 
 // 文字样式面板
 $('#tsPop').innerHTML = `<div class="tsr"><span class="tsl">字号</span><button data-ts-size="1" title="正文大小">正文</button>${TS_SIZES.map(([n, z]) => `<button data-ts-size="${z}" title="${n}（${z} 倍）"><b style="font-size:${Math.min(15, 9 + z * 3)}px">${n}</b></button>`).join('')}</div>`
   + `<div class="tsr"><span class="tsl">颜色</span><button data-ts-color="" class="tsc0" title="跟随墨色">墨</button>${['#c8352f', '#d9702b', '#c99a1e', '#3e7a3a', '#2b4c8c', '#2f8fb0', '#7a3d8c', '#c95a78', '#1d1b18', '#8a8178'].map(c => `<button data-ts-color="${c}" class="tsc" style="background:${c}" title="${c}"></button>`).join('')}<label class="tsc tspick" title="自选颜色"><input type="color" id="tsPick" value="#c8352f"></label></div>`
-  + `<div class="tsr tsfonts"><span class="tsl">字体</span><button data-ts-font="" title="跟随正文字体">跟随正文</button>${FONTS.map(f => `<button data-ts-font="${f.id}" style="font-family:${f.stack.replace(/"/g, '&quot;')}" title="${f.n}">${f.n}</button>`).join('')}</div>`
+  + `<div class="tsr tsfonts">${tsFontRow()}</div>`
   + `<div class="tsr tsend"><span class="tsl"></span><button data-ts-clear="1" class="tsclr">清除样式</button><span class="tshint">选中一个词、一句话再点；光标放在已设样式的字里可直接改</span></div>`;
 $('#tsPop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1647,11 +1666,7 @@ function buildPanel() {
   $('#segSound').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; ui.sound = b.dataset.v; setUI(); LetterSound.play('key'); });
   $('#vol').addEventListener('input', e => { ui.vol = +e.target.value; setUI(); });
   $('#vol').addEventListener('change', () => LetterSound.play('key'));
-  let g = '';
-  $('#fonts').innerHTML = FONTS.map(f => {
-    const head = f.g !== g ? `<div class="grp">${(g = f.g)}</div>` : '';
-    return `${head}<button data-v="${f.id}"><span style="font-family:${f.stack.replace(/"/g, '&quot;')}">${f.sample || '见字如面'}</span><em>${f.n}</em></button>`;
-  }).join('');
+  renderFontGrid();
   let fg = '';
   $('#formats').innerHTML = Object.entries(FORMATS).map(([k, F]) => {
     // 图标按真实大小等比缩：A4 最大，便签、书签看得出小
@@ -1666,6 +1681,12 @@ function buildPanel() {
     cur.s[key] = b.dataset.v; touch(); applySettings(key);
   });
   bind('#decors', 'decor'); bind('#formats', 'format'); bind('#fonts', 'font');
+  $('#fonts').addEventListener('click', e => {
+    if (!e.target.closest('.lfadd')) return;
+    LocalFonts.openManager({ onAdd: f => { cur.s.font = 'local-' + f.id; touch(); applySettings('font'); syncPanel(); } });
+  });
+  LocalFonts.onChange(syncLocalFonts);
+  LocalFonts.init();
   bind('#segMargin', 'margin'); bind('#segAlign', 'align'); bind('#segPara', 'para'); bind('#rules', 'rule');
   $('#papers').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b) return;
