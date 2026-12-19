@@ -18,3 +18,11 @@
   Cache-Control: public, max-age=0, must-revalidate
 /textures.js
   Cache-Control: public, max-age=0, must-revalidate
+/sw-m.js
+  Cache-Control: public, max-age=0, must-revalidate
+  Service-Worker-Allowed: /
+/m.html
+  Cache-Control: public, max-age=0, must-revalidate
+/m.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=0, must-revalidate

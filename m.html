@@ -8,6 +8,10 @@
 <title>写信 · 手机版</title>
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="m.webmanifest">
+<meta name="apple-mobile-web-app-title" content="写信">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:"LT Xiaolai";src:url(fonts/Xiaolai.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"LT LXGWWenKai";src:url(fonts/LXGWWenKai.woff2) format("woff2");font-display:swap}
@@ -93,6 +97,8 @@ main{flex:1;min-height:0;padding:0 10px calc(10px + env(safe-area-inset-bottom))
 <section class="sheet" id="sList"><div class="grab"></div><h3>我的信<small>只存在这台手机上</small></h3>
   <button class="btn pri" id="bNew" type="button" style="width:100%;margin-bottom:12px">＋ 写一封新的</button>
   <div class="list" id="list"></div>
+  <button class="btn" id="bInstall" type="button" hidden style="width:100%;margin-top:14px">把「写信」放到手机桌面</button>
+  <p class="tip" id="installTip" hidden>iPhone：用 Safari 打开，点底部的分享按钮（方框加向上箭头），往下找「添加到主屏幕」。<br>安卓：用 Chrome 打开，点右上角 ⋮，选「安装应用」或「添加到主屏幕」。<br>装好后从桌面图标打开，全屏、没有地址栏，没网也能写。</p>
   <a class="full" href="index.html?full">切换到完整版（电脑版界面）</a></section>
 <section class="sheet" id="sShare"><div class="grab"></div><h3>存成图片<small id="shotInfo"></small></h3>
   <img id="shot" alt="">
@@ -300,6 +306,16 @@ $('#bCopy').onclick = async () => {
 };
 
 load(); fit();
+/* 装到桌面（PWA）：离线缓存 + 安装提示 */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw-m.js').catch(() => { });
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#bInstall').hidden = false; });
+$('#bInstall').onclick = async () => {
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; if (r.outcome === 'accepted') { toast('已添加到桌面'); $('#bInstall').hidden = true; } installEvt = null; return; }
+  $('#installTip').hidden = false;
+};
+if (!standalone) { $('#bInstall').hidden = false; try { if (!localStorage.getItem('m-install-tip')) { setTimeout(() => toast('可以放到手机桌面：点左上角「写信」'), 2500); localStorage.setItem('m-install-tip', '1'); } } catch (e) { } }
 if (!cur().md) setTimeout(() => ta.focus(), 400);
 </script>
 </body>
